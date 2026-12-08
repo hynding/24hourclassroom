@@ -16,6 +16,7 @@ jest.mock('../../services/auth-store', () => ({ authStore: { get currentUser() {
 
 import { PageCoursePractice } from './page-course-practice';
 import { RichText } from '../rich-text/rich-text';
+import { setReadingPref, stopSpeaking } from '../../services/read-aloud';
 
 const deepText = (node: Node): string => {
   if (node.nodeType === 3) {
@@ -209,6 +210,53 @@ describe('page-course-practice', () => {
       const text = deepText(page.root.shadowRoot);
       expect(text).toContain('nothing is saved');
       expect(text).not.toContain('Saved.');
+    });
+  });
+
+  describe('reading help', () => {
+    class FakeUtterance { constructor(public text: string) {} }
+    const giveSpeech = (page: Awaited<ReturnType<typeof mount>>) => {
+      for (const w of [window as any, page.win as any, global as any]) {
+        w.speechSynthesis = { speak: jest.fn(), cancel: jest.fn() };
+        w.SpeechSynthesisUtterance = FakeUtterance;
+      }
+    };
+    afterEach(() => {
+      stopSpeaking();
+      window.localStorage.clear();
+      for (const w of [window as any, global as any]) {
+        delete w.speechSynthesis;
+        delete w.SpeechSynthesisUtterance;
+      }
+    });
+
+    it('opens K–2 content in the big view with speakers on every question and choice', async () => {
+      window.localStorage.clear();
+      const page = await mount({ ...practice, grade_level: 'grade-1' });
+      giveSpeech(page);
+      setReadingPref('bigView', true); // any switch change re-renders; this one keeps the default
+      await page.waitForChanges();
+      const root = page.root.shadowRoot;
+      expect(root.querySelector('section').classList.contains('big-view')).toBe(true);
+      expect(root.querySelector('reading-tools')).not.toBeNull();
+      const labels = Array.from(root.querySelectorAll('read-aloud-button')).map((b) => b.getAttribute('label'));
+      expect(labels).toEqual(expect.arrayContaining(['Read question 1 aloud', 'Read choice A aloud', 'Read choice B aloud', 'Read True aloud', 'Read False aloud', 'Read question 3 aloud']));
+      // The speaker sits beside the label, never inside it, so a tap does not tick the choice.
+      expect(root.querySelector('label read-aloud-button')).toBeNull();
+    });
+
+    it('keeps older content plain until the visitor turns the switches on', async () => {
+      window.localStorage.clear();
+      const page = await mount();
+      giveSpeech(page);
+      setReadingPref('bigView', false);
+      await page.waitForChanges();
+      const root = page.root.shadowRoot;
+      expect(root.querySelector('section').classList.contains('big-view')).toBe(false);
+      expect(root.querySelector('read-aloud-button')).toBeNull();
+      setReadingPref('readAloud', true);
+      await page.waitForChanges();
+      expect(root.querySelectorAll('read-aloud-button').length).toBeGreaterThan(3);
     });
   });
 });

@@ -19,7 +19,7 @@ const PORT = 4555;
 
 const PAGES = [
   ['guest', '/'], ['guest', '/library/courses'], ['guest', '/library/tests'], ['guest', '/library/materials'],
-  ['guest', '/courses/3'], ['guest', '/courses/3/tests/9'], ['guest', '/materials/1'], ['guest', '/teachers'],
+  ['guest', '/courses/3'], ['guest', '/courses/3/tests/9'], ['guest', '/courses/3/tests/8'], ['guest', '/materials/1'], ['guest', '/teachers'],
   ['guest', '/teachers/1'], ['guest', '/login'], ['guest', '/register'], ['guest', '/forgot-password'],
   ['student', '/'], ['student', '/courses/3'], ['student', '/courses/3/tests/9'], ['student', '/tests'],
   ['student', '/materials/1'], ['student', '/materials/2'], ['guest', '/materials/2'], ['student', '/profile'], ['student', '/connections'], ['student', '/notifications'],

@@ -20,6 +20,9 @@ export class FlashcardDeck {
    */
   @Prop({ reflect: true, mutable: true }) flipped = false;
 
+  /** Read-aloud is on: a "Listen" button reads the side that is up (services/read-aloud.ts). */
+  @Prop() speak = false;
+
   /** Card keys the learner knows; null when nothing is remembered for them. */
   @Prop() known: string[] | null = null;
 
@@ -192,6 +195,7 @@ export class FlashcardDeck {
             </button>
           )}
           <button type="button" class="btn" onClick={this.shuffle}>Shuffle</button>
+          {this.speak && <read-aloud-button key={`${this.index}-${side}`} text={this.flipped ? card.back : card.front} label={`Read the ${side.toLowerCase()} of the card aloud`}></read-aloud-button>}
         </div>
         <p class="keys">Arrow keys move, Space flips, S shuffles.</p>
       </div>

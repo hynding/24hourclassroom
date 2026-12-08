@@ -1,6 +1,7 @@
 import { FunctionalComponent, h } from '@stencil/core';
 import type { Question } from '@24hc/shared';
 import { assertNever } from './assert-never';
+import { choiceLetter } from './read-aloud';
 
 interface QuestionInputProps {
   question: Question;
@@ -8,7 +9,16 @@ interface QuestionInputProps {
   onChange: (value: unknown) => void;
   /** Authored option indices in display order (option-order.ts); authored order when absent. */
   order?: number[];
+  /** Read-aloud is on: a speaker button beside each choice (services/read-aloud.ts). */
+  speak?: boolean;
 }
+
+/**
+ * A choice's label, and with read-aloud on a speaker button beside it:
+ * outside the label, so a tap on the speaker never ticks the choice.
+ */
+const withSpeaker = (on: boolean | undefined, label: any, text: string, name: string) =>
+  on ? <span class="choice-row">{label}<read-aloud-button text={text} label={name}></read-aloud-button></span> : label;
 
 /**
  * The answer control for one question, shared by a real attempt
@@ -17,15 +27,15 @@ interface QuestionInputProps {
  * functional component, not a tag: it renders into the caller's own shadow
  * root, where the caller's stylesheet (and its specs) can reach it.
  */
-export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ question: q, value, onChange, order }) => {
+export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ question: q, value, onChange, order, speak }) => {
   // Shown in `order`, recorded by authored index: the grader never sees the shuffle.
   const shown = order ?? (q.options ?? []).map((_, i) => i);
   switch (q.type) {
     case 'multiple_choice':
       return (
         <ol class="options">
-          {shown.map((i) => (
-            <li><label><input type="radio" name={`q-${q.id}`} checked={value === i} onChange={() => onChange(i)} /> {q.options[i]}</label></li>
+          {shown.map((i, at) => (
+            <li>{withSpeaker(speak, <label><input type="radio" name={`q-${q.id}`} checked={value === i} onChange={() => onChange(i)} /> {q.options[i]}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
           ))}
         </ol>
       );
@@ -37,8 +47,8 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       };
       return (
         <ol class="options">
-          {shown.map((i) => (
-            <li><label><input type="checkbox" checked={Array.isArray(value) && value.includes(i)} onChange={(e) => toggle(i, (e.target as HTMLInputElement).checked)} /> {q.options[i]}</label></li>
+          {shown.map((i, at) => (
+            <li>{withSpeaker(speak, <label><input type="checkbox" checked={Array.isArray(value) && value.includes(i)} onChange={(e) => toggle(i, (e.target as HTMLInputElement).checked)} /> {q.options[i]}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
           ))}
         </ol>
       );
@@ -46,8 +56,8 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
     case 'true_false':
       return (
         <div class="choices">
-          <label><input type="radio" name={`q-${q.id}`} checked={value === true} onChange={() => onChange(true)} /> True</label>
-          <label><input type="radio" name={`q-${q.id}`} checked={value === false} onChange={() => onChange(false)} /> False</label>
+          {withSpeaker(speak, <label><input type="radio" name={`q-${q.id}`} checked={value === true} onChange={() => onChange(true)} /> True</label>, 'True', 'Read True aloud')}
+          {withSpeaker(speak, <label><input type="radio" name={`q-${q.id}`} checked={value === false} onChange={() => onChange(false)} /> False</label>, 'False', 'Read False aloud')}
         </div>
       );
     case 'short_answer':

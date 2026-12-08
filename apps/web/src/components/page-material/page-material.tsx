@@ -7,6 +7,7 @@ import { navigate } from '../../services/navigate';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { fileTypeLabel, formatBytes } from '../../services/format';
 import { materialMeta, setPageMeta } from '../../services/page-meta';
+import { isYoungGrade, readingPrefs, stopSpeaking, subscribeReading } from '../../services/read-aloud';
 import { Flashcard, cardKey, isDeckName, isReadableText, parseDeck } from '../../services/flashcards';
 
 /**
@@ -21,6 +22,19 @@ export class PageMaterial {
   @Prop() materialId?: number;
 
   @State() material: MaterialView | null = null;
+  /** Bumped when a reading switch or the speaking state changes, to re-render. */
+  @State() readingTick = 0;
+  private unsubscribeReading?: () => void;
+
+  connectedCallback() {
+    this.unsubscribeReading = subscribeReading(() => this.readingTick++);
+  }
+
+  disconnectedCallback() {
+    this.unsubscribeReading?.();
+    stopSpeaking();
+  }
+
   @State() notFound = false;
   @State() loadError = false;
   @State() busy = false;
@@ -104,10 +118,13 @@ export class PageMaterial {
     if (this.reading) {
       return <p class="meta" data-testid="reading">Loading…</p>;
     }
+    const young = isYoungGrade(m.grade_level);
+    const reading = readingPrefs(young);
     if (this.cards !== null) {
       return (
-        <section class="reader" aria-label="Flashcards">
-          <flashcard-deck cards={this.cards} known={this.material.progress ? this.material.progress.known_cards : null} onKnownChange={(e) => this.saveKnown(e.detail)}></flashcard-deck>
+        <section class={{ reader: true, 'big-view': reading.bigView }} aria-label="Flashcards">
+          <reading-tools young={young}></reading-tools>
+          <flashcard-deck cards={this.cards} speak={reading.readAloud} known={this.material.progress ? this.material.progress.known_cards : null} onKnownChange={(e) => this.saveKnown(e.detail)}></flashcard-deck>
         </section>
       );
     }
@@ -115,7 +132,9 @@ export class PageMaterial {
       return null;
     }
     return (
-      <article class="reader">
+      <article class={{ reader: true, 'big-view': reading.bigView }}>
+        <reading-tools young={young}></reading-tools>
+        {reading.readAloud && <p><read-aloud-button text={this.body} label="Read this page aloud"></read-aloud-button></p>}
         <rich-text blocks text={this.body}></rich-text>
       </article>
     );
