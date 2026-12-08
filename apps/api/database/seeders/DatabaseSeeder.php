@@ -36,6 +36,7 @@ class DatabaseSeeder extends Seeder
             ApStatisticsSeeder::class,
             ApPhysics1Seeder::class,
             ApPsychologySeeder::class,
+            Grade1MathSeeder::class,
             Grade2MathSeeder::class,
             Grade3MathSeeder::class,
             Grade4MathSeeder::class,
