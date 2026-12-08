@@ -113,6 +113,11 @@ export namespace Components {
           * @default null
          */
         "known": string[] | null;
+        /**
+          * Read-aloud is on: a "Listen" button reads the side that is up (services/read-aloud.ts).
+          * @default false
+         */
+        "speak": boolean;
     }
     interface PageAttempt {
         "attemptId"?: number;
@@ -249,6 +254,37 @@ export namespace Components {
      * name, so anyone else sees nothing. Lives on page-profile.
      */
     interface ProfileHandle {
+    }
+    /**
+     * A speaker button that reads `text` aloud on the device
+     * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+     * nothing in a browser that cannot speak. `label` is what a screen reader
+     * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+     */
+    interface ReadAloudButton {
+        /**
+          * @default 'Read aloud'
+         */
+        "label": string;
+        /**
+          * Author markdown or plain text.
+          * @default ''
+         */
+        "text": string;
+    }
+    /**
+     * The two reading switches above a practice test, an attempt or a
+     * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+     * "Big buttons" (the simpler view with larger words and touch targets).
+     * Both start on for K–2 content (`young`) and off elsewhere; a click is
+     * remembered in this browser and applies on every page. The page reads the
+     * same switches with readingPrefs() and re-renders on subscribeReading().
+     */
+    interface ReadingTools {
+        /**
+          * @default false
+         */
+        "young": boolean;
     }
     /**
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
@@ -624,6 +660,32 @@ declare global {
         new (): HTMLProfileHandleElement;
     };
     /**
+     * A speaker button that reads `text` aloud on the device
+     * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+     * nothing in a browser that cannot speak. `label` is what a screen reader
+     * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+     */
+    interface HTMLReadAloudButtonElement extends Components.ReadAloudButton, HTMLStencilElement {
+    }
+    var HTMLReadAloudButtonElement: {
+        prototype: HTMLReadAloudButtonElement;
+        new (): HTMLReadAloudButtonElement;
+    };
+    /**
+     * The two reading switches above a practice test, an attempt or a
+     * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+     * "Big buttons" (the simpler view with larger words and touch targets).
+     * Both start on for K–2 content (`young`) and off elsewhere; a click is
+     * remembered in this browser and applies on every page. The page reads the
+     * same switches with readingPrefs() and re-renders on subscribeReading().
+     */
+    interface HTMLReadingToolsElement extends Components.ReadingTools, HTMLStencilElement {
+    }
+    var HTMLReadingToolsElement: {
+        prototype: HTMLReadingToolsElement;
+        new (): HTMLReadingToolsElement;
+    };
+    /**
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
@@ -697,6 +759,8 @@ declare global {
         "page-tests": HTMLPageTestsElement;
         "page-verify-email": HTMLPageVerifyEmailElement;
         "profile-handle": HTMLProfileHandleElement;
+        "read-aloud-button": HTMLReadAloudButtonElement;
+        "reading-tools": HTMLReadingToolsElement;
         "rich-text": HTMLRichTextElement;
         "test-question-editor": HTMLTestQuestionEditorElement;
     }
@@ -807,6 +871,11 @@ declare namespace LocalJSX {
           * The whole new set of known card keys, after a mark.
          */
         "onKnownChange"?: (event: FlashcardDeckCustomEvent<string[]>) => void;
+        /**
+          * Read-aloud is on: a "Listen" button reads the side that is up (services/read-aloud.ts).
+          * @default false
+         */
+        "speak"?: boolean;
     }
     interface PageAttempt {
         "attemptId"?: number;
@@ -945,6 +1014,37 @@ declare namespace LocalJSX {
     interface ProfileHandle {
     }
     /**
+     * A speaker button that reads `text` aloud on the device
+     * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+     * nothing in a browser that cannot speak. `label` is what a screen reader
+     * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+     */
+    interface ReadAloudButton {
+        /**
+          * @default 'Read aloud'
+         */
+        "label"?: string;
+        /**
+          * Author markdown or plain text.
+          * @default ''
+         */
+        "text"?: string;
+    }
+    /**
+     * The two reading switches above a practice test, an attempt or a
+     * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+     * "Big buttons" (the simpler view with larger words and touch targets).
+     * Both start on for K–2 content (`young`) and off elsewhere; a click is
+     * remembered in this browser and applies on every page. The page reads the
+     * same switches with readingPrefs() and re-renders on subscribeReading().
+     */
+    interface ReadingTools {
+        /**
+          * @default false
+         */
+        "young"?: boolean;
+    }
+    /**
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
@@ -1002,6 +1102,7 @@ declare namespace LocalJSX {
     }
     interface FlashcardDeckAttributes {
         "flipped": boolean;
+        "speak": boolean;
     }
     interface PageAttemptAttributes {
         "attemptId": number;
@@ -1051,6 +1152,13 @@ declare namespace LocalJSX {
     }
     interface PageTestResultsAttributes {
         "testId": number;
+    }
+    interface ReadAloudButtonAttributes {
+        "text": string;
+        "label": string;
+    }
+    interface ReadingToolsAttributes {
+        "young": boolean;
     }
     interface RichTextAttributes {
         "text": string;
@@ -1106,6 +1214,8 @@ declare namespace LocalJSX {
         "page-tests": PageTests;
         "page-verify-email": PageVerifyEmail;
         "profile-handle": ProfileHandle;
+        "read-aloud-button": Omit<ReadAloudButton, keyof ReadAloudButtonAttributes> & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes]?: ReadAloudButton[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `attr:${K}`]?: ReadAloudButtonAttributes[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `prop:${K}`]?: ReadAloudButton[K] };
+        "reading-tools": Omit<ReadingTools, keyof ReadingToolsAttributes> & { [K in keyof ReadingTools & keyof ReadingToolsAttributes]?: ReadingTools[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `attr:${K}`]?: ReadingToolsAttributes[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `prop:${K}`]?: ReadingTools[K] };
         "rich-text": Omit<RichText, keyof RichTextAttributes> & { [K in keyof RichText & keyof RichTextAttributes]?: RichText[K] } & { [K in keyof RichText & keyof RichTextAttributes as `attr:${K}`]?: RichTextAttributes[K] } & { [K in keyof RichText & keyof RichTextAttributes as `prop:${K}`]?: RichText[K] };
         "test-question-editor": Omit<TestQuestionEditor, keyof TestQuestionEditorAttributes> & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes]?: TestQuestionEditor[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `attr:${K}`]?: TestQuestionEditorAttributes[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `prop:${K}`]?: TestQuestionEditor[K] };
     }
@@ -1224,6 +1334,22 @@ declare module "@stencil/core" {
              * name, so anyone else sees nothing. Lives on page-profile.
              */
             "profile-handle": LocalJSX.IntrinsicElements["profile-handle"] & JSXBase.HTMLAttributes<HTMLProfileHandleElement>;
+            /**
+             * A speaker button that reads `text` aloud on the device
+             * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+             * nothing in a browser that cannot speak. `label` is what a screen reader
+             * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+             */
+            "read-aloud-button": LocalJSX.IntrinsicElements["read-aloud-button"] & JSXBase.HTMLAttributes<HTMLReadAloudButtonElement>;
+            /**
+             * The two reading switches above a practice test, an attempt or a
+             * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+             * "Big buttons" (the simpler view with larger words and touch targets).
+             * Both start on for K–2 content (`young`) and off elsewhere; a click is
+             * remembered in this browser and applies on every page. The page reads the
+             * same switches with readingPrefs() and re-renders on subscribeReading().
+             */
+            "reading-tools": LocalJSX.IntrinsicElements["reading-tools"] & JSXBase.HTMLAttributes<HTMLReadingToolsElement>;
             /**
              * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
              * markdown subset `services/rich-text` understands. Vnodes only; see that

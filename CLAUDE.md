@@ -230,6 +230,21 @@ stream has its own generous `figures` limiter (a class shares an IP) and a
 sandboxing CSP. Pictures sit on `--color-figure-surface`, light in every
 palette, because they are drawn dark on light.
 
+## Read-aloud and the big view
+
+For K–2 (`services/read-aloud.ts`). `reading-tools` draws two switches on
+practice, attempt and material pages: "Read aloud" (a `read-aloud-button`
+beside each question, choice, passage, explanation, flashcard side and
+guide) and "Big buttons" (`.big-view` in `app.css`: larger words, each
+choice a card-sized tap target). Both start on for `kindergarten`,
+`grade-1`, `grade-2`, `k-2` content and off elsewhere; a click is
+remembered per browser under `24hc.reading.v1`. Speech is the browser's
+own `speechSynthesis`: nothing leaves the device, and no button is drawn
+where it is missing. A question is read with its choices' shown letters;
+a picture's alt text is never read aloud (it may state the answer; screen
+readers still get it). One thing speaks at a time, and leaving the page
+stops it.
+
 ## Courses
 
 A course (`courses` + `course_items`) is a teacher's ordered list of their
