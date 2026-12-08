@@ -1,0 +1,146 @@
+# The Kindergarten Math course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Kindergarten Math
+prefix: Kindergarten Math
+slug: kmath
+# The course's site-wide address, /courses/kindergarten-math (App\Support\Slugs).
+site_slug: kindergarten-math
+description: >
+  A full school year of kindergarten math, one week at a time, built to be
+  heard as well as read: every question, choice and card has a Listen button
+  that reads it aloud on the device. Each week has a short guide for the
+  grown-up helping (with a part to read together), a flashcard deck and a
+  quiz with pictures, and each of the eight units (math in our world; numbers
+  1 to 10; flat shapes; understanding adding and taking away; making and
+  breaking apart numbers to 10; numbers 0 to 20; solid shapes and
+  comparing; and putting it all together) ends with a summary and a unit check, followed by a year review guide and an end-of-year check. Every
+  test and material is tagged with the Common Core State Standards for Kindergarten
+  it teaches. Adapted from IM K–5 Math by Illustrative Mathematics (CC BY
+  4.0), rewritten in our own words with original examples, pictures,
+  questions and cards. Free to copy, adapt and share under CC BY 4.0,
+  crediting 24 Hour Classroom.
+teacher: { name: "Kindergarten Math Teacher", email: kmath@example.com }
+student: { name: "Kindergarten Math Student", email: kmath-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: math
+grade_level: kindergarten
+# Topic codes are Common Core State Standards for Kindergarten, so the seeder tags
+# every test and material with the codes it teaches (App\Support\Standards).
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Kindergarten sizes: very short guides, decks and quizzes, all auto-graded (no typing of
+# words), four or more pictures in every test (see Curriculum\ContentLint).
+lint:
+  cards: [8, 12]
+  quiz_items: [6, 8]
+  type_mix: { multiple_choice: 3, numeric: 1, true_false: 1, multi_select: 1 }
+  spiral_share: 0.2
+  stimulus_set: 2
+  unit_exam_items: [8, 12]
+  unit_exam_needs: []
+  unit_exam_stimulus_sets: 1
+  unit_exam_set_size: 2
+  guide_min_words: 200
+  figures_per_test: 4
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the facts and strategies to know, how the end-of-year check is laid out, and a two-week practice plan for children and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["Illustrative Mathematics", "CC BY 4.0"]
+attribution: |
+  Adapted from IM K–5 Math by Illustrative Mathematics (© 2021, licensed under
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), following its
+  Kindergarten units and order, rewritten in our own words with original examples,
+  pictures, questions and flashcards. The Illustrative Mathematics name and
+  logo are not covered by that licence and are not used here as branding.
+  Standards codes are the Common Core State Standards for Mathematics
+  (© 2010 National Governors Association Center for Best Practices and Council
+  of Chief State School Officers); their wording here is paraphrased.
+  © 2026 24 Hour Classroom, licensed under CC BY 4.0.
+# Eight units in IM K–5 Math Kindergarten's order. Topic codes are CCSS
+# Kindergarten standards with paraphrased titles; a standard may recur.
+units:
+  - number: 1
+    slug: unit-01-math-in-our-world
+    title: Math in Our World
+    weeks: [1, 2, 3, 4]
+    topics:
+      "K.CC.B.4": Match one number to each object and know the last number counted tells how many
+      "K.CC.A.1": Count to 100 by ones and by tens
+      "K.CC.B.5": Count to tell how many, up to 20 things
+  - number: 2
+    slug: unit-02-numbers-1-to-10
+    title: Numbers 1–10
+    weeks: [5, 6, 7, 8, 9]
+    topics:
+      "K.CC.B.5": Count to tell how many, up to 20 things
+      "K.CC.C.6": Tell whether one group has more, fewer or the same as another
+      "K.CC.A.3": Write numbers from 0 to 20 and match them to groups
+      "K.CC.C.7": Compare two written numbers from 1 to 10
+  - number: 3
+    slug: unit-03-flat-shapes-all-around-us
+    title: Flat Shapes All Around Us
+    weeks: [10, 11, 12]
+    topics:
+      "K.G.A.2": Name shapes whatever their size or which way they turn
+      "K.G.A.1": Describe where things are with words like above, beside and behind
+      "K.G.B.4": Compare shapes by their sides, corners and other parts
+      "K.G.B.6": Put small shapes together to make larger shapes
+  - number: 4
+    slug: unit-04-understanding-addition-and-subtraction
+    title: Understanding Addition and Subtraction
+    weeks: [13, 14, 15, 16]
+    topics:
+      "K.OA.A.1": Show adding and taking away with objects, fingers, drawings and number sentences
+      "K.OA.A.2": Solve add and take-away story problems within 10
+  - number: 5
+    slug: unit-05-composing-and-decomposing-numbers-to-10
+    title: Composing and Decomposing Numbers to 10
+    weeks: [17, 18, 19]
+    topics:
+      "K.OA.A.3": Break numbers up to 10 into two parts in more than one way
+      "K.OA.A.2": Solve add and take-away story problems within 10
+      "K.OA.A.4": Find the number that makes 10 with any number from 1 to 9
+  - number: 6
+    slug: unit-06-numbers-0-to-20
+    title: Numbers 0–20
+    weeks: [20, 21, 22]
+    topics:
+      "K.CC.B.5": Count to tell how many, up to 20 things
+      "K.CC.A.1": Count to 100 by ones and by tens
+      "K.NBT.A.1": See 11 to 19 as ten ones and some more ones
+      "K.CC.A.2": Count on from a number other than 1
+      "K.CC.A.3": Write numbers from 0 to 20 and match them to groups
+  - number: 7
+    slug: unit-07-solid-shapes-all-around-us
+    title: Solid Shapes All Around Us
+    weeks: [23, 24, 25, 26]
+    topics:
+      "K.G.B.6": Put small shapes together to make larger shapes
+      "K.OA.A.2": Solve add and take-away story problems within 10
+      "K.MD.A.1": Name things we can measure, like length and weight
+      "K.MD.A.2": Compare two objects to see which has more or less of something
+      "K.G.A.3": Tell flat shapes from solid shapes
+      "K.G.B.4": Compare shapes by their sides, corners and other parts
+      "K.MD.B.3": Sort objects into groups and count each group
+  - number: 8
+    slug: unit-08-putting-it-all-together
+    title: Putting It All Together
+    weeks: [27, 28, 29, 30, 31]
+    topics:
+      "K.CC.C.6": Tell whether one group has more, fewer or the same as another
+      "K.CC.A.3": Write numbers from 0 to 20 and match them to groups
+      "K.CC.A.1": Count to 100 by ones and by tens
+      "K.OA.A.5": Add and take away within 5 quickly
+      "K.OA.A.4": Find the number that makes 10 with any number from 1 to 9
+      "K.NBT.A.1": See 11 to 19 as ten ones and some more ones
+      "K.OA.A.2": Solve add and take-away story problems within 10
+      "K.MD.B.3": Sort objects into groups and count each group

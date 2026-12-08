@@ -634,7 +634,7 @@ any small `.md`/`.txt` in-app through `rich-text`, a vnode-only markdown subset
 with no HTML and no `innerHTML`. `MaterialWriter` is the one path that puts a
 file on the materials disk, for uploads and the seeder alike.
 
-## Seeded elementary courses (Grade 1, Grade 2, Grade 3, Grade 4 and Grade 5 Math)
+## Seeded elementary courses (Kindergarten, Grade 1, Grade 2, Grade 3, Grade 4 and Grade 5 Math)
 
 `Grade3MathSeeder` (`course:seed-grade-3-math`, slug `g3math`, site slug
 `/courses/grade-3-math`, demo accounts `g3math@example.com` /
@@ -695,6 +695,16 @@ checks 10–15, prompts of about 20 words, all auto-graded. Grade 1 scope only:
 numbers to 120, no money, no rulers or standard units (length is counted in
 cubes or clips laid end to end), time to the hour and half hour, and "less
 than"/"greater than" in words (a bare `<` breaks the lint's word count).
+
+`KindergartenMathSeeder` (`course:seed-kindergarten-math`, slug `kmath`,
+site slug `/courses/kindergarten-math`, demo accounts `kmath@example.com` /
+`kmath-student@example.com`, grade level `kindergarten`) follows IM
+Kindergarten's eight units for children who cannot read yet: a picture on
+almost every item (at least four per test), prompts of about 15 words,
+quizzes of 6–8 items with 3 or 5 three-option multiple choice (4 would put
+one answer position at 50%), numeric answers 0–20. Adding and taking away
+within 10, counting groups of at most 20, flat and solid shapes, comparing
+length, weight and capacity; no signs < >, money, clocks or rulers.
 
 ## Seeded AP Literature and AP English Language courses
 
