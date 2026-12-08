@@ -1,0 +1,140 @@
+# The Grade 1 Math course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 1 Math
+prefix: Grade 1 Math
+slug: g1math
+# The course's site-wide address, /courses/grade-1-math (App\Support\Slugs).
+site_slug: grade-1-math
+description: >
+  A full school year of first-grade math, one week at a time, built to be
+  heard as well as read: every question, choice and card has a Listen button
+  that reads it aloud on the device. Each week has a short guide for the
+  grown-up helping (with a part to read together), a flashcard deck and a
+  quiz with pictures, and each of the eight units (adding, subtracting and
+  data; story problems; adding and subtracting within 20; numbers to 99;
+  adding within 100; measuring length; shapes and time; and putting it all
+  together) ends with a summary and a unit check, followed by a year review guide and an end-of-year check. Every
+  test and material is tagged with the Common Core State Standards for Grade
+  1 it teaches. Adapted from IM K–5 Math by Illustrative Mathematics (CC BY
+  4.0), rewritten in our own words with original examples, pictures,
+  questions and cards. Free to copy, adapt and share under CC BY 4.0,
+  crediting 24 Hour Classroom.
+teacher: { name: "Grade 1 Math Teacher", email: g1math@example.com }
+student: { name: "Grade 1 Math Student", email: g1math-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: math
+grade_level: grade-1
+# Topic codes are Common Core State Standards for Grade 1, so the seeder tags
+# every test and material with the codes it teaches (App\Support\Standards).
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# K–2 sizes: short guides, decks and quizzes, all auto-graded (no typing of
+# words), three or more pictures in every test (see Curriculum\ContentLint).
+lint:
+  cards: [10, 16]
+  quiz_items: [8, 10]
+  type_mix: { multiple_choice: 4, numeric: 2, true_false: 1, multi_select: 1 }
+  spiral_share: 0.2
+  stimulus_set: 2
+  unit_exam_items: [10, 15]
+  unit_exam_needs: []
+  unit_exam_stimulus_sets: 1
+  unit_exam_set_size: 2
+  guide_min_words: 280
+  figures_per_test: 3
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the facts and strategies to know, how the end-of-year check is laid out, and a two-week practice plan for children and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["Illustrative Mathematics", "CC BY 4.0"]
+attribution: |
+  Adapted from IM K–5 Math by Illustrative Mathematics (© 2021, licensed under
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), following its Grade
+  1 units and order, rewritten in our own words with original examples,
+  pictures, questions and flashcards. The Illustrative Mathematics name and
+  logo are not covered by that licence and are not used here as branding.
+  Standards codes are the Common Core State Standards for Mathematics
+  (© 2010 National Governors Association Center for Best Practices and Council
+  of Chief State School Officers); their wording here is paraphrased.
+  © 2026 24 Hour Classroom, licensed under CC BY 4.0.
+# Eight units in IM K–5 Math Grade 1's order. Topic codes are CCSS Grade 1
+# standards with paraphrased titles; a standard may recur in later units.
+units:
+  - number: 1
+    slug: unit-01-adding-subtracting-and-data
+    title: Adding, Subtracting, and Working with Data
+    weeks: [1, 2, 3, 4]
+    topics:
+      "1.OA.C.6": Add and subtract within 10 fluently, then within 20
+      "1.OA.B.4": Think of subtraction as an unknown-addend problem
+      "1.MD.C.4": Sort, show and ask questions about data in up to three groups
+      "1.OA.A.1": Solve add and subtract story problems within 20
+  - number: 2
+    slug: unit-02-addition-and-subtraction-story-problems
+    title: Addition and Subtraction Story Problems
+    weeks: [5, 6, 7, 8]
+    topics:
+      "1.OA.A.1": Solve add and subtract story problems within 20
+      "1.OA.D.8": Find the unknown number in an addition or subtraction equation
+      "1.OA.A.2": Solve story problems that add three numbers
+  - number: 3
+    slug: unit-03-adding-and-subtracting-within-20
+    title: Adding and Subtracting Within 20
+    weeks: [9, 10, 11, 12, 13]
+    topics:
+      "1.OA.C.6": Add and subtract within 10 fluently, then within 20
+      "1.OA.B.3": Use the order and grouping of numbers to add
+      "1.OA.B.4": Think of subtraction as an unknown-addend problem
+      "1.OA.D.7": Understand the equal sign and decide if an equation is true
+      "1.OA.D.8": Find the unknown number in an addition or subtraction equation
+  - number: 4
+    slug: unit-04-numbers-to-99
+    title: Numbers to 99
+    weeks: [14, 15, 16, 17]
+    topics:
+      "1.NBT.B.2": Understand tens and ones in a two-digit number
+      "1.NBT.A.1": Count, read and write numbers to 120
+      "1.NBT.B.3": Compare two-digit numbers with greater than, less than and equal to
+  - number: 5
+    slug: unit-05-adding-within-100
+    title: Adding Within 100
+    weeks: [18, 19, 20, 21]
+    topics:
+      "1.NBT.C.4": Add within 100 using tens and ones
+      "1.NBT.C.5": Find 10 more or 10 less in your head
+      "1.NBT.C.6": Subtract a multiple of 10 from a multiple of 10
+  - number: 6
+    slug: unit-06-length-measurements
+    title: Length Measurements Within 120 Units
+    weeks: [22, 23, 24, 25]
+    topics:
+      "1.MD.A.1": Order three objects by length and compare two using a third
+      "1.MD.A.2": Measure length by laying same-size units end to end
+      "1.NBT.A.1": Count, read and write numbers to 120
+      "1.OA.A.1": Solve add and subtract story problems within 20
+  - number: 7
+    slug: unit-07-geometry-and-time
+    title: Geometry and Time
+    weeks: [26, 27, 28, 29]
+    topics:
+      "1.G.A.1": Tell shapes apart by their defining attributes
+      "1.G.A.2": Put flat or solid shapes together to make new shapes
+      "1.G.A.3": Split circles and rectangles into halves and fourths
+      "1.MD.B.3": Tell time to the hour and half hour
+  - number: 8
+    slug: unit-08-putting-it-all-together
+    title: Putting It All Together
+    weeks: [30, 31]
+    topics:
+      "1.OA.C.6": Add and subtract within 10 fluently, then within 20
+      "1.OA.A.1": Solve add and subtract story problems within 20
+      "1.NBT.A.1": Count, read and write numbers to 120
+      "1.NBT.C.4": Add within 100 using tens and ones
