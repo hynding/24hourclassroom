@@ -1,0 +1,152 @@
+# The Grade 2 Math course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 2 Math
+prefix: Grade 2 Math
+slug: g2math
+# The course's site-wide address, /courses/grade-2-math (App\Support\Slugs).
+site_slug: grade-2-math
+description: >
+  A full school year of second-grade math, one week at a time, built to be
+  heard as well as read: every question, choice and card has a Listen button
+  that reads it aloud on the device. Each week has a short guide for the
+  grown-up helping (with a part to read together), a flashcard deck and a
+  quiz with pictures, and each of the nine units (adding, subtracting and
+  data; adding and subtracting within 100; measuring length; the number line;
+  numbers to 1,000; shapes, time and money; adding and subtracting within
+  1,000; equal groups; and putting it all together) ends with a summary and a
+  unit check, followed by a year review guide and an end-of-year check. Every
+  test and material is tagged with the Common Core State Standards for Grade
+  2 it teaches. Adapted from IM K–5 Math by Illustrative Mathematics (CC BY
+  4.0), rewritten in our own words with original examples, pictures,
+  questions and cards. Free to copy, adapt and share under CC BY 4.0,
+  crediting 24 Hour Classroom.
+teacher: { name: "Grade 2 Math Teacher", email: g2math@example.com }
+student: { name: "Grade 2 Math Student", email: g2math-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: math
+grade_level: grade-2
+# Topic codes are Common Core State Standards for Grade 2, so the seeder tags
+# every test and material with the codes it teaches (App\Support\Standards).
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# K–2 sizes: short guides, decks and quizzes, all auto-graded (no typing of
+# words), three or more pictures in every test (see Curriculum\ContentLint).
+lint:
+  cards: [12, 20]
+  quiz_items: [8, 12]
+  type_mix: { multiple_choice: 4, numeric: 2, true_false: 1, multi_select: 1 }
+  spiral_share: 0.2
+  stimulus_set: 2
+  unit_exam_items: [12, 18]
+  unit_exam_needs: []
+  unit_exam_stimulus_sets: 1
+  unit_exam_set_size: 2
+  guide_min_words: 300
+  figures_per_test: 3
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the facts and strategies to know, how the end-of-year check is laid out, and a two-week practice plan for children and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["Illustrative Mathematics", "CC BY 4.0"]
+attribution: |
+  Adapted from IM K–5 Math by Illustrative Mathematics (© 2021, licensed under
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), following its Grade
+  2 units and order, rewritten in our own words with original examples,
+  pictures, questions and flashcards. The Illustrative Mathematics name and
+  logo are not covered by that licence and are not used here as branding.
+  Standards codes are the Common Core State Standards for Mathematics
+  (© 2010 National Governors Association Center for Best Practices and Council
+  of Chief State School Officers); their wording here is paraphrased.
+  © 2026 24 Hour Classroom, licensed under CC BY 4.0.
+# Nine units in IM K–5 Math Grade 2's order. Topic codes are CCSS Grade 2
+# standards with paraphrased titles; a standard may recur in later units.
+units:
+  - number: 1
+    slug: unit-01-adding-subtracting-and-data
+    title: Adding, Subtracting, and Working with Data
+    weeks: [1, 2, 3, 4]
+    topics:
+      "2.OA.B.2": Add and subtract within 20 fluently
+      "2.MD.D.10": Draw and read picture graphs and bar graphs
+      "2.OA.A.1": Solve one- and two-step story problems within 100
+  - number: 2
+    slug: unit-02-adding-and-subtracting-within-100
+    title: Adding and Subtracting within 100
+    weeks: [5, 6, 7]
+    topics:
+      "2.NBT.B.5": Add and subtract within 100 using place value
+      "2.NBT.B.9": Explain why addition and subtraction strategies work
+      "2.OA.A.1": Solve one- and two-step story problems within 100
+  - number: 3
+    slug: unit-03-measuring-length
+    title: Measuring Length
+    weeks: [8, 9, 10, 11]
+    topics:
+      "2.MD.A.1": Measure length with rulers, yardsticks, meter sticks and tapes
+      "2.MD.A.2": Measure one object in two different units
+      "2.MD.A.3": Estimate lengths in inches, feet, centimeters and meters
+      "2.MD.A.4": Find how much longer one object is than another
+      "2.MD.B.5": Solve length story problems within 100
+      "2.MD.D.9": Show measurements on a line plot
+  - number: 4
+    slug: unit-04-addition-and-subtraction-on-the-number-line
+    title: Addition and Subtraction on the Number Line
+    weeks: [12, 13, 14]
+    topics:
+      "2.MD.B.6": Show whole numbers, sums and differences on a number line
+      "2.MD.B.5": Solve length story problems within 100
+      "2.NBT.B.5": Add and subtract within 100 using place value
+  - number: 5
+    slug: unit-05-numbers-to-1000
+    title: Numbers to 1,000
+    weeks: [15, 16, 17]
+    topics:
+      "2.NBT.A.1": Understand hundreds, tens and ones in a three-digit number
+      "2.NBT.A.2": Count within 1,000 and skip-count by 5s, 10s and 100s
+      "2.NBT.A.3": Read and write numbers to 1,000 in numerals, words and expanded form
+      "2.NBT.A.4": Compare three-digit numbers with greater than, less than and equal to
+  - number: 6
+    slug: unit-06-geometry-time-and-money
+    title: Geometry, Time, and Money
+    weeks: [18, 19, 20, 21, 22]
+    topics:
+      "2.G.A.1": Recognize and draw shapes with given attributes
+      "2.G.A.2": Split a rectangle into rows and columns of equal squares
+      "2.G.A.3": Split circles and rectangles into halves, thirds and fourths
+      "2.MD.C.7": Tell time to the nearest five minutes, a.m. and p.m.
+      "2.MD.C.8": Solve story problems with dollar bills and coins
+  - number: 7
+    slug: unit-07-adding-and-subtracting-within-1000
+    title: Adding and Subtracting within 1,000
+    weeks: [23, 24, 25, 26]
+    topics:
+      "2.NBT.B.7": Add and subtract within 1,000 using place value
+      "2.NBT.B.8": Mentally add or subtract 10 or 100
+      "2.NBT.B.9": Explain why addition and subtraction strategies work
+      "2.NBT.B.6": Add up to four two-digit numbers
+  - number: 8
+    slug: unit-08-equal-groups
+    title: Equal Groups
+    weeks: [27, 28, 29]
+    topics:
+      "2.OA.C.3": Tell whether a group of up to 20 objects is odd or even
+      "2.OA.C.4": Use addition to find the total in a rectangular array
+      "2.G.A.2": Split a rectangle into rows and columns of equal squares
+  - number: 9
+    slug: unit-09-putting-it-all-together
+    title: Putting It All Together
+    weeks: [30, 31]
+    topics:
+      "2.OA.B.2": Add and subtract within 20 fluently
+      "2.NBT.B.5": Add and subtract within 100 using place value
+      "2.NBT.B.7": Add and subtract within 1,000 using place value
+      "2.OA.A.1": Solve one- and two-step story problems within 100
+      "2.MD.B.5": Solve length story problems within 100

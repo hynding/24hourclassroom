@@ -634,7 +634,7 @@ any small `.md`/`.txt` in-app through `rich-text`, a vnode-only markdown subset
 with no HTML and no `innerHTML`. `MaterialWriter` is the one path that puts a
 file on the materials disk, for uploads and the seeder alike.
 
-## Seeded elementary courses (Grade 3, Grade 4 and Grade 5 Math)
+## Seeded elementary courses (Grade 2, Grade 3, Grade 4 and Grade 5 Math)
 
 `Grade3MathSeeder` (`course:seed-grade-3-math`, slug `g3math`, site slug
 `/courses/grade-3-math`, demo accounts `g3math@example.com` /
@@ -675,6 +675,17 @@ digits without a comma, because the answer box is a number input.
 eight units at Grade 4's sizes. Fraction answers that are not whole numbers
 are multiple choice; thousandths are never numeric answers, because
 `tolerance: 0.001` would accept the neighbouring thousandth.
+
+`Grade2MathSeeder` (`course:seed-grade-2-math`, slug `g2math`, site slug
+`/courses/grade-2-math`, demo accounts `g2math@example.com` /
+`g2math-student@example.com`, grade level `grade-2`) follows IM Grade 2's
+nine units and is the first course built for read-aloud (it opens with
+"Read aloud" and "Big buttons" on). Everything is auto-graded: quizzes are
+8–12 items of 3-option multiple choice, numbers, true/false and select-all,
+with at least three pictures and no typed words (`type_mix`, an empty
+`unit_exam_needs`); prompts are short enough to hear. No × and no fraction
+notation (arrays are repeated addition, halves and thirds are words), and
+money has no decimals.
 
 ## Seeded AP Literature and AP English Language courses
 
