@@ -1,0 +1,131 @@
+# The Grade 5 Science course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 5 Science
+prefix: Grade 5 Science
+slug: g5sci
+# The course's site-wide address, /courses/grade-5-science (App\Support\Slugs).
+site_slug: grade-5-science
+description: >
+  A full school year of fifth-grade science, one week at a time, built around
+  the Next Generation Science Standards for Grade 5. Every week has a short
+  guide for students and the grown-ups who help them (with a hands-on
+  investigation to try at home or in class), a flashcard deck of science
+  words, and a quiz with pictures, data tables and graphs to read. Each of
+  the eight units (matter and its particles; properties and mixtures;
+  plants and energy from the Sun; ecosystems and food webs; Earth's systems;
+  protecting Earth's resources; gravity, the Sun and the stars; and
+  engineering solutions) ends
+  with a summary and a unit check, followed by a year review guide and an
+  end-of-year check. Every passage, question and card can be read aloud on
+  the device, and every test and material is tagged with the standards it
+  teaches. Original writing, with facts from NASA, NOAA, the National Park
+  Service, USGS and other U.S. government sources. Free to copy, adapt and
+  share under CC BY 4.0, crediting 24 Hour Classroom.
+teacher: { name: "Grade 5 Science Teacher", email: g5sci@example.com }
+student: { name: "Grade 5 Science Student", email: g5sci-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: science
+grade_level: grade-5
+# Topic codes are NGSS performance expectations for Grade 5 (and the 3–5
+# engineering band), so the seeder tags every test and material with them.
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Grade 5 science sizes: short guides, decks and quizzes built on
+# investigation and data sets, pictures in every test, one written
+# explanation a week for the teacher (see Curriculum\ContentLint).
+lint:
+  cards: [12, 20]
+  quiz_items: [12, 15]
+  type_mix: { multiple_choice: 5, numeric: 1, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 3
+  unit_exam_items: [16, 24]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 2
+  unit_exam_set_size: 3
+  guide_min_words: 500
+  figures_per_test: 2
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the science ideas and words to know, how the end-of-year check is laid out, and a two-week practice plan for students and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["24 Hour Classroom", "CC BY 4.0"]
+attribution: |
+  Original writing for this course: guides, articles, investigations,
+  pictures, questions and flashcards, © 2026 24 Hour Classroom, licensed
+  under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Facts come
+  from U.S. government sources (NASA, NOAA and the National Weather Service,
+  the National Park Service, USGS, the U.S. Fish and Wildlife Service, the
+  USDA) and the Smithsonian Institution; data in investigations is invented
+  and labelled as a class's own results. Standards codes are the Next
+  Generation Science Standards (NGSS Lead States, 2013; © Achieve), cited by
+  code with paraphrased titles. NGSS is a registered trademark of WestEd.
+  Neither WestEd nor the lead states and partners that developed the NGSS
+  were involved in the production of this course, and they do not endorse it.
+# Eight units in a common Grade 5 order. Topic codes are NGSS performance
+# expectations with paraphrased titles; a code recurs in later units.
+units:
+  - number: 1
+    slug: unit-01-matter-and-particles
+    title: Matter and Its Particles
+    weeks: [1, 2, 3, 4]
+    topics:
+      "5-PS1-1": Model matter as made of particles too small to be seen
+      "5-PS1-2": Measure and graph to show that total weight is conserved when matter changes, heats, cools or mixes
+  - number: 2
+    slug: unit-02-properties-and-mixtures
+    title: Properties and Mixtures
+    weeks: [5, 6, 7, 8]
+    topics:
+      "5-PS1-3": Observe and measure to identify materials by their properties
+      "5-PS1-4": Investigate whether mixing two or more substances makes new substances
+  - number: 3
+    slug: unit-03-plants-and-energy
+    title: Plants and Energy from the Sun
+    weeks: [9, 10, 11]
+    topics:
+      "5-LS1-1": Argue that plants get the materials they need to grow chiefly from air and water
+      "5-PS3-1": Model that energy in animals' food was once energy from the Sun
+  - number: 4
+    slug: unit-04-ecosystems-and-food-webs
+    title: Ecosystems and Food Webs
+    weeks: [12, 13, 14, 15]
+    topics:
+      "5-LS2-1": Model the movement of matter among plants, animals, decomposers and the environment
+  - number: 5
+    slug: unit-05-earths-systems
+    title: Earth's Systems
+    weeks: [16, 17, 18, 19]
+    topics:
+      "5-ESS2-1": Model ways the geosphere, biosphere, hydrosphere and atmosphere interact
+      "5-ESS2-2": Describe and graph the amounts of salt water and fresh water in reservoirs on Earth
+  - number: 6
+    slug: unit-06-protecting-resources
+    title: Protecting Earth's Resources
+    weeks: [20, 21, 22]
+    topics:
+      "5-ESS3-1": Combine information about ways communities use science ideas to protect Earth's resources and environment
+  - number: 7
+    slug: unit-07-gravity-sun-and-stars
+    title: Gravity, the Sun and the Stars
+    weeks: [23, 24, 25, 26, 27, 28]
+    topics:
+      "5-PS2-1": Argue that the gravitational force exerted by Earth on objects is directed down
+      "5-ESS1-1": Argue that differences in how bright the Sun and other stars appear are due to their distances from Earth
+      "5-ESS1-2": Show in graphs the daily changes in shadows, day and night, and the seasonal appearance of some stars
+  - number: 8
+    slug: unit-08-engineering-solutions
+    title: Engineering Solutions
+    weeks: [29, 30, 31]
+    topics:
+      "3-5-ETS1-1": Define a simple design problem with criteria for success and constraints
+      "3-5-ETS1-2": Generate and compare several possible solutions to a problem
+      "3-5-ETS1-3": Plan and carry out fair tests to find what can be improved in a model or prototype

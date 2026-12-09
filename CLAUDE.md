@@ -745,7 +745,7 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
-## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3 and 4 Science)
+## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
 slug `/courses/grade-3-reading`, demo accounts `g3read@example.com` /
@@ -819,6 +819,18 @@ motion, energy transfer, energy resources (every source with its benefits
 and costs, U.S. figures from the EIA), waves and information, light and the
 senses, plant and animal structures, Earth's changing surface, and designing
 for natural hazards (safety advice from NWS and Ready.gov).
+
+`Grade5ScienceSeeder` (`course:seed-grade-5-science`, slug `g5sci`, site
+slug `/courses/grade-5-science`, demo accounts `g5sci@example.com` /
+`g5sci-student@example.com`, grade level `grade-5`) is the same kind of
+course at Grade 4 sizes over NGSS Grade 5 (`5-PS1-1` … `5-ESS1-2`, plus
+`3-5-ETS1-*`): matter and its particles (weight is conserved, shown on
+scales in closed containers), properties and mixtures, plants and energy
+from the Sun, ecosystems and food webs (arrows point from food to eater),
+Earth's systems and water (USGS shares of salt and fresh water), protecting
+resources (EPA, WaterSense, NOAA), gravity, the Sun and stars, shadows and
+Moon phases (NASA; shadow lengths computed for about 40° N), and
+engineering solutions.
 
 ## Seeded AP Literature and AP English Language courses
 
