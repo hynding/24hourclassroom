@@ -6,6 +6,7 @@ use App\Enums\QuestionType;
 use App\Support\QuestionRules;
 use App\Support\SafeSvg;
 use App\Support\TestDraftValidator;
+use Database\Seeders\ApLiterature\Lint;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
@@ -31,7 +32,7 @@ final class ContentLint
         return $out;
     }
 
-    public const RULES = ['weeks', 'items', 'spiralReview', 'typeMix', 'stimulusSets', 'unitExams', 'attribution', 'flashcards', 'figures'];
+    public const RULES = ['weeks', 'items', 'spiralReview', 'typeMix', 'stimulusSets', 'unitExams', 'attribution', 'flashcards', 'figures', 'texts'];
 
     /** A `[min, max]` setting from course.yaml's `lint:` block. @param array{int, int} $default @return array{int, int} */
     private function range(string $key, array $default): array
@@ -39,6 +40,73 @@ final class ContentLint
         $value = $this->course->lintSetting($key, $default);
 
         return is_array($value) && count($value) === 2 ? [(int) $value[0], (int) $value[1]] : $default;
+    }
+
+    /**
+     * A course that quotes public-domain texts (`texts: true` in its lint
+     * block, as the elementary reading courses do): every week lists the
+     * texts it quotes (author, title, year, an https link to an allowed
+     * host; an empty list when the week is all original writing), and every
+     * item's `source` is one of `original_sources` or names its work with
+     * the publication year in parentheses, never after
+     * Lint::PUBLIC_DOMAIN_THROUGH. The words themselves are checked against
+     * the full texts outside the suite (the build's quote checker).
+     *
+     * @return list<string>
+     */
+    public function texts(): array
+    {
+        if ($this->course->lintSetting('texts', false) !== true) {
+            return [];
+        }
+        $hosts = [...Lint::TEXT_HOSTS, ...(array) $this->course->lintSetting('text_hosts', [])];
+        $errors = [];
+        foreach ($this->course->ownWeeks() as ['file' => $file, 'data' => $data]) {
+            $where = $this->where($file);
+            if (! array_key_exists('texts', $data) || ! is_array($data['texts'])) {
+                $errors[] = "{$where}: missing `texts` (a list; empty when the week quotes nothing)";
+
+                continue;
+            }
+            foreach (array_values($data['texts']) as $i => $text) {
+                $at = "{$where} text #".($i + 1);
+                foreach (['author', 'title', 'year', 'url'] as $key) {
+                    if (empty($text[$key])) {
+                        $errors[] = "{$at}: missing `{$key}`";
+
+                        continue 2;
+                    }
+                }
+                if ((int) $text['year'] > Lint::PUBLIC_DOMAIN_THROUGH) {
+                    $errors[] = "{$at}: {$text['title']} ({$text['year']}) is too recent to be in the public domain";
+                }
+                if (! str_starts_with((string) $text['url'], 'https://') || ! in_array(parse_url((string) $text['url'], PHP_URL_HOST), $hosts, true)) {
+                    $errors[] = "{$at}: url {$text['url']} is not an https link to an allowed host";
+                }
+            }
+        }
+        $original = array_map(fn ($s) => mb_strtolower(trim((string) $s)), (array) $this->course->lintSetting('original_sources', []));
+        foreach ($this->tests() as ['file' => $file, 'questions' => $questions]) {
+            foreach ($questions as $i => $q) {
+                $source = trim((string) ($q['source'] ?? ''));
+                $at = $this->where($file).' #'.($i + 1);
+                if ($source === '' || in_array(mb_strtolower($source), $original, true)) {
+                    continue; // items() reports an empty source
+                }
+                if (! preg_match_all('/\([^()]*?\b(1[0-9]{3})\)/', $source, $m)) {
+                    $errors[] = "{$at}: source `{$source}` needs the work's year in parentheses, or one of original_sources";
+
+                    continue;
+                }
+                foreach ($m[1] as $year) {
+                    if ((int) $year > Lint::PUBLIC_DOMAIN_THROUGH) {
+                        $errors[] = "{$at}: source `{$source}` is too recent to be in the public domain";
+                    }
+                }
+            }
+        }
+
+        return $errors;
     }
 
     /** Each quiz and unit exam shows at least `figures_per_test` pictures (0, the default, turns this off). @return list<string> */

@@ -687,8 +687,9 @@ keys that every course may use:
 - `lint:` the content sizes `ContentLint` asks for (`cards`, `quiz_items`,
   `type_mix`, `spiral_share`, `stimulus_set`, `unit_exam_items`,
   `unit_exam_needs`, `unit_exam_stimulus_sets`, `unit_exam_set_size`,
-  `guide_min_words`, `figures_per_test`); each defaults to the AP value, and
-  `figures_per_test` (pictures per quiz and unit check) defaults to off.
+  `guide_min_words`, `figures_per_test`, `texts`, `original_sources`); each
+  defaults to the AP value, and `figures_per_test` (pictures per quiz and unit
+  check) and `texts` (public-domain checks) default to off.
 - `topics_are_standards: true`: topic codes are curriculum standard codes
   (here CCSS Grade 3, titles paraphrased, never the standards' text), so the
   seeder tags every test (codes of its items) and material with them.
@@ -743,6 +744,33 @@ quizzes of 6–8 items with 3 or 5 three-option multiple choice (4 would put
 one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
+
+## Seeded elementary reading (Grade 3 Reading)
+
+`Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
+slug `/courses/grade-3-reading`, demo accounts `g3read@example.com` /
+`g3read-student@example.com`, subject `english-language-arts`, grade level
+`grade-3`) is the elementary math courses' kind of course for reading: CCSS
+ELA Grade 3 codes as standards (`RL.3.1`, `RI.3.5`, `RF.3.3`, `L.3.4`...),
+eight units alternating stories and nonfiction over 31 weeks, a year review
+guide and an end-of-year check. Quizzes are 10–14 items on two passage sets
+(the passage is the `stimulus`), with one hand-graded two-part short answer
+(answer plus evidence); pictures only where the skill is reading a diagram or
+map (weeks 13–16).
+
+No open K–5 reading curriculum is usable (EL Education 2025, CKLA and
+OpenSciEd are non-commercial), so it is **original writing** (markers `24 Hour
+Classroom`, `CC BY 4.0`) around **public-domain literature**: Aesop, Grimm
+(Taylor and Edwardes), Kipling, Potter, Burgess, Stevenson, Lear, Baum,
+Sewell, Helen Keller, all 1930 or earlier, quoted word for word from the
+Project Gutenberg texts named in each week's `texts:` and `ATTRIBUTION.md`,
+cut only with " … ", and screened for dated or hurtful content (left out, not
+reworded). Nonfiction facts come from U.S. government sources. The lint's
+`texts: true` setting (`ContentLint::texts()`, with `original_sources`)
+requires `texts:` on every week and a `(year)` in every quoting item's
+`source`; the words themselves are checked against the full texts by the
+build's quote checker, outside the suite, because the texts are not in the
+repo.
 
 ## Seeded AP Literature and AP English Language courses
 
