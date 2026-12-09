@@ -1,6 +1,7 @@
 import { Component, h, Prop, State } from '@stencil/core';
 import { ApiError } from '@24hc/api-client';
 import { PracticeResult, PracticeTest, Question } from '@24hc/shared';
+import { renderFigure } from '../../services/question-figure';
 import { coursesStore } from '../../services/courses-store';
 import { authStore } from '../../services/auth-store';
 import { adoptCanonicalPath, navigate } from '../../services/navigate';
@@ -9,6 +10,7 @@ import { courseItemTitle } from '../../services/course-format';
 import { practiceMeta, setPageMeta } from '../../services/page-meta';
 import { newSeed, optionOrder } from '../../services/option-order';
 import { QuestionInput } from '../../services/question-input';
+import { isYoungGrade, questionSpeech, readingPrefs, stopSpeaking, subscribeReading } from '../../services/read-aloud';
 import { formatAnswer, formatResponse, isTextResponse, optionChosen, showsStimulus } from '../../services/question-format';
 
 /**
@@ -41,6 +43,18 @@ export class PageCoursePractice {
   @State() error = '';
   /** One shuffle of the options per practice run (option-order.ts). */
   private seed = newSeed();
+  /** Bumped when a reading switch or the speaking state changes, to re-render. */
+  @State() readingTick = 0;
+  private unsubscribeReading?: () => void;
+
+  connectedCallback() {
+    this.unsubscribeReading = subscribeReading(() => this.readingTick++);
+  }
+
+  disconnectedCallback() {
+    this.unsubscribeReading?.();
+    stopSpeaking();
+  }
 
   async componentWillLoad() {
     if (!this.courseId || !this.testId) {
@@ -134,7 +148,7 @@ export class PageCoursePractice {
    * The answer, its rationale and explanation. After finishing it also
    * shows what the visitor put down; before, the inputs above already do.
    */
-  private renderKey(q: Question) {
+  private renderKey(q: Question, speak = false) {
     const finished = this.result !== null;
     const response = this.responses[q.id];
     const explained = (q.type === 'multiple_choice' || q.type === 'multi_select') && Array.isArray(q.options);
@@ -165,26 +179,40 @@ export class PageCoursePractice {
                 : <p>Your answer: <strong>{formatResponse(q, skipped ? null : response)}</strong></p>),
               <p>{this.answerLabel(q)}: {formatAnswer(q, q.answer)}</p>,
             ]}
-        {q.explanation && <div class="explanation"><rich-text text={q.explanation}></rich-text></div>}
+        {q.explanation && (
+          <div class="explanation">
+            {speak && <read-aloud-button text={q.explanation} label="Read the explanation aloud"></read-aloud-button>}
+            <rich-text text={q.explanation}></rich-text>
+          </div>
+        )}
       </div>
     );
   }
 
-  private renderQuestion(q: Question, index: number, questions: Question[]) {
+  private renderQuestion(q: Question, index: number, questions: Question[], speak: boolean) {
     const finished = this.result !== null;
     const shown = finished || !!this.revealed[q.id];
     const awarded = this.awarded(q);
     return (
       <li class={this.status(q)}>
-        {showsStimulus(questions, index) && <div class="stimulus"><rich-text text={q.stimulus}></rich-text></div>}
-        <div class="prompt"><span class="num">{index + 1}.</span> <rich-text text={q.prompt}></rich-text> <span class="meta">({q.points} pt{q.points === 1 ? '' : 's'})</span></div>
-        {!finished && <QuestionInput question={q} value={this.responses[q.id]} order={optionOrder(q, this.seed)} onChange={(value) => this.setResponse(q.id, value)} />}
+        {showsStimulus(questions, index) && (
+          <div class="stimulus">
+            {speak && <read-aloud-button text={q.stimulus} label={`Read the passage for question ${index + 1} aloud`}></read-aloud-button>}
+            <rich-text text={q.stimulus}></rich-text>
+          </div>
+        )}
+        <div class="prompt">
+          <span class="num">{index + 1}.</span> <rich-text text={q.prompt}></rich-text> <span class="meta">({q.points} pt{q.points === 1 ? '' : 's'})</span>
+          {speak && <read-aloud-button text={questionSpeech(q, optionOrder(q, this.seed))} label={`Read question ${index + 1} aloud`}></read-aloud-button>}
+        </div>
+        {renderFigure(q.figure)}
+        {!finished && <QuestionInput question={q} value={this.responses[q.id]} order={optionOrder(q, this.seed)} speak={speak} onChange={(value) => this.setResponse(q.id, value)} />}
         {!finished && (
           <button type="button" class="btn reveal" aria-expanded={shown ? 'true' : 'false'} aria-controls={`key-${q.id}`} onClick={() => this.toggleReveal(q.id)}>
             {shown ? 'Hide answer' : 'Show answer'}
           </button>
         )}
-        {shown && this.renderKey(q)}
+        {shown && this.renderKey(q, speak)}
         {finished && (
           <p class="meta mark">
             {awarded === null || awarded === undefined ? 'Not marked automatically: compare your answer with the one above.' : `${awarded} / ${q.points}`}
@@ -208,8 +236,10 @@ export class PageCoursePractice {
     }
     const t = this.test;
     const r = this.result;
+    const young = isYoungGrade(t.grade_level);
+    const reading = readingPrefs(young);
     return (
-      <section>
+      <section class={{ 'big-view': reading.bigView }}>
         <p class="crumb">{this.link(`/courses/${t.course.id}`, t.course.title)}</p>
         <h1>{courseItemTitle(t.course.title, t.title)}</h1>
         <p class="meta">
@@ -217,6 +247,7 @@ export class PageCoursePractice {
           {t.progress?.runs > 0 && t.progress.best_max > 0 && ` · your best so far: ${t.progress.best_score} / ${t.progress.best_max}`}
         </p>
         {t.description && <rich-text blocks text={t.description}></rich-text>}
+        <reading-tools young={young}></reading-tools>
 
         {r
           ? (
@@ -234,7 +265,7 @@ export class PageCoursePractice {
 
         {this.error && <p class="error">{this.error}</p>}
 
-        <ol class="questions">{t.questions.map((q, i) => this.renderQuestion(q, i, t.questions))}</ol>
+        <ol class="questions">{t.questions.map((q, i) => this.renderQuestion(q, i, t.questions, reading.readAloud))}</ol>
 
         <div class="actions">
           {r

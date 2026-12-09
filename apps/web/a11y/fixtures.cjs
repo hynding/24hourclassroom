@@ -39,12 +39,25 @@ exports.respond = (route, who, theme) => {
   if (p === '/api/tests' && who === 'teacher') return json(paged([{ ...test, questions: undefined, assignment_count: 2 }]));
   if (p === '/api/generations') return json({ data: [] });
   if (p === '/api/grading') return json({ data: [{ ...summary(day(-1)), ungraded_count: 1, student: { id: 9, name: 'Ada' }, test: { id: 9, title: test.title }, teacher: author }] });
+  if (p === '/api/classes') return json({ data: who === 'teacher'
+    ? [{ id: 4, name: 'Period 3 Biology', grade_level: '9-12', join_code: 'ABCDEFGH', join_open: true, student_count: 2, assignment_count: 2 }]
+    : [{ id: 4, name: 'Period 3 Biology', grade_level: '9-12', teacher: author, joined_at: day(-7) }] });
+  if (p === '/api/classes/4') return json({
+    id: 4, name: 'Period 3 Biology', grade_level: '9-12', join_code: 'ABCDEFGH', join_open: true,
+    students: [{ id: 9, name: 'Ada', joined_at: day(-7) }, { id: 10, name: 'Bo', joined_at: day(-6) }],
+    assignments: [
+      { id: 1, test: { id: 9, title: test.title, question_count: 3 }, course: { id: 3, title: 'AP Biology' }, due_at: null, submitted_count: 1 },
+      { id: 2, test: { id: 8, title: 'AP Biology · Week 02 · Quiz · Cells', question_count: 12 }, course: null, due_at: day(5), submitted_count: 0 },
+    ],
+  });
   if (p === '/api/materials' && who === 'teacher') return json(paged([material]));
   if (p === '/api/courses' && who === 'teacher') return json(paged([course('teacher')]));
   if (p === '/api/courses/candidates') return json({ tests: [{ id: 9, title: test.title, visibility: 'public', question_count: 3 }], materials: [{ id: 1, title: material.title, visibility: 'public', original_name: 'guide.md' }] });
   if (p === '/api/users/1') return json({ id: 1, name: 'Ms K', role: 'teacher', avatar_url: null, path: '/teachers/1', profile: { bio: 'Biology teacher.', school: 'Lincoln High', specialties: null, subjects: ['science'], grade_levels: ['9-12'] }, follower_count: 3, following_count: 1, is_following: false, connection: null, tests: [], materials: [], courses: [] });
   if (p === '/api/notifications/unread-count' || p.startsWith('/api/notifications')) return json({ count: 0, data: [], meta: { current_page: 1, last_page: 1, per_page: 20, total: 0 } });
   if (p === '/api/courses/3') return json(course(who));
+  // A Grade 1 test: opens in the big view with read-aloud speakers on (Chromium has speechSynthesis).
+  if (p === '/api/courses/3/tests/8') return json({ ...test, id: 8, title: 'Grade 1 Math · Week 01 · Quiz · Counting', grade_level: 'grade-1', course: { id: 3, title: 'AP Biology', path: '/courses/3', author }, progress: null });
   if (p === '/api/courses/3/tests/9') return json({ ...test, course: { id: 3, title: 'AP Biology', path: '/courses/3', author }, progress: who === 'student' ? { best_score: 2, best_max: 3, runs: 1, done_at: day(-1) } : null });
   if (p === '/api/materials/1') return json({ ...material, description: 'Week 1 reading.', created_at: '', updated_at: '', is_author: false, shared_with_me: false, download_url: 'http://localhost:8000/api/materials/1/file', progress: who === 'student' ? { done_at: null, known_cards: [] } : null });
   if (p === '/api/materials/2') return json({ ...material, id: 2, title: 'AP Biology · Week 01 · Flashcards', original_name: 'week-01.flashcards.md', mime_type: 'text/markdown', description: null, created_at: '', updated_at: '', is_author: false, shared_with_me: false, download_url: 'http://localhost:8000/api/materials/2/file', progress: who === 'student' ? { done_at: null, known_cards: [] } : null });

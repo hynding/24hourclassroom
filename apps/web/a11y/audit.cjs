@@ -19,13 +19,13 @@ const PORT = 4555;
 
 const PAGES = [
   ['guest', '/'], ['guest', '/library/courses'], ['guest', '/library/tests'], ['guest', '/library/materials'],
-  ['guest', '/courses/3'], ['guest', '/courses/3/tests/9'], ['guest', '/materials/1'], ['guest', '/teachers'],
+  ['guest', '/courses/3'], ['guest', '/courses/3/tests/9'], ['guest', '/courses/3/tests/8'], ['guest', '/materials/1'], ['guest', '/teachers'],
   ['guest', '/teachers/1'], ['guest', '/login'], ['guest', '/register'], ['guest', '/forgot-password'],
   ['student', '/'], ['student', '/courses/3'], ['student', '/courses/3/tests/9'], ['student', '/tests'],
   ['student', '/materials/1'], ['student', '/materials/2'], ['guest', '/materials/2'], ['student', '/profile'], ['student', '/connections'], ['student', '/notifications'],
   ['teacher', '/tests'], ['teacher', '/tests/9'], ['teacher', '/tests/new'], ['teacher', '/materials'],
   ['teacher', '/materials/new'], ['teacher', '/courses'], ['teacher', '/courses/new'], ['teacher', '/integrations'],
-  ['teacher', '/grading'],
+  ['teacher', '/grading'], ['teacher', '/classes'], ['teacher', '/classes/4'], ['student', '/classes'],
 ];
 const list = (name, fallback) => (process.env[name] || fallback).split(',').filter(Boolean);
 const only = list('PAGES', '');

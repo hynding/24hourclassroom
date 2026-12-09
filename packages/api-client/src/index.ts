@@ -5,6 +5,12 @@ import type {
   AssignmentResult,
   AssignmentRow,
   Attempt,
+  ClassAssignResult,
+  ClassDetail,
+  ClassInput,
+  JoinedClass,
+  StudentClass,
+  TeacherClass,
   Comment,
   CommentReaction,
   CommentTargetType,
@@ -74,6 +80,14 @@ export interface RegisterData {
   password: string;
   password_confirmation: string;
   role: RegistrationRole;
+  /** Asked only for AGE_SCREEN_ROLES; checked by the server, never stored. */
+  birth_month?: number;
+  birth_year?: number;
+}
+
+export interface BirthMonthYear {
+  birth_month: number;
+  birth_year: number;
 }
 
 export interface ResetPasswordData {
@@ -171,8 +185,8 @@ export class ApiClient {
     await this.post('/api/auth/verification-notification');
   }
 
-  async completeOauth(role: RegistrationRole): Promise<void> {
-    await this.post('/api/auth/oauth/complete', { role });
+  async completeOauth(role: RegistrationRole, birth?: Partial<BirthMonthYear>): Promise<void> {
+    await this.post('/api/auth/oauth/complete', { role, ...(birth ?? {}) });
   }
 
   async getTeachers(filters: TeacherFilters = {}): Promise<Paginated<TeacherSummary>> {
@@ -395,6 +409,7 @@ export class ApiClient {
     if (filters.subject) params.set('subject', filters.subject);
     if (filters.grade) params.set('grade', filters.grade);
     if (filters.q) params.set('q', filters.q);
+    if (filters.standard) params.set('standard', filters.standard);
     // `recent` is the server default; only the other order travels.
     if (filters.sort && filters.sort !== 'recent') params.set('sort', filters.sort);
     if (filters.author) params.set('author', String(filters.author));
@@ -419,6 +434,7 @@ export class ApiClient {
     if (filters.subject) params.set('subject', filters.subject);
     if (filters.grade) params.set('grade', filters.grade);
     if (filters.q) params.set('q', filters.q);
+    if (filters.standard) params.set('standard', filters.standard);
     if (filters.sort && filters.sort !== 'recent') params.set('sort', filters.sort);
     if (filters.author) params.set('author', String(filters.author));
     if (filters.page != null && filters.page > 1) params.set('page', String(filters.page));
@@ -443,8 +459,19 @@ export class ApiClient {
     if (input.description) {
       form.append('description', input.description);
     }
+    // standards[] is how PHP reads an array out of multipart form data.
+    for (const code of input.standards ?? []) {
+      form.append('standards[]', code);
+    }
 
     return this.postForm<MaterialView>('/api/materials', form);
+  }
+
+  /** A PNG or JPEG for a question; attach it by `id` in the test body. */
+  async uploadFigure(file: File): Promise<{ id: number; url: string }> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.postForm<{ id: number; url: string }>('/api/figures', form);
   }
 
   async getMaterial(id: number): Promise<MaterialView> {
@@ -549,6 +576,67 @@ export class ApiClient {
   /** The author's scores for one test, as a table. */
   async testGradebook(testId: number): Promise<Gradebook> {
     return this.get<Gradebook>(`/api/tests/${testId}/gradebook`);
+  }
+
+  /** An author's classes, or the classes a student joined. */
+  async listClasses(): Promise<{ data: TeacherClass[] | StudentClass[] }> {
+    return this.get<{ data: TeacherClass[] | StudentClass[] }>('/api/classes');
+  }
+
+  async createClass(input: ClassInput): Promise<ClassDetail> {
+    return this.post<ClassDetail>('/api/classes', input);
+  }
+
+  async getClass(id: number): Promise<ClassDetail> {
+    return this.get<ClassDetail>(`/api/classes/${id}`);
+  }
+
+  async updateClass(id: number, input: Partial<ClassInput>): Promise<ClassDetail> {
+    return this.put<ClassDetail>(`/api/classes/${id}`, input);
+  }
+
+  async deleteClass(id: number): Promise<void> {
+    await this.delete(`/api/classes/${id}`);
+  }
+
+  /** A fresh join code; the old one stops working. */
+  async rotateClassCode(id: number): Promise<{ join_code: string }> {
+    return this.put<{ join_code: string }>(`/api/classes/${id}/code`);
+  }
+
+  /** A student joins with a class code. Every miss is a 404. */
+  async joinClass(code: string): Promise<JoinedClass> {
+    return this.post<JoinedClass>('/api/classes/join', { code });
+  }
+
+  async leaveClass(id: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/membership`);
+  }
+
+  async removeClassStudent(id: number, studentId: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/students/${studentId}`);
+  }
+
+  /** One test (with an optional due date) or a whole course's tests. */
+  async assignToClass(id: number, target: { test_id: number; due_at?: string | null } | { course_id: number }): Promise<ClassAssignResult> {
+    return this.post<ClassAssignResult>(`/api/classes/${id}/assignments`, target);
+  }
+
+  async setClassAssignmentDue(id: number, assignmentId: number, dueAt: string | null): Promise<void> {
+    await this.put(`/api/classes/${id}/assignments/${assignmentId}`, { due_at: dueAt });
+  }
+
+  async unassignFromClass(id: number, assignmentId: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/assignments/${assignmentId}`);
+  }
+
+  async unassignCourseFromClass(id: number, courseId: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/courses/${courseId}`);
+  }
+
+  /** The class's roster against its tests, as a table. */
+  async classGradebook(id: number): Promise<Gradebook> {
+    return this.get<Gradebook>(`/api/classes/${id}/gradebook`);
   }
 
   /** The author's scores for a course: students against its tests. */

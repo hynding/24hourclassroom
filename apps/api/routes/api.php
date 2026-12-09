@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\Auth\OAuthCompletionController;
 use App\Http\Controllers\Api\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\VerificationNotificationController;
+use App\Http\Controllers\Api\ClassroomAssignmentController;
+use App\Http\Controllers\Api\ClassroomController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ConnectionController;
 use App\Http\Controllers\Api\CourseBranchController;
@@ -19,6 +21,8 @@ use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\CourseLibraryController;
 use App\Http\Controllers\Api\CoursePracticeController;
 use App\Http\Controllers\Api\CoursePublishController;
+use App\Http\Controllers\Api\FigureController;
+use App\Http\Controllers\Api\FigureImageController;
 use App\Http\Controllers\Api\FollowController;
 use App\Http\Controllers\Api\GenerationCancelController;
 use App\Http\Controllers\Api\GenerationController;
@@ -118,6 +122,23 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
     Route::get('assignments', MyAssignmentsController::class);
     Route::get('students/{user}/assignments', StudentAssignmentsController::class);
 
+    // Classes (App\Support\Classrooms): a teacher's roster with a join code
+    // and tests assigned to the whole class.
+    Route::get('classes', [ClassroomController::class, 'index']);
+    Route::post('classes', [ClassroomController::class, 'store']);
+    Route::post('classes/join', [ClassroomController::class, 'join'])->middleware('throttle:class-join');
+    Route::get('classes/{classroom}', [ClassroomController::class, 'show']);
+    Route::put('classes/{classroom}', [ClassroomController::class, 'update']);
+    Route::delete('classes/{classroom}', [ClassroomController::class, 'destroy']);
+    Route::put('classes/{classroom}/code', [ClassroomController::class, 'rotateCode']);
+    Route::delete('classes/{classroom}/membership', [ClassroomController::class, 'leave']);
+    Route::delete('classes/{classroom}/students/{user}', [ClassroomController::class, 'removeStudent']);
+    Route::post('classes/{classroom}/assignments', [ClassroomAssignmentController::class, 'store']);
+    Route::put('classes/{classroom}/assignments/{classAssignment}', [ClassroomAssignmentController::class, 'update']);
+    Route::delete('classes/{classroom}/assignments/{classAssignment}', [ClassroomAssignmentController::class, 'destroy']);
+    Route::delete('classes/{classroom}/courses/{course}', [ClassroomAssignmentController::class, 'destroyCourse']);
+    Route::get('classes/{classroom}/gradebook', [ClassroomAssignmentController::class, 'gradebook']);
+
     Route::get('attempts', MyAttemptsController::class);
     Route::post('tests/{test}/attempts', [AttemptController::class, 'store']);
     Route::get('attempts/{attempt}', [AttemptController::class, 'show']);
@@ -143,6 +164,8 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
     Route::post('materials/{material}/shares', [MaterialShareController::class, 'store']);
     Route::delete('materials/{material}/shares/{share}', [MaterialShareController::class, 'destroy']);
     // The viewer's own "done" mark (StudyProgress): never seen by anyone else.
+    Route::post('figures', [FigureController::class, 'store']);
+
     Route::put('materials/{material}/done', [MaterialDoneController::class, 'store']);
     Route::delete('materials/{material}/done', [MaterialDoneController::class, 'destroy']);
     Route::put('materials/{material}/cards', [MaterialDoneController::class, 'cards']);
@@ -247,3 +270,10 @@ Route::middleware('throttle:analytics')->post('analytics/view', PageViewControll
 Route::middleware(['signed:relative', 'throttle:downloads'])
     ->get('materials/{material}/file', MaterialFileController::class)
     ->name('materials.file');
+
+// Question pictures: signed like downloads, but on their own generous
+// limiter, because a class behind one school address loads a quiz's
+// pictures at the same moment.
+Route::middleware(['signed:relative', 'throttle:figures'])
+    ->get('figures/{figure}/image', FigureImageController::class)
+    ->name('figures.image');

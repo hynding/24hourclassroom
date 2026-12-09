@@ -118,7 +118,7 @@ Enforced by specs in `src/global/`. These fail CI, not review:
 - `theme-store` has no module-scope side effects; `applyTheme` always writes
   both attributes.
 - **Accessibility** (`apps/web/a11y/`, CI job `a11y`): axe-core, WCAG 2.1 A/AA
-  plus best practice, over 31 pages as guest, student and teacher, light and
+  plus best practice, over 35 pages as guest, student and teacher, light and
   dark palette, both layouts, desktop and phone width, through every shadow
   root; the API is mocked by `a11y/fixtures.cjs` (extend it when a page needs
   a new endpoint). Any violation fails, bar the skip link's `region`. Every
@@ -188,6 +188,13 @@ never on a role literal. `packages/shared` mirrors each list (`AUTHOR_ROLES`,
   (SPA `/grading`, "To grade") is the queue of attempts still awaiting a hand
   grade, for authors (their own) and assistants (every connected teacher's).
 - `receivesShares()` — teacher, student, tutor, assistant.
+- `screensAge()` — student, assistant: self-registration (SPA, web register
+  page, OAuth completion) asks birth month and year and refuses anyone who
+  may be under 13 (`App\Support\AgeScreen`, COPPA; a month counts as its
+  last day). The answer is checked and never stored; an under-13 Google
+  sign-up also forgets the Google details held in the session. The SPA
+  remembers a refusal for the tab (`24hc.age-screen.v1`, sessionStorage).
+- `joinsClasses()` — student: joins a class with its code (see Classes).
 - `comments()` — everyone but admin; `moderatesComments()` — admin (see Comments).
 - `Role::canConnect($a, $b)` — the symmetric pair matrix (no admin, no
   student↔student, guardian/assistant only with teacher, tutor, student).
@@ -195,6 +202,49 @@ never on a role literal. `packages/shared` mirrors each list (`AUTHOR_ROLES`,
 Non-public roles are reached through **connect codes** (`users.connect_code`,
 hidden, minted on first `GET /api/connections/code`, rotated by `PUT`):
 `POST /api/connections/code/{code}` sends a request; every miss is one 404.
+
+## Grade levels and standards
+
+`GradeLevel` holds single grades (`kindergarten`, `grade-1` … `grade-8`)
+beside the original bands (`k-2`, `3-5`, `6-8`, `9-12`, `higher-ed`), each
+band after its own grades. A library or directory filter goes through
+`GradeLevel::matching()`: a grade also finds its band, a band its grades.
+Tests and materials carry optional curriculum standard codes (`standards`,
+`App\Support\Standards`: at most 12, stored uppercase, codes only, never
+the standards' text); `standard=` on `/api/library` and
+`/api/library/materials` matches a code or its start at a dot or dash.
+
+## Question pictures
+
+A question may show one picture (`questions.figure_id` → `figures`, plus its
+own required `figure_alt`). Teachers upload PNG/JPEG (`POST /api/figures`,
+`App\Services\FigureWriter`, `config/figures.php`); seeded courses add SVG,
+PNG or JPEG files from their data directory through `figure:` and
+`figure_alt:` on an item, linted by `App\Support\SafeSvg` (no script,
+event handler, external link or `url()`). A question may point only at its
+author's own figures or one the test already shows (a copy keeps its
+source's); `TestWriter` drops anything else. `QuestionPayload` sends
+`figure: {id, url, alt}`, where `url` is a relative-signed
+`figures/{figure}/image` link that lasts to the end of the next 6-hour
+window, so payloads in one window share a URL and browsers cache it. The
+stream has its own generous `figures` limiter (a class shares an IP) and a
+sandboxing CSP. Pictures sit on `--color-figure-surface`, light in every
+palette, because they are drawn dark on light.
+
+## Read-aloud and the big view
+
+For K–2 (`services/read-aloud.ts`). `reading-tools` draws two switches on
+practice, attempt and material pages: "Read aloud" (a `read-aloud-button`
+beside each question, choice, passage, explanation, flashcard side and
+guide) and "Big buttons" (`.big-view` in `app.css`: larger words, each
+choice a card-sized tap target). Both start on for `kindergarten`,
+`grade-1`, `grade-2`, `k-2` content and off elsewhere; a click is
+remembered per browser under `24hc.reading.v1`. Speech is the browser's
+own `speechSynthesis`: nothing leaves the device, and no button is drawn
+where it is missing. A question is read with its choices' shown letters;
+a picture's alt text is never read aloud (it may state the answer; screen
+readers still get it). One thing speaks at a time, and leaving the page
+stops it.
 
 ## Courses
 
@@ -263,6 +313,43 @@ rows}` from `App\Support\Gradebook`; the SPA writes the CSV
 any text a spreadsheet would run as a formula, since students type their
 names). The audience is the results page's: the author's assignments to
 connected, active students. Never self-practice or study progress.
+
+## Classes
+
+A teacher's (any `Role::authors()`) roster with a join code (`classrooms`,
+`classroom_students`, `classroom_assignments`; model `Classroom` because
+`class` is reserved; the API and SPA say "class"). `App\Support\Classrooms`
+holds every rule, and classes sit on top of what exists rather than beside it:
+
+- A `Role::joinsClasses()` user (students only) joins with
+  `POST /api/classes/join` (8-character code, case and spaces ignored, own
+  `class-join` limiter, 10/min). Every miss is one 404 (unknown code, joining
+  closed, inactive teacher, wrong role). Joining makes an **accepted
+  connection** with the teacher, so results, grading, the gradebook,
+  guardians and Up next all work unchanged. Disconnecting takes the student
+  out of that teacher's classes. A student sees a class's name, grade and
+  teacher, never its roster or code.
+- A class assignment (`POST /api/classes/{c}/assignments`: one `test_id`
+  with an optional `due_at`, or a `course_id` = the course's own tests with
+  questions, in course order, no due dates) fans out to one ordinary
+  `assignments` row per active student, tagged `assignments.classroom_id`.
+  A student who joins later gets the class's current work; a test a student
+  already had is left alone. One `TestAssigned` per student for a test, one
+  `CourseAssigned` per student for a course; joining notifies the teacher
+  (`ClassJoined`) and nobody else. A due-date change (`PUT
+  …/assignments/{a}`) reaches only the class's own copies.
+- Taking work away never destroys work: removing a class assignment
+  (`DELETE …/assignments/{a}`, `…/courses/{course}`), a student (owner
+  `DELETE …/students/{user}`, student `DELETE …/membership`) or the class
+  deletes only that class's copies nobody has started, and moves one to
+  another of the teacher's classes that still gives it.
+- `GET /api/classes/{c}/gradebook` is `Gradebook::forClass`: the whole roster
+  against the class's tests. Owner-only routes are 404 to everyone else.
+  Caps: 100 classes per teacher, 300 students per class.
+- SPA: `/classes` (`page-classes`: teacher list + new class; student join +
+  leave), `/classes/:id` (`page-class`, owner), a Classes fieldset on
+  `page-test-assign`. Kid accounts without email (K–5 plan item 8) are not
+  built: they wait for a privacy review.
 
 ## Page addresses (slugs)
 
@@ -584,6 +671,78 @@ items renders once. Flashcard decks are materials named `*.flashcards.md`
 any small `.md`/`.txt` in-app through `rich-text`, a vnode-only markdown subset
 with no HTML and no `innerHTML`. `MaterialWriter` is the one path that puts a
 file on the materials disk, for uploads and the seeder alike.
+
+## Seeded elementary courses (Kindergarten, Grade 1, Grade 2, Grade 3, Grade 4 and Grade 5 Math)
+
+`Grade3MathSeeder` (`course:seed-grade-3-math`, slug `g3math`, site slug
+`/courses/grade-3-math`, demo accounts `g3math@example.com` /
+`g3math-student@example.com`, grade level `grade-3`) runs on the same
+Curriculum classes, switched to elementary sizes by three `course.yaml`
+keys that every course may use:
+
+- `labels:` its own words for generated titles and descriptions (`topics`
+  "Standards", `unit_exam` "Check" (so "Unit 4 Check"), `practice_exam` "End-of-Year
+  Check", `prep_guide` "Year Review Guide", `review_section`), read by
+  `Course::label()`.
+- `lint:` the content sizes `ContentLint` asks for (`cards`, `quiz_items`,
+  `type_mix`, `spiral_share`, `stimulus_set`, `unit_exam_items`,
+  `unit_exam_needs`, `unit_exam_stimulus_sets`, `unit_exam_set_size`,
+  `guide_min_words`, `figures_per_test`); each defaults to the AP value, and
+  `figures_per_test` (pictures per quiz and unit check) defaults to off.
+- `topics_are_standards: true`: topic codes are curriculum standard codes
+  (here CCSS Grade 3, titles paraphrased, never the standards' text), so the
+  seeder tags every test (codes of its items) and material with them.
+
+The course is **adapted** from IM K–5 Math (first edition, © 2021, CC BY 4.0),
+following its eight Grade 3 units, rewritten with original examples, items and
+SVG pictures (markers `Illustrative Mathematics`, `CC BY 4.0`). Never use IM
+v.360 (2024), which is CC BY-NC. Guides are written for 8-year-olds and the
+grown-ups helping them. Quizzes are 10–15 items with at least two pictures
+and no long answers; unit checks are 15–25 items.
+
+`Grade4MathSeeder` (`course:seed-grade-4-math`, slug `g4math`, site slug
+`/courses/grade-4-math`, demo accounts `g4math@example.com` /
+`g4math-student@example.com`, grade level `grade-4`) is the same kind of
+course over IM Grade 4's nine units (CCSS Grade 4 codes; quizzes 12–16
+items, unit checks 18–25). A numeric answer of 1,000 or more says to type the
+digits without a comma, because the answer box is a number input.
+
+`Grade5MathSeeder` (`course:seed-grade-5-math`, slug `g5math`, site slug
+`/courses/grade-5-math`, demo accounts `g5math@example.com` /
+`g5math-student@example.com`, grade level `grade-5`) follows IM Grade 5's
+eight units at Grade 4's sizes. Fraction answers that are not whole numbers
+are multiple choice; thousandths are never numeric answers, because
+`tolerance: 0.001` would accept the neighbouring thousandth.
+
+`Grade2MathSeeder` (`course:seed-grade-2-math`, slug `g2math`, site slug
+`/courses/grade-2-math`, demo accounts `g2math@example.com` /
+`g2math-student@example.com`, grade level `grade-2`) follows IM Grade 2's
+nine units and is the first course built for read-aloud (it opens with
+"Read aloud" and "Big buttons" on). Everything is auto-graded: quizzes are
+8–12 items of 3-option multiple choice, numbers, true/false and select-all,
+with at least three pictures and no typed words (`type_mix`, an empty
+`unit_exam_needs`); prompts are short enough to hear. No × and no fraction
+notation (arrays are repeated addition, halves and thirds are words), and
+money has no decimals.
+
+`Grade1MathSeeder` (`course:seed-grade-1-math`, slug `g1math`, site slug
+`/courses/grade-1-math`, demo accounts `g1math@example.com` /
+`g1math-student@example.com`, grade level `grade-1`) follows IM Grade 1's
+eight units with Grade 2's rules at smaller sizes: quizzes 8–10 items, unit
+checks 10–15, prompts of about 20 words, all auto-graded. Grade 1 scope only:
+numbers to 120, no money, no rulers or standard units (length is counted in
+cubes or clips laid end to end), time to the hour and half hour, and "less
+than"/"greater than" in words (a bare `<` breaks the lint's word count).
+
+`KindergartenMathSeeder` (`course:seed-kindergarten-math`, slug `kmath`,
+site slug `/courses/kindergarten-math`, demo accounts `kmath@example.com` /
+`kmath-student@example.com`, grade level `kindergarten`) follows IM
+Kindergarten's eight units for children who cannot read yet: a picture on
+almost every item (at least four per test), prompts of about 15 words,
+quizzes of 6–8 items with 3 or 5 three-option multiple choice (4 would put
+one answer position at 50%), numeric answers 0–20. Adding and taking away
+within 10, counting groups of at most 20, flat and solid shapes, comparing
+length, weight and capacity; no signs < >, money, clocks or rulers.
 
 ## Seeded AP Literature and AP English Language courses
 

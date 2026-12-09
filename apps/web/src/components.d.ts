@@ -113,9 +113,28 @@ export namespace Components {
           * @default null
          */
         "known": string[] | null;
+        /**
+          * Read-aloud is on: a "Listen" button reads the side that is up (services/read-aloud.ts).
+          * @default false
+         */
+        "speak": boolean;
     }
     interface PageAttempt {
         "attemptId"?: number;
+    }
+    /**
+     * /classes/:id, the owner's page for one class: its code, its roster and
+     * what is assigned to it. Everyone else gets "not found" (the API's 404).
+     */
+    interface PageClass {
+        "classId"?: number;
+    }
+    /**
+     * /classes. A teacher (or tutor) sees the classes they teach and makes new
+     * ones; a student joins a class with its code and sees the classes they are
+     * in. Everyone else is pointed elsewhere.
+     */
+    interface PageClasses {
     }
     interface PageConnections {
     }
@@ -251,6 +270,37 @@ export namespace Components {
     interface ProfileHandle {
     }
     /**
+     * A speaker button that reads `text` aloud on the device
+     * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+     * nothing in a browser that cannot speak. `label` is what a screen reader
+     * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+     */
+    interface ReadAloudButton {
+        /**
+          * @default 'Read aloud'
+         */
+        "label": string;
+        /**
+          * Author markdown or plain text.
+          * @default ''
+         */
+        "text": string;
+    }
+    /**
+     * The two reading switches above a practice test, an attempt or a
+     * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+     * "Big buttons" (the simpler view with larger words and touch targets).
+     * Both start on for K–2 content (`young`) and off elsewhere; a click is
+     * remembered in this browser and applies on every page. The page reads the
+     * same switches with readingPrefs() and re-renders on subscribeReading().
+     */
+    interface ReadingTools {
+        /**
+          * @default false
+         */
+        "young": boolean;
+    }
+    /**
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
@@ -268,6 +318,10 @@ export namespace Components {
     }
     interface TestQuestionEditor {
         "error"?: string;
+        /**
+          * Preview link for the question's current picture, when the page has one.
+         */
+        "figureUrl"?: string;
         /**
           * @default 0
          */
@@ -378,6 +432,27 @@ declare global {
     var HTMLPageAttemptElement: {
         prototype: HTMLPageAttemptElement;
         new (): HTMLPageAttemptElement;
+    };
+    /**
+     * /classes/:id, the owner's page for one class: its code, its roster and
+     * what is assigned to it. Everyone else gets "not found" (the API's 404).
+     */
+    interface HTMLPageClassElement extends Components.PageClass, HTMLStencilElement {
+    }
+    var HTMLPageClassElement: {
+        prototype: HTMLPageClassElement;
+        new (): HTMLPageClassElement;
+    };
+    /**
+     * /classes. A teacher (or tutor) sees the classes they teach and makes new
+     * ones; a student joins a class with its code and sees the classes they are
+     * in. Everyone else is pointed elsewhere.
+     */
+    interface HTMLPageClassesElement extends Components.PageClasses, HTMLStencilElement {
+    }
+    var HTMLPageClassesElement: {
+        prototype: HTMLPageClassesElement;
+        new (): HTMLPageClassesElement;
     };
     interface HTMLPageConnectionsElement extends Components.PageConnections, HTMLStencilElement {
     }
@@ -620,6 +695,32 @@ declare global {
         new (): HTMLProfileHandleElement;
     };
     /**
+     * A speaker button that reads `text` aloud on the device
+     * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+     * nothing in a browser that cannot speak. `label` is what a screen reader
+     * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+     */
+    interface HTMLReadAloudButtonElement extends Components.ReadAloudButton, HTMLStencilElement {
+    }
+    var HTMLReadAloudButtonElement: {
+        prototype: HTMLReadAloudButtonElement;
+        new (): HTMLReadAloudButtonElement;
+    };
+    /**
+     * The two reading switches above a practice test, an attempt or a
+     * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+     * "Big buttons" (the simpler view with larger words and touch targets).
+     * Both start on for K–2 content (`young`) and off elsewhere; a click is
+     * remembered in this browser and applies on every page. The page reads the
+     * same switches with readingPrefs() and re-renders on subscribeReading().
+     */
+    interface HTMLReadingToolsElement extends Components.ReadingTools, HTMLStencilElement {
+    }
+    var HTMLReadingToolsElement: {
+        prototype: HTMLReadingToolsElement;
+        new (): HTMLReadingToolsElement;
+    };
+    /**
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
@@ -634,6 +735,7 @@ declare global {
         "questionChange": QuestionInput;
         "questionRemove": void;
         "questionMove": -1 | 1;
+        "figureUploaded": { id: number; url: string };
     }
     interface HTMLTestQuestionEditorElement extends Components.TestQuestionEditor, HTMLStencilElement {
         addEventListener<K extends keyof HTMLTestQuestionEditorElementEventMap>(type: K, listener: (this: HTMLTestQuestionEditorElement, ev: TestQuestionEditorCustomEvent<HTMLTestQuestionEditorElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -658,6 +760,8 @@ declare global {
         "comment-thread": HTMLCommentThreadElement;
         "flashcard-deck": HTMLFlashcardDeckElement;
         "page-attempt": HTMLPageAttemptElement;
+        "page-class": HTMLPageClassElement;
+        "page-classes": HTMLPageClassesElement;
         "page-connections": HTMLPageConnectionsElement;
         "page-course": HTMLPageCourseElement;
         "page-course-editor": HTMLPageCourseEditorElement;
@@ -692,6 +796,8 @@ declare global {
         "page-tests": HTMLPageTestsElement;
         "page-verify-email": HTMLPageVerifyEmailElement;
         "profile-handle": HTMLProfileHandleElement;
+        "read-aloud-button": HTMLReadAloudButtonElement;
+        "reading-tools": HTMLReadingToolsElement;
         "rich-text": HTMLRichTextElement;
         "test-question-editor": HTMLTestQuestionEditorElement;
     }
@@ -802,9 +908,28 @@ declare namespace LocalJSX {
           * The whole new set of known card keys, after a mark.
          */
         "onKnownChange"?: (event: FlashcardDeckCustomEvent<string[]>) => void;
+        /**
+          * Read-aloud is on: a "Listen" button reads the side that is up (services/read-aloud.ts).
+          * @default false
+         */
+        "speak"?: boolean;
     }
     interface PageAttempt {
         "attemptId"?: number;
+    }
+    /**
+     * /classes/:id, the owner's page for one class: its code, its roster and
+     * what is assigned to it. Everyone else gets "not found" (the API's 404).
+     */
+    interface PageClass {
+        "classId"?: number;
+    }
+    /**
+     * /classes. A teacher (or tutor) sees the classes they teach and makes new
+     * ones; a student joins a class with its code and sees the classes they are
+     * in. Everyone else is pointed elsewhere.
+     */
+    interface PageClasses {
     }
     interface PageConnections {
     }
@@ -940,6 +1065,37 @@ declare namespace LocalJSX {
     interface ProfileHandle {
     }
     /**
+     * A speaker button that reads `text` aloud on the device
+     * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+     * nothing in a browser that cannot speak. `label` is what a screen reader
+     * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+     */
+    interface ReadAloudButton {
+        /**
+          * @default 'Read aloud'
+         */
+        "label"?: string;
+        /**
+          * Author markdown or plain text.
+          * @default ''
+         */
+        "text"?: string;
+    }
+    /**
+     * The two reading switches above a practice test, an attempt or a
+     * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+     * "Big buttons" (the simpler view with larger words and touch targets).
+     * Both start on for K–2 content (`young`) and off elsewhere; a click is
+     * remembered in this browser and applies on every page. The page reads the
+     * same switches with readingPrefs() and re-renders on subscribeReading().
+     */
+    interface ReadingTools {
+        /**
+          * @default false
+         */
+        "young"?: boolean;
+    }
+    /**
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
@@ -958,9 +1114,17 @@ declare namespace LocalJSX {
     interface TestQuestionEditor {
         "error"?: string;
         /**
+          * Preview link for the question's current picture, when the page has one.
+         */
+        "figureUrl"?: string;
+        /**
           * @default 0
          */
         "index"?: number;
+        /**
+          * A new picture's id and preview link, so the page can show it again after re-render.
+         */
+        "onFigureUploaded"?: (event: TestQuestionEditorCustomEvent<{ id: number; url: string }>) => void;
         "onQuestionChange"?: (event: TestQuestionEditorCustomEvent<QuestionInput>) => void;
         "onQuestionMove"?: (event: TestQuestionEditorCustomEvent<-1 | 1>) => void;
         "onQuestionRemove"?: (event: TestQuestionEditorCustomEvent<void>) => void;
@@ -989,9 +1153,13 @@ declare namespace LocalJSX {
     }
     interface FlashcardDeckAttributes {
         "flipped": boolean;
+        "speak": boolean;
     }
     interface PageAttemptAttributes {
         "attemptId": number;
+    }
+    interface PageClassAttributes {
+        "classId": number;
     }
     interface PageCourseAttributes {
         "courseId": number;
@@ -1039,6 +1207,13 @@ declare namespace LocalJSX {
     interface PageTestResultsAttributes {
         "testId": number;
     }
+    interface ReadAloudButtonAttributes {
+        "text": string;
+        "label": string;
+    }
+    interface ReadingToolsAttributes {
+        "young": boolean;
+    }
     interface RichTextAttributes {
         "text": string;
         "blocks": boolean;
@@ -1047,6 +1222,7 @@ declare namespace LocalJSX {
         "index": number;
         "error": string;
         "previousStimulus": string | null;
+        "figureUrl": string;
     }
 
     interface IntrinsicElements {
@@ -1058,6 +1234,8 @@ declare namespace LocalJSX {
         "comment-thread": Omit<CommentThread, keyof CommentThreadAttributes> & { [K in keyof CommentThread & keyof CommentThreadAttributes]?: CommentThread[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `attr:${K}`]?: CommentThreadAttributes[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `prop:${K}`]?: CommentThread[K] } & OneOf<"targetType", CommentThread["targetType"], CommentThreadAttributes["targetType"]> & OneOf<"targetId", CommentThread["targetId"], CommentThreadAttributes["targetId"]>;
         "flashcard-deck": Omit<FlashcardDeck, keyof FlashcardDeckAttributes> & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes]?: FlashcardDeck[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `attr:${K}`]?: FlashcardDeckAttributes[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `prop:${K}`]?: FlashcardDeck[K] };
         "page-attempt": Omit<PageAttempt, keyof PageAttemptAttributes> & { [K in keyof PageAttempt & keyof PageAttemptAttributes]?: PageAttempt[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `attr:${K}`]?: PageAttemptAttributes[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `prop:${K}`]?: PageAttempt[K] };
+        "page-class": Omit<PageClass, keyof PageClassAttributes> & { [K in keyof PageClass & keyof PageClassAttributes]?: PageClass[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `attr:${K}`]?: PageClassAttributes[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `prop:${K}`]?: PageClass[K] };
+        "page-classes": PageClasses;
         "page-connections": PageConnections;
         "page-course": Omit<PageCourse, keyof PageCourseAttributes> & { [K in keyof PageCourse & keyof PageCourseAttributes]?: PageCourse[K] } & { [K in keyof PageCourse & keyof PageCourseAttributes as `attr:${K}`]?: PageCourseAttributes[K] } & { [K in keyof PageCourse & keyof PageCourseAttributes as `prop:${K}`]?: PageCourse[K] };
         "page-course-editor": Omit<PageCourseEditor, keyof PageCourseEditorAttributes> & { [K in keyof PageCourseEditor & keyof PageCourseEditorAttributes]?: PageCourseEditor[K] } & { [K in keyof PageCourseEditor & keyof PageCourseEditorAttributes as `attr:${K}`]?: PageCourseEditorAttributes[K] } & { [K in keyof PageCourseEditor & keyof PageCourseEditorAttributes as `prop:${K}`]?: PageCourseEditor[K] };
@@ -1092,6 +1270,8 @@ declare namespace LocalJSX {
         "page-tests": PageTests;
         "page-verify-email": PageVerifyEmail;
         "profile-handle": ProfileHandle;
+        "read-aloud-button": Omit<ReadAloudButton, keyof ReadAloudButtonAttributes> & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes]?: ReadAloudButton[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `attr:${K}`]?: ReadAloudButtonAttributes[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `prop:${K}`]?: ReadAloudButton[K] };
+        "reading-tools": Omit<ReadingTools, keyof ReadingToolsAttributes> & { [K in keyof ReadingTools & keyof ReadingToolsAttributes]?: ReadingTools[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `attr:${K}`]?: ReadingToolsAttributes[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `prop:${K}`]?: ReadingTools[K] };
         "rich-text": Omit<RichText, keyof RichTextAttributes> & { [K in keyof RichText & keyof RichTextAttributes]?: RichText[K] } & { [K in keyof RichText & keyof RichTextAttributes as `attr:${K}`]?: RichTextAttributes[K] } & { [K in keyof RichText & keyof RichTextAttributes as `prop:${K}`]?: RichText[K] };
         "test-question-editor": Omit<TestQuestionEditor, keyof TestQuestionEditorAttributes> & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes]?: TestQuestionEditor[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `attr:${K}`]?: TestQuestionEditorAttributes[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `prop:${K}`]?: TestQuestionEditor[K] };
     }
@@ -1140,6 +1320,17 @@ declare module "@stencil/core" {
              */
             "flashcard-deck": LocalJSX.IntrinsicElements["flashcard-deck"] & JSXBase.HTMLAttributes<HTMLFlashcardDeckElement>;
             "page-attempt": LocalJSX.IntrinsicElements["page-attempt"] & JSXBase.HTMLAttributes<HTMLPageAttemptElement>;
+            /**
+             * /classes/:id, the owner's page for one class: its code, its roster and
+             * what is assigned to it. Everyone else gets "not found" (the API's 404).
+             */
+            "page-class": LocalJSX.IntrinsicElements["page-class"] & JSXBase.HTMLAttributes<HTMLPageClassElement>;
+            /**
+             * /classes. A teacher (or tutor) sees the classes they teach and makes new
+             * ones; a student joins a class with its code and sees the classes they are
+             * in. Everyone else is pointed elsewhere.
+             */
+            "page-classes": LocalJSX.IntrinsicElements["page-classes"] & JSXBase.HTMLAttributes<HTMLPageClassesElement>;
             "page-connections": LocalJSX.IntrinsicElements["page-connections"] & JSXBase.HTMLAttributes<HTMLPageConnectionsElement>;
             "page-course": LocalJSX.IntrinsicElements["page-course"] & JSXBase.HTMLAttributes<HTMLPageCourseElement>;
             "page-course-editor": LocalJSX.IntrinsicElements["page-course-editor"] & JSXBase.HTMLAttributes<HTMLPageCourseEditorElement>;
@@ -1210,6 +1401,22 @@ declare module "@stencil/core" {
              * name, so anyone else sees nothing. Lives on page-profile.
              */
             "profile-handle": LocalJSX.IntrinsicElements["profile-handle"] & JSXBase.HTMLAttributes<HTMLProfileHandleElement>;
+            /**
+             * A speaker button that reads `text` aloud on the device
+             * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
+             * nothing in a browser that cannot speak. `label` is what a screen reader
+             * hears ("Read question 3 aloud"); the visible word is "Listen", or "Stop".
+             */
+            "read-aloud-button": LocalJSX.IntrinsicElements["read-aloud-button"] & JSXBase.HTMLAttributes<HTMLReadAloudButtonElement>;
+            /**
+             * The two reading switches above a practice test, an attempt or a
+             * material: "Read aloud" (speaker buttons, services/read-aloud.ts) and
+             * "Big buttons" (the simpler view with larger words and touch targets).
+             * Both start on for K–2 content (`young`) and off elsewhere; a click is
+             * remembered in this browser and applies on every page. The page reads the
+             * same switches with readingPrefs() and re-renders on subscribeReading().
+             */
+            "reading-tools": LocalJSX.IntrinsicElements["reading-tools"] & JSXBase.HTMLAttributes<HTMLReadingToolsElement>;
             /**
              * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
              * markdown subset `services/rich-text` understands. Vnodes only; see that

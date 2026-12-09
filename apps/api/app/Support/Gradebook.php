@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Assignment;
 use App\Models\Attempt;
+use App\Models\Classroom;
 use App\Models\Connection;
 use App\Models\Course;
 use App\Models\Test;
@@ -12,7 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The author's scores as a table, for a spreadsheet: one test's assignments,
- * or a whole course's students against its tests. The SPA turns it into a
+ * a whole course's students against its tests, or a class's roster against
+ * the tests assigned to the class. The SPA turns it into a
  * CSV download. Same audience as the results page (TestAttemptsController):
  * the author's own assignments to students they are still connected with,
  * active ones only, and never self-practice or study progress.
@@ -68,10 +70,48 @@ final class Gradebook
             ->filter()
             ->unique('id')
             ->values();
-        $byStudent = self::assignments($teacher, $tests->pluck('id'))->groupBy('student_id');
 
-        $rows = $byStudent->map(function (Collection $assignments) use ($tests) {
-            $byTest = $assignments->keyBy('test_id');
+        return self::grid($teacher, $course->title, $tests, null);
+    }
+
+    /**
+     * A class's gradebook: every student on its roster (in or out of work
+     * yet) against the tests assigned to the class, in the order assigned.
+     *
+     * @return array{title: string, columns: list<string>, rows: list<list<string|int|float|null>>}
+     */
+    public static function forClass(User $teacher, Classroom $classroom): array
+    {
+        $tests = $classroom->classAssignments()->orderBy('id')
+            ->with(['test' => fn ($q) => $q->withSum('questions', 'points')])
+            ->get()
+            ->pluck('test')
+            ->filter()
+            ->values();
+
+        return self::grid($teacher, $classroom->name, $tests, Classrooms::roster($classroom));
+    }
+
+    /**
+     * Students down, tests across, each cell the student's best submitted
+     * score; then how many they submitted and their total over those. Rows
+     * are the given roster, or else every student with an assignment.
+     *
+     * @param  Collection<int, Test>  $tests
+     * @param  Collection<int, User>|null  $roster
+     * @return array{title: string, columns: list<string>, rows: list<list<string|int|float|null>>}
+     */
+    private static function grid(User $teacher, string $title, Collection $tests, ?Collection $roster): array
+    {
+        $assignments = self::assignments($teacher, $tests->pluck('id'));
+        if ($roster !== null) {
+            $assignments = $assignments->whereIn('student_id', $roster->pluck('id')->all());
+        }
+        $byStudent = $assignments->groupBy('student_id');
+        $students = $roster ?? $byStudent->map(fn (Collection $a) => $a->first()->student);
+
+        $rows = $students->map(function (User $student) use ($tests, $byStudent) {
+            $byTest = ($byStudent->get($student->id) ?? collect())->keyBy('test_id');
             $cells = [];
             $done = 0;
             $points = 0.0;
@@ -87,7 +127,7 @@ final class Gradebook
             }
 
             return [
-                $assignments->first()->student->name,
+                $student->name,
                 ...$cells,
                 $done,
                 round($points, 2),
@@ -97,7 +137,7 @@ final class Gradebook
         })->sortBy(fn (array $row) => mb_strtolower($row[0]))->values()->all();
 
         return [
-            'title' => $course->title,
+            'title' => $title,
             'columns' => [
                 'Student',
                 ...$tests->map(fn (Test $t) => sprintf('%s (out of %s)', $t->title, self::number($t->questions_sum_points ?? 0)))->all(),

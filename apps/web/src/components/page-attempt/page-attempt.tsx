@@ -1,12 +1,14 @@
 import { Component, h, Prop, State } from '@stencil/core';
 import { ApiError } from '@24hc/api-client';
 import { Attempt, AttemptQuestion, hasRole, SUPPORTER_ROLES } from '@24hc/shared';
+import { renderFigure } from '../../services/question-figure';
 import { testsStore } from '../../services/tests-store';
 import { navigate } from '../../services/navigate';
 import { authStore } from '../../services/auth-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { optionOrder } from '../../services/option-order';
 import { QuestionInput } from '../../services/question-input';
+import { isYoungGrade, questionSpeech, readingPrefs, stopSpeaking, subscribeReading } from '../../services/read-aloud';
 import { formatAnswer, formatResponse, isTextResponse, optionChosen, showsStimulus } from '../../services/question-format';
 
 const AUTOSAVE_MS = 2000;
@@ -26,11 +28,21 @@ export class PageAttempt {
   private dirty = false;
   private inflight: Promise<void> | null = null;
 
+  /** Bumped when a reading switch or the speaking state changes, to re-render. */
+  @State() readingTick = 0;
+  private unsubscribeReading?: () => void;
+
+  connectedCallback() {
+    this.unsubscribeReading = subscribeReading(() => this.readingTick++);
+  }
+
   async componentWillLoad() {
     await this.load();
   }
 
   disconnectedCallback() {
+    this.unsubscribeReading?.();
+    stopSpeaking();
     // Clearing the timer alone DISCARDS the last edit: navigating away inside
     // the 2s debounce window left the pending change unsent. flush() already
     // clears the timer, no-ops when nothing is dirty, and swallows its own
@@ -176,8 +188,8 @@ export class PageAttempt {
     return this.viewingOther() ? `${this.attempt.student.name}'s answer` : 'Your answer';
   }
 
-  private renderInput(q: AttemptQuestion) {
-    return <QuestionInput question={q} value={this.responses[q.id]} order={this.order(q)} onChange={(value) => this.setResponse(q.id, value)} />;
+  private renderInput(q: AttemptQuestion, speak: boolean) {
+    return <QuestionInput question={q} value={this.responses[q.id]} order={this.order(q)} speak={speak} onChange={(value) => this.setResponse(q.id, value)} />;
   }
 
   /** Shuffled per attempt: the same order on every reload and in the review, a new one on a retake. */
@@ -185,8 +197,16 @@ export class PageAttempt {
     return optionOrder(q, `attempt-${this.attemptId}`);
   }
 
-  private stimulus(questions: AttemptQuestion[], i: number) {
-    return showsStimulus(questions, i) ? <div class="stimulus"><rich-text text={questions[i].stimulus}></rich-text></div> : null;
+  private stimulus(questions: AttemptQuestion[], i: number, speak = false) {
+    if (!showsStimulus(questions, i)) {
+      return null;
+    }
+    return (
+      <div class="stimulus">
+        {speak && <read-aloud-button text={questions[i].stimulus} label={`Read the passage for question ${i + 1} aloud`}></read-aloud-button>}
+        <rich-text text={questions[i].stimulus}></rich-text>
+      </div>
+    );
   }
 
   /** Each option with the student's pick and the correct one marked, plus its rationale when written. */
@@ -237,6 +257,7 @@ export class PageAttempt {
       <li class={status}>
         {this.stimulus(questions, index)}
         <div class="prompt"><span class="num">{index + 1}.</span> <rich-text text={q.prompt}></rich-text></div>
+        {renderFigure(q.figure)}
         {explained ? this.renderExplainedOptions(q, answer) : this.renderAnswerLines(q, answer)}
         <p class="meta">{q.awarded === null || q.awarded === undefined ? 'Awaiting grading' : `${q.awarded} / ${points}`}</p>
         {q.explanation && <div class="explanation"><rich-text text={q.explanation}></rich-text></div>}
@@ -268,17 +289,25 @@ export class PageAttempt {
         </section>
       );
     }
+    const young = isYoungGrade(a.test.grade_level);
+    const reading = readingPrefs(young);
+    const speak = reading.readAloud;
     return (
-      <section>
+      <section class={{ 'big-view': reading.bigView }}>
         <h1>{a.test.title}</h1>
         <p class="meta">{this.saving ? 'Saving…' : 'Your answers save automatically.'}</p>
+        <reading-tools young={young}></reading-tools>
         {this.error && <p class="error">{this.error}</p>}
         <ol class="questions">
           {a.questions.map((q, i) => (
             <li>
-              {this.stimulus(a.questions, i)}
-              <div class="prompt"><span class="num">{i + 1}.</span> <rich-text text={q.prompt}></rich-text> <span class="meta">({q.points} pt{q.points === 1 ? '' : 's'})</span></div>
-              {this.renderInput(q)}
+              {this.stimulus(a.questions, i, speak)}
+              <div class="prompt">
+                <span class="num">{i + 1}.</span> <rich-text text={q.prompt}></rich-text> <span class="meta">({q.points} pt{q.points === 1 ? '' : 's'})</span>
+                {speak && <read-aloud-button text={questionSpeech(q, this.order(q))} label={`Read question ${i + 1} aloud`}></read-aloud-button>}
+              </div>
+              {renderFigure(q.figure)}
+              {this.renderInput(q, speak)}
             </li>
           ))}
         </ol>

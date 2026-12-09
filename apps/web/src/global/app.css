@@ -133,3 +133,101 @@ button, input, select, textarea, ::file-selector-button {
   color: var(--color-success);
   font-size: var(--text-sm);
 }
+
+/* A question's picture (services/question-figure.tsx). Pictures are drawn
+ * dark on light, so they sit on their own light surface in every palette. */
+.q-figure {
+  margin: var(--space-3) 0;
+}
+
+.q-figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 22rem;
+  height: auto;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-figure-surface);
+  border: 1px solid var(--color-line);
+}
+
+/* A choice with its read-aloud speaker beside it (services/question-input.tsx). */
+.choice-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A passage's or explanation's speaker sits at its top right. */
+.stimulus > read-aloud-button,
+.explanation > read-aloud-button {
+  float: right;
+  margin: 0 0 var(--space-2) var(--space-2);
+}
+
+/* The big view ("Big buttons" in reading-tools): the simpler view for
+ * young children on practice, attempt and material pages. Larger words,
+ * each choice a large card that is all one tap target, and buttons a
+ * finger can hit (WCAG 2.5.5 asks 44px; these are 3rem and up). Tokens
+ * only, so it follows every palette and typeset. */
+.big-view {
+  font-size: var(--text-lg);
+}
+.big-view .prompt {
+  font-size: var(--text-xl);
+  line-height: 1.5;
+}
+.big-view .options {
+  padding-left: var(--space-6);
+}
+.big-view .options > li {
+  margin-bottom: var(--space-2);
+}
+.big-view .options label,
+.big-view .choices label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-ink-muted);
+  border-radius: 1rem;
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+.big-view .options label:has(input:checked),
+.big-view .choices label:has(input:checked) {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+}
+.big-view .choice-row {
+  display: flex;
+}
+.big-view .choice-row > label {
+  flex: 1 1 auto;
+}
+.big-view input[type='radio'],
+.big-view input[type='checkbox'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+.big-view .choices {
+  gap: var(--space-3);
+}
+.big-view button,
+.big-view .btn,
+.big-view .btn-primary {
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-lg);
+  border-radius: 1rem;
+}
+.big-view input[type='text'],
+.big-view input[type='number'] {
+  min-height: 3rem;
+  font-size: var(--text-xl);
+}
+.big-view .q-figure img {
+  max-height: 28rem;
+}

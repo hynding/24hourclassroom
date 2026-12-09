@@ -1,4 +1,4 @@
-import { needsResolve, redirectFor, resolveRoute } from './router';
+import { isIndexable, needsResolve, redirectFor, resolveRoute } from './router';
 
 const verified = { id: 1, email_verified_at: '2026-01-01' } as any;
 const unverified = { id: 1, email_verified_at: null } as any;
@@ -219,6 +219,20 @@ describe('generation routes', () => {
     expect(redirectFor('/students/40', null)).toBe('/login');
     expect(redirectFor('/students/40', unverified)).toBe('/verify-email');
     expect(redirectFor('/students/40', verified)).toBeNull();
+  });
+
+  it('parses /classes and /classes/:id and guards both', () => {
+    expect(resolveRoute('/classes')).toEqual({ tag: 'page-classes' });
+    expect(resolveRoute('/classes/12')).toEqual({ tag: 'page-class', classId: 12 });
+    expect(resolveRoute('/classes/x')).toEqual({ tag: 'page-class', classId: undefined });
+    expect(resolveRoute('/classes/12/extra').tag).toBe('page-home');
+    for (const path of ['/classes', '/classes/12']) {
+      expect(redirectFor(path, null)).toBe('/login');
+      expect(redirectFor(path, unverified)).toBe('/verify-email');
+      expect(redirectFor(path, verified)).toBeNull();
+    }
+    expect(isIndexable('/classes')).toBe(false);
+    expect(isIndexable('/classes/12')).toBe(false);
   });
 
   it('resolves /grading and guards it', () => {

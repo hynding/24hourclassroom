@@ -49,6 +49,12 @@ export const COMMENT_MODERATOR_ROLES: Role[] = ['admin'];
 /** Mirrors `Role::tracksStudyProgress()`: keeps their own course progress. */
 export const STUDY_PROGRESS_ROLES: Role[] = ['teacher', 'student', 'tutor', 'assistant', 'guardian'];
 
+/** Mirrors `Role::screensAge()`: sign-up asks birth month and year, never stored. */
+export const AGE_SCREEN_ROLES: Role[] = ['student', 'assistant'];
+
+/** Mirrors `Role::joinsClasses()`: joins a class with its code. Classes belong to AUTHOR_ROLES. */
+export const CLASS_MEMBER_ROLES: Role[] = ['student'];
+
 /** Absent or unknown roles answer false. */
 export function hasRole(list: readonly Role[], role: Role | null | undefined): boolean {
   return role !== null && role !== undefined && list.includes(role);
@@ -79,7 +85,21 @@ export type Subject =
   | 'special-education'
   | 'other';
 
-export type GradeLevel = 'k-2' | '3-5' | '6-8' | '9-12' | 'higher-ed';
+export type GradeLevel =
+  | 'kindergarten'
+  | 'grade-1'
+  | 'grade-2'
+  | 'k-2'
+  | 'grade-3'
+  | 'grade-4'
+  | 'grade-5'
+  | '3-5'
+  | 'grade-6'
+  | 'grade-7'
+  | 'grade-8'
+  | '6-8'
+  | '9-12'
+  | 'higher-ed';
 
 export interface TaxonomyOption<T> {
   value: T;
@@ -101,8 +121,17 @@ export const SUBJECTS: TaxonomyOption<Subject>[] = [
 ];
 
 export const GRADE_LEVELS: TaxonomyOption<GradeLevel>[] = [
+  { value: 'kindergarten', label: 'Kindergarten' },
+  { value: 'grade-1', label: 'Grade 1' },
+  { value: 'grade-2', label: 'Grade 2' },
   { value: 'k-2', label: 'K-2' },
+  { value: 'grade-3', label: 'Grade 3' },
+  { value: 'grade-4', label: 'Grade 4' },
+  { value: 'grade-5', label: 'Grade 5' },
   { value: '3-5', label: '3-5' },
+  { value: 'grade-6', label: 'Grade 6' },
+  { value: 'grade-7', label: 'Grade 7' },
+  { value: 'grade-8', label: 'Grade 8' },
   { value: '6-8', label: '6-8' },
   { value: '9-12', label: '9-12' },
   { value: 'higher-ed', label: 'Higher Ed' },
@@ -164,6 +193,8 @@ export interface Question {
   type: QuestionType;
   prompt: string;
   stimulus: string | null;
+  /** A picture the question shows; `url` is a signed link, valid for hours. */
+  figure?: QuestionFigure | null;
   options: string[] | null;
   points: number;
   partial_credit: boolean;
@@ -174,11 +205,21 @@ export interface Question {
   option_explanations?: (string | null)[] | null;
 }
 
+export interface QuestionFigure {
+  id: number;
+  url: string;
+  /** What a screen reader says in the picture's place. */
+  alt: string;
+}
+
 export interface QuestionInput {
   id?: number;
   type: QuestionType;
   prompt: string;
   stimulus?: string | null;
+  /** One of the author's uploaded pictures, or one the test already shows. */
+  figure_id?: number | null;
+  figure_alt?: string | null;
   options?: string[];
   option_explanations?: (string | null)[] | null;
   answer: unknown;
@@ -193,6 +234,8 @@ export interface TestSummary {
   title: string;
   subject: Subject;
   grade_level: GradeLevel;
+  /** Curriculum standard codes ("3.NF.A.1"); empty when untagged. */
+  standards: string[];
   visibility: Visibility;
   published_at: string | null;
   question_count: number;
@@ -224,6 +267,8 @@ export interface TestInput {
   description?: string | null;
   subject: Subject;
   grade_level: GradeLevel;
+  /** Omit to leave a test's codes unchanged; [] clears them. */
+  standards?: string[];
   questions: QuestionInput[];
 }
 
@@ -298,6 +343,69 @@ export interface StudentAssignments {
   data: MyAssignment[];
 }
 
+/** A class as everyone who can see it sees it (`App\Support\Classrooms`). */
+export interface ClassSummary {
+  id: number;
+  name: string;
+  grade_level: GradeLevel | null;
+}
+
+/** `GET /api/classes` for an author: the classes they teach. */
+export interface TeacherClass extends ClassSummary {
+  join_code: string;
+  join_open: boolean;
+  student_count: number;
+  assignment_count: number;
+}
+
+/** `GET /api/classes` for a student: the classes they joined. Never the roster. */
+export interface StudentClass extends ClassSummary {
+  teacher: { id: number; name: string };
+  joined_at: string;
+}
+
+/** `POST /api/classes/join`: `joined` is false when they were already in it. */
+export interface JoinedClass extends ClassSummary {
+  teacher: { id: number; name: string };
+  joined: boolean;
+}
+
+export interface ClassStudent {
+  id: number;
+  name: string;
+  joined_at: string;
+}
+
+/** One test assigned to the whole class; `course` when it came in with a course. */
+export interface ClassAssignment {
+  id: number;
+  test: { id: number; title: string; question_count: number };
+  course: { id: number; title: string } | null;
+  due_at: string | null;
+  /** Students on the roster who have submitted it. */
+  submitted_count: number;
+}
+
+/** `GET /api/classes/{id}`, the owner's view. */
+export interface ClassDetail extends ClassSummary {
+  join_code: string;
+  join_open: boolean;
+  students: ClassStudent[];
+  assignments: ClassAssignment[];
+}
+
+export interface ClassInput {
+  name: string;
+  grade_level: GradeLevel | null;
+  join_open?: boolean;
+}
+
+/** `POST /api/classes/{id}/assignments`: tests newly assigned, students given new work. */
+export interface ClassAssignResult {
+  tests: number;
+  students: number;
+}
+
 export interface AssignmentRow {
   id: number;
   student: TestAuthor;
@@ -323,6 +431,8 @@ export interface AssignResult {
 export type LibrarySort = 'recent' | 'title';
 
 export interface LibraryFilters {
+  /** A standard code or its start ("3.NF"); tests and materials only. */
+  standard?: string;
   subject?: Subject;
   grade?: GradeLevel;
   q?: string;
@@ -347,6 +457,7 @@ export interface MaterialSummary {
   title: string;
   subject: Subject;
   grade_level: GradeLevel;
+  standards: string[];
   visibility: Visibility;
   published_at: string | null;
   /** The client filename, basenamed and truncated to 255 by the server. */
@@ -429,6 +540,7 @@ export interface MaterialUpload {
   description?: string | null;
   subject: Subject;
   grade_level: GradeLevel;
+  standards?: string[];
 }
 
 /** Metadata-only update. The file itself is never replaceable. */
@@ -437,6 +549,7 @@ export interface MaterialUpdate {
   description?: string | null;
   subject: Subject;
   grade_level: GradeLevel;
+  standards?: string[];
 }
 
 /**
@@ -905,6 +1018,10 @@ export interface AppNotification {
     target_id?: number;
     target_title?: string;
     is_reply?: boolean;
+    // ClassJoined (to the teacher) and CourseAssigned (to a student).
+    classroom_id?: number;
+    classroom_name?: string;
+    test_count?: number;
   };
 }
 

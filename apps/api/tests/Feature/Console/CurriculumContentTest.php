@@ -17,6 +17,12 @@ use Database\Seeders\ChemistrySeeder;
 use Database\Seeders\Curriculum\ContentLint;
 use Database\Seeders\Curriculum\Course;
 use Database\Seeders\GeometrySeeder;
+use Database\Seeders\Grade3MathSeeder;
+use Database\Seeders\Grade1MathSeeder;
+use Database\Seeders\KindergartenMathSeeder;
+use Database\Seeders\Grade2MathSeeder;
+use Database\Seeders\Grade4MathSeeder;
+use Database\Seeders\Grade5MathSeeder;
 use Database\Seeders\PrecalculusSeeder;
 use Database\Seeders\TrigonometrySeeder;
 
@@ -46,6 +52,13 @@ dataset('seeded courses', [
     'AP Physics 1' => [ApPhysics1Seeder::class, ['units' => 8, 'topics' => ['1.5', '2.9', '3.5', '4.4', '5.6', '6.6', '7.4', '8.4'], 'email' => 'apphys1@example.com', 'student' => 'apphys1-student@example.com']],
     // The revised course (fall 2024): five units, 35 topics.
     'AP Psychology' => [ApPsychologySeeder::class, ['units' => 5, 'topics' => ['1.6', '2.8', '3.9', '4.7', '5.5'], 'email' => 'appsych@example.com', 'student' => 'appsych-student@example.com']],
+    // Elementary: topic codes are CCSS Grade 3 standards (labels, lint sizes and standards tags in course.yaml).
+    'Grade 3 Math' => [Grade3MathSeeder::class, ['units' => 8, 'topics' => ['3.MD.B.3', '3.MD.C.7', '3.NBT.A.2', '3.OA.C.7', '3.NF.A.3', '3.MD.A.1', '3.MD.D.8', '3.G.A.1'], 'email' => 'g3math@example.com', 'student' => 'g3math-student@example.com']],
+    'Grade 5 Math' => [Grade5MathSeeder::class, ['units' => 8, 'topics' => ['5.MD.C.3', '5.NF.B.3', '5.NF.B.7', '5.NBT.B.6', '5.NBT.A.3', '5.NF.A.1', '5.G.A.1', '5.OA.B.3'], 'email' => 'g5math@example.com', 'student' => 'g5math-student@example.com']],
+    'Kindergarten Math' => [KindergartenMathSeeder::class, ['units' => 8, 'topics' => ['K.CC.B.4', 'K.CC.C.7', 'K.G.A.2', 'K.OA.A.2', 'K.OA.A.4', 'K.NBT.A.1', 'K.MD.A.2', 'K.OA.A.5'], 'email' => 'kmath@example.com', 'student' => 'kmath-student@example.com']],
+    'Grade 1 Math' => [Grade1MathSeeder::class, ['units' => 8, 'topics' => ['1.OA.C.6', '1.OA.A.1', '1.NBT.B.2', '1.NBT.C.4', '1.MD.A.2', '1.G.A.3', '1.MD.B.3', '1.MD.C.4'], 'email' => 'g1math@example.com', 'student' => 'g1math-student@example.com']],
+    'Grade 2 Math' => [Grade2MathSeeder::class, ['units' => 9, 'topics' => ['2.OA.B.2', '2.NBT.B.5', '2.MD.A.1', '2.MD.B.6', '2.NBT.A.1', '2.G.A.3', '2.NBT.B.7', '2.OA.C.4'], 'email' => 'g2math@example.com', 'student' => 'g2math-student@example.com']],
+    'Grade 4 Math' => [Grade4MathSeeder::class, ['units' => 9, 'topics' => ['4.OA.B.4', '4.NF.A.1', '4.NF.B.3', '4.NBT.B.4', '4.MD.A.1', '4.NBT.B.6', '4.MD.C.6', '4.G.A.3'], 'email' => 'g4math@example.com', 'student' => 'g4math-student@example.com']],
     'Trigonometry' => [TrigonometrySeeder::class, ['units' => 5, 'topics' => ['1.12', '2.12', '3.12', '4.10', '5.12'], 'email' => 'trig@example.com', 'student' => 'trig-student@example.com']],
 ]);
 
@@ -70,6 +83,6 @@ test('the course fits the default per-teacher file cap', function (string $seede
 })->with('seeded courses');
 
 test('no two seeded courses share a slug', function () {
-    $slugs = array_map(fn ($seeder) => (new Course($seeder::defaultDir()))->slug, [ApBiologySeeder::class, ApUsHistorySeeder::class, Algebra1Seeder::class, GeometrySeeder::class, Algebra2Seeder::class, ChemistrySeeder::class, ApChemistrySeeder::class, ApWorldHistorySeeder::class, PrecalculusSeeder::class, TrigonometrySeeder::class, ApCalculusAbSeeder::class, ApCalculusBcSeeder::class, ApStatisticsSeeder::class, ApPhysics1Seeder::class, ApPsychologySeeder::class, ApLiteratureSeeder::class, ApEnglishLanguageSeeder::class]);
+    $slugs = array_map(fn ($seeder) => (new Course($seeder::defaultDir()))->slug, [ApBiologySeeder::class, ApUsHistorySeeder::class, Algebra1Seeder::class, GeometrySeeder::class, Algebra2Seeder::class, ChemistrySeeder::class, ApChemistrySeeder::class, ApWorldHistorySeeder::class, PrecalculusSeeder::class, TrigonometrySeeder::class, ApCalculusAbSeeder::class, ApCalculusBcSeeder::class, ApStatisticsSeeder::class, ApPhysics1Seeder::class, ApPsychologySeeder::class, ApLiteratureSeeder::class, ApEnglishLanguageSeeder::class, KindergartenMathSeeder::class, Grade1MathSeeder::class, Grade2MathSeeder::class, Grade3MathSeeder::class, Grade4MathSeeder::class, Grade5MathSeeder::class]);
     expect(array_unique($slugs))->toHaveCount(count($slugs));
 });

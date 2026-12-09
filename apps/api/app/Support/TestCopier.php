@@ -20,6 +20,7 @@ final class TestCopier
             'description' => $source->description,
             'subject' => $source->subject,
             'grade_level' => $source->grade_level,
+            'standards' => $source->standards,
             'visibility' => Visibility::Private,
             'comments_enabled' => (bool) $source->comments_enabled,
             'copied_from_id' => $source->id,
@@ -28,7 +29,7 @@ final class TestCopier
             // Not `slug`: a copy is a different test, and the seeder's
             // re-run must find its own rows, never a teacher's copy.
             $copy->questions()->create($q->only([
-                'position', 'type', 'prompt', 'stimulus', 'options', 'option_explanations',
+                'position', 'type', 'prompt', 'stimulus', 'figure_id', 'figure_alt', 'options', 'option_explanations',
                 'answer', 'points', 'partial_credit', 'auto_grade', 'explanation',
             ]));
         }
