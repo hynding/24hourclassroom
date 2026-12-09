@@ -745,7 +745,7 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
-## Seeded elementary reading and science (Grade 3 Reading, Grade 3 Science)
+## Seeded elementary reading and science (Grade 3 Reading, Grade 3 Science, Grade 4 Reading)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
 slug `/courses/grade-3-reading`, demo accounts `g3read@example.com` /
@@ -771,6 +771,20 @@ requires `texts:` on every week and a `(year)` in every quoting item's
 `source`; the words themselves are checked against the full texts by the
 build's quote checker, outside the suite, because the texts are not in the
 repo.
+
+`Grade4ReadingSeeder` (`course:seed-grade-4-reading`, slug `g4read`, site
+slug `/courses/grade-4-reading`, demo accounts `g4read@example.com` /
+`g4read-student@example.com`, grade level `grade-4`) is Grade 3 Reading's
+kind of course at Grade 4 sizes (quizzes 12–15 items, unit checks 16–24, CCSS
+ELA Grade 4 codes): eight units on inference and character, explaining
+nonfiction, myths and legends, text structure and data (pictures in weeks
+13–16), poetry and drama, firsthand and secondhand accounts, narrators, and
+words and research. Its public-domain texts include Grahame, Spyri (the
+Marian Edwardes translation in Gutenberg ebook 1448), Nesbit, Hawthorne,
+Pyle, Longfellow, Dickinson, Frost's *Mountain Interval* (1916), Muir,
+Kipling, Sewell, Carroll, Collodi (Della Chiesa, 1926) and Frederick
+Douglass, quoted only from his chapters on learning to read and write with
+every slur and whipping left out.
 
 `Grade3ScienceSeeder` (`course:seed-grade-3-science`, slug `g3sci`, site
 slug `/courses/grade-3-science`, demo accounts `g3sci@example.com` /
