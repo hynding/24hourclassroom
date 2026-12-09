@@ -1,0 +1,143 @@
+# The Grade 5 Reading course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 5 Reading
+prefix: Grade 5 Reading
+slug: g5read
+# The course's site-wide address, /courses/grade-5-reading (App\Support\Slugs).
+site_slug: grade-5-reading
+description: >
+  A full school year of fifth-grade reading, one week at a time. Every week
+  has a short guide for students and the grown-ups who help them, a
+  vocabulary and reading-skills flashcard deck, and a quiz built around
+  passages to read: classic public-domain novels, myths, poems and memoirs
+  (Little Women, The Secret Garden, Anne of Green Gables, Tom Sawyer,
+  Treasure Island, Peter Pan, Norse and Japanese tales, Walt Whitman, Carl
+  Sandburg, Sara Teasdale, Benjamin Franklin, Booker T. Washington, Lewis and
+  Clark, Ernest Shackleton and more) and nonfiction articles written for this
+  course. Each of the eight units (quoting and inferring; relationships in
+  nonfiction; theme and comparing characters; text structure and points of
+  view; poetry and figurative language; many sources and an author's
+  reasons; narrators, pictures and genres; and words and research) ends with
+  a summary and a unit check, followed by a year review guide and an
+  end-of-year check. Every passage, question and card can be read aloud on
+  the device. Every test and material is tagged with the Common Core State
+  Standards for Grade 5 it teaches. Original writing around public-domain
+  texts. Free to copy, adapt and share under CC BY 4.0, crediting 24 Hour
+  Classroom.
+teacher: { name: "Grade 5 Reading Teacher", email: g5read@example.com }
+student: { name: "Grade 5 Reading Student", email: g5read-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: english-language-arts
+grade_level: grade-5
+# Topic codes are Common Core State Standards for English Language Arts,
+# Grade 5, so the seeder tags every test and material with the codes it
+# teaches (App\Support\Standards).
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Elementary reading sizes: short guides, decks and quizzes built on passage
+# sets; one written answer a week for the teacher; pictures only where the
+# skill is reading a picture. `texts` turns on the public-domain checks
+# (Curriculum\ContentLint::texts).
+lint:
+  cards: [12, 20]
+  quiz_items: [12, 15]
+  type_mix: { multiple_choice: 5, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 3
+  unit_exam_items: [16, 24]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 2
+  unit_exam_set_size: 3
+  guide_min_words: 500
+  figures_per_test: 0
+  texts: true
+  original_sources: ["written for this course"]
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the reading skills and words to know, how the end-of-year check is laid out, and a two-week reading plan for students and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["24 Hour Classroom", "CC BY 4.0"]
+attribution: |
+  Original writing for this course: guides, nonfiction articles, stories,
+  plays, questions and flashcards, © 2026 24 Hour Classroom, licensed under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The stories,
+  fables and poems quoted are in the US public domain (published before
+  1931); each is named, with its year and a link to the full text, in the
+  week that uses it and in ATTRIBUTION.md, and every quotation was checked
+  word for word against that text. Facts in the nonfiction come from U.S.
+  government sources (National Park Service, U.S. Fish and Wildlife Service,
+  NOAA, NASA, USGS, Library of Congress). Standards codes are the Common Core
+  State Standards for English Language Arts (© 2010 National Governors
+  Association Center for Best Practices and Council of Chief State School
+  Officers); their wording here is paraphrased.
+# Eight units alternating literature and nonfiction. Topic codes are CCSS ELA
+# Grade 5 standards with paraphrased titles; a standard recurs in later units.
+units:
+  - number: 1
+    slug: unit-01-quoting-and-inferring
+    title: Quoting and Inferring
+    weeks: [1, 2, 3, 4]
+    topics:
+      "RL.5.1": Quote accurately from a story when explaining what it says and drawing inferences
+      "L.5.4": Work out unknown words from context, Greek and Latin affixes and roots, and reference tools
+  - number: 2
+    slug: unit-02-relationships-in-nonfiction
+    title: Relationships in Nonfiction
+    weeks: [5, 6, 7, 8]
+    topics:
+      "RI.5.1": Quote accurately from a text when explaining what it says and drawing inferences
+      "RI.5.2": Find two or more main ideas, explain how key details support them, and summarize
+      "RI.5.3": Explain relationships between people, events, ideas or concepts in a text
+      "RI.5.4": Work out the meaning of academic and subject words in a text
+  - number: 3
+    slug: unit-03-theme-and-characters
+    title: Theme and Comparing Characters
+    weeks: [9, 10, 11, 12]
+    topics:
+      "RL.5.2": Find a theme from details, including how characters respond to challenges, and summarize
+      "RL.5.3": Compare and contrast two or more characters, settings or events using specific details
+  - number: 4
+    slug: unit-04-structure-and-points-of-view
+    title: Text Structure and Points of View
+    weeks: [13, 14, 15, 16]
+    topics:
+      "RI.5.5": Compare and contrast the overall structure of two or more texts
+      "RI.5.6": Analyze several accounts of the same event or topic, noting their points of view
+  - number: 5
+    slug: unit-05-poetry-and-figurative-language
+    title: Poetry and Figurative Language
+    weeks: [17, 18, 19, 20]
+    topics:
+      "RL.5.4": Work out the meaning of words and phrases in a text, including similes and metaphors
+      "RL.5.5": Explain how chapters, scenes or stanzas fit together to give a text its structure
+      "L.5.5": Understand figurative language, word relationships and nuances in word meanings
+  - number: 6
+    slug: unit-06-sources-and-reasons
+    title: Many Sources and an Author's Reasons
+    weeks: [21, 22, 23, 24]
+    topics:
+      "RI.5.7": Draw on several print or digital sources to find an answer or solve a problem quickly
+      "RI.5.8": Explain how an author uses reasons and evidence to support particular points
+      "RI.5.9": Combine information from several texts on the same topic
+  - number: 7
+    slug: unit-07-narrators-pictures-genres
+    title: Narrators, Pictures and Genres
+    weeks: [25, 26, 27, 28]
+    topics:
+      "RL.5.6": Describe how a narrator's or speaker's point of view shapes how events are told
+      "RL.5.7": Analyze how pictures and other visual elements add to a text's meaning, tone or beauty
+      "RL.5.9": Compare and contrast stories in the same genre on their approaches to similar themes
+  - number: 8
+    slug: unit-08-words-and-research
+    title: Words and Research
+    weeks: [29, 30, 31]
+    topics:
+      "RF.5.3": Use phonics and word analysis, including roots and affixes, to read unfamiliar long words

@@ -745,7 +745,7 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
-## Seeded elementary reading and science (Grade 3 and 4 Reading, Grade 3 and 4 Science)
+## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3 and 4 Science)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
 slug `/courses/grade-3-reading`, demo accounts `g3read@example.com` /
@@ -785,6 +785,19 @@ Pyle, Longfellow, Dickinson, Frost's *Mountain Interval* (1916), Muir,
 Kipling, Sewell, Carroll, Collodi (Della Chiesa, 1926) and Frederick
 Douglass, quoted only from his chapters on learning to read and write with
 every slur and whipping left out.
+
+`Grade5ReadingSeeder` (`course:seed-grade-5-reading`, slug `g5read`, site
+slug `/courses/grade-5-reading`, demo accounts `g5read@example.com` /
+`g5read-student@example.com`, grade level `grade-5`) is the same kind of
+course at Grade 4 sizes over CCSS ELA Grade 5: quoting and inferring,
+relationships in nonfiction, theme and comparing characters, structure and
+points of view, poetry and figurative language, many sources and an
+author's reasons (pictures in week 21), narrators, pictures and genres
+(pictures in week 26), and words and research. Its public-domain texts
+include Alcott, Montgomery, Twain, Burnett, Franklin, Ozaki, Colum,
+Bulfinch, Shackleton's *South!*, the Lewis and Clark journals, Whitman,
+*American Poetry 1922*, *Rootabaga Stories*, Barrie, Stevenson and Booker
+T. Washington (only his passages on learning and school).
 
 `Grade3ScienceSeeder` (`course:seed-grade-3-science`, slug `g3sci`, site
 slug `/courses/grade-3-science`, demo accounts `g3sci@example.com` /
