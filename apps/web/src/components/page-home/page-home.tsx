@@ -115,6 +115,7 @@ export class PageHome {
             {u.laterCount > 0 ? this.link('/tests', `See all ${u.laterCount} open assignment${u.laterCount === 1 ? '' : 's'}`) : this.link('/library', 'Practise from the library')}
           </p>
         )}
+        {clear && u.laterCount === 0 && u.recent.length === 0 && <p>Have a class code from your teacher? {this.link('/classes', 'Join a class')}</p>}
         {this.renderOpen('Overdue', 'overdue', u.overdue)}
         {this.renderOpen('Due this week', 'this-week', u.thisWeek)}
         {!clear && u.laterCount > 0 && <p class="meta">{u.laterCount} more due later on {this.link('/tests', 'My tests')}</p>}

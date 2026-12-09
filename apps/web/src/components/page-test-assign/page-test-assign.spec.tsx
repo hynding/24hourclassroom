@@ -14,6 +14,14 @@ jest.mock('../../services/tests-store', () => ({
     unassign: (...a: unknown[]) => unassign(...a),
   },
 }));
+const listClasses = jest.fn().mockResolvedValue({ data: [] });
+const assignClassTest = jest.fn();
+jest.mock('../../services/classes-store', () => ({
+  classesStore: {
+    listClasses: (...a: unknown[]) => listClasses(...a),
+    assignTest: (...a: unknown[]) => assignClassTest(...a),
+  },
+}));
 jest.mock('../../services/navigate', () => ({ navigate: jest.fn() }));
 jest.mock('../../services/session-recovery', () => ({ recoverFromExpiredSession: () => false }));
 
@@ -75,5 +83,31 @@ describe('page-test-assign', () => {
     const cmp = page.rootInstance as PageTestAssign;
     await cmp.remove(9);
     expect(unassign).toHaveBeenCalledWith(5, 9);
+  });
+
+  it('assigns the test to checked classes with the due date, and reports a class that already had it', async () => {
+    listClasses.mockResolvedValueOnce({ data: [
+      { id: 7, name: 'Period 1', grade_level: null, join_code: 'ABCDEFGH', join_open: true, student_count: 25, assignment_count: 0 },
+      { id: 8, name: 'Period 2', grade_level: null, join_code: 'JKMNPQRS', join_open: true, student_count: 1, assignment_count: 3 },
+    ] });
+    const { ApiError } = jest.requireActual('@24hc/api-client');
+    assignClassTest.mockReset();
+    assignClassTest.mockResolvedValueOnce({ tests: 1, students: 25 });
+    assignClassTest.mockRejectedValueOnce(new ApiError(422, 'This class already has this test.'));
+    const page = await mount();
+    const text = page.root.shadowRoot.textContent;
+    expect(text).toContain('Period 1');
+    expect(text).toContain('25 students');
+    expect(text).toContain('1 student');
+    const cmp = page.rootInstance as PageTestAssign;
+    cmp.selectedClasses = new Set([7, 8]);
+    cmp.dueAt = '2026-12-20';
+    await cmp.assign();
+    await page.waitForChanges();
+    expect(assignClassTest).toHaveBeenCalledWith(7, 5, '2026-12-20');
+    expect(assignClassTest).toHaveBeenCalledWith(8, 5, '2026-12-20');
+    expect(assignTest).not.toHaveBeenCalled();
+    expect(page.root.shadowRoot.textContent).toContain('Assigned to Period 1.');
+    expect(page.root.shadowRoot.textContent).toContain('Period 2 already had it');
   });
 });

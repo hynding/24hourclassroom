@@ -52,6 +52,9 @@ export const STUDY_PROGRESS_ROLES: Role[] = ['teacher', 'student', 'tutor', 'ass
 /** Mirrors `Role::screensAge()`: sign-up asks birth month and year, never stored. */
 export const AGE_SCREEN_ROLES: Role[] = ['student', 'assistant'];
 
+/** Mirrors `Role::joinsClasses()`: joins a class with its code. Classes belong to AUTHOR_ROLES. */
+export const CLASS_MEMBER_ROLES: Role[] = ['student'];
+
 /** Absent or unknown roles answer false. */
 export function hasRole(list: readonly Role[], role: Role | null | undefined): boolean {
   return role !== null && role !== undefined && list.includes(role);
@@ -338,6 +341,69 @@ export interface GradingQueueItem extends AttemptSummary {
 export interface StudentAssignments {
   student: TestAuthor;
   data: MyAssignment[];
+}
+
+/** A class as everyone who can see it sees it (`App\Support\Classrooms`). */
+export interface ClassSummary {
+  id: number;
+  name: string;
+  grade_level: GradeLevel | null;
+}
+
+/** `GET /api/classes` for an author: the classes they teach. */
+export interface TeacherClass extends ClassSummary {
+  join_code: string;
+  join_open: boolean;
+  student_count: number;
+  assignment_count: number;
+}
+
+/** `GET /api/classes` for a student: the classes they joined. Never the roster. */
+export interface StudentClass extends ClassSummary {
+  teacher: { id: number; name: string };
+  joined_at: string;
+}
+
+/** `POST /api/classes/join`: `joined` is false when they were already in it. */
+export interface JoinedClass extends ClassSummary {
+  teacher: { id: number; name: string };
+  joined: boolean;
+}
+
+export interface ClassStudent {
+  id: number;
+  name: string;
+  joined_at: string;
+}
+
+/** One test assigned to the whole class; `course` when it came in with a course. */
+export interface ClassAssignment {
+  id: number;
+  test: { id: number; title: string; question_count: number };
+  course: { id: number; title: string } | null;
+  due_at: string | null;
+  /** Students on the roster who have submitted it. */
+  submitted_count: number;
+}
+
+/** `GET /api/classes/{id}`, the owner's view. */
+export interface ClassDetail extends ClassSummary {
+  join_code: string;
+  join_open: boolean;
+  students: ClassStudent[];
+  assignments: ClassAssignment[];
+}
+
+export interface ClassInput {
+  name: string;
+  grade_level: GradeLevel | null;
+  join_open?: boolean;
+}
+
+/** `POST /api/classes/{id}/assignments`: tests newly assigned, students given new work. */
+export interface ClassAssignResult {
+  tests: number;
+  students: number;
 }
 
 export interface AssignmentRow {
@@ -952,6 +1018,10 @@ export interface AppNotification {
     target_id?: number;
     target_title?: string;
     is_reply?: boolean;
+    // ClassJoined (to the teacher) and CourseAssigned (to a student).
+    classroom_id?: number;
+    classroom_name?: string;
+    test_count?: number;
   };
 }
 

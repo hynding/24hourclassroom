@@ -1,6 +1,7 @@
 import { Component, h, Prop, State } from '@stencil/core';
 import { ApiError } from '@24hc/api-client';
-import { AssignResult, AssignmentRow, Connection, TestView } from '@24hc/shared';
+import { AssignResult, AssignmentRow, Connection, TeacherClass, TestView } from '@24hc/shared';
+import { classesStore } from '../../services/classes-store';
 import { profileStore } from '../../services/profile-store';
 import { testsStore } from '../../services/tests-store';
 import { navigate } from '../../services/navigate';
@@ -15,6 +16,9 @@ export class PageTestAssign {
   @State() students: Connection[] = [];
   @State() assigned: AssignmentRow[] = [];
   @State() selected: Set<number> = new Set();
+  @State() classes: TeacherClass[] = [];
+  @State() selectedClasses: Set<number> = new Set();
+  @State() classNotice = '';
   @State() dueAt = '';
   @State() results: AssignResult[] | null = null;
   @State() busy = false;
@@ -35,6 +39,7 @@ export class PageTestAssign {
       const connections = await profileStore.connections();
       // Allowlist: only a student can be assigned. A connected teacher never appears here.
       this.students = connections.data.filter((c) => c.user.role === 'student');
+      this.classes = (await classesStore.listClasses()).data as TeacherClass[];
       await this.refresh();
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
@@ -60,13 +65,55 @@ export class PageTestAssign {
     this.selected = next;
   }
 
+  private toggleClass(id: number, on: boolean) {
+    const next = new Set(this.selectedClasses);
+    on ? next.add(id) : next.delete(id);
+    this.selectedClasses = next;
+  }
+
+  /**
+   * One request per class. A class that already has the test answers 422,
+   * which is reported, not treated as a failure.
+   */
+  private async assignClasses() {
+    const done: string[] = [];
+    const had: string[] = [];
+    for (const id of this.selectedClasses) {
+      const klass = this.classes.find((c) => c.id === id);
+      try {
+        await classesStore.assignTest(id, this.testId, this.dueAt ? this.dueAt : null);
+        done.push(klass?.name ?? 'a class');
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 422) {
+          had.push(klass?.name ?? 'a class');
+        } else {
+          throw e;
+        }
+      }
+    }
+    this.selectedClasses = new Set();
+    this.classNotice = [
+      done.length ? `Assigned to ${done.join(', ')}.` : '',
+      had.length ? `${had.join(', ')} already had it (change its due date on the class page).` : '',
+    ].filter(Boolean).join(' ');
+  }
+
   async assign() {
-    if (this.selected.size === 0) {
+    if (this.selected.size === 0 && this.selectedClasses.size === 0) {
       return;
     }
     this.busy = true;
     this.error = '';
+    this.classNotice = '';
+    this.results = null;
     try {
+      if (this.selectedClasses.size > 0) {
+        await this.assignClasses();
+      }
+      if (this.selected.size === 0) {
+        await this.refresh();
+        return;
+      }
       // `undefined`, not null: an empty date field means "say nothing about
       // the due date", which leaves an existing one alone. Sending null would
       // CLEAR it on every re-assign made without retyping the date.
@@ -114,11 +161,25 @@ export class PageTestAssign {
       <section>
         <h1>Assign "{this.test.title}"</h1>
         {this.error && <p class="error">{this.error}</p>}
+        {this.classNotice && <p class="assigned" role="status">{this.classNotice}</p>}
         {this.results && (
           <p class="assigned">{assignedCount} assigned{missedCount ? `, ${missedCount} could not be assigned` : ''}.</p>
         )}
 
         <form onSubmit={(e) => { e.preventDefault(); this.assign(); }}>
+          {this.classes.length > 0 && (
+            <fieldset>
+              <legend>Classes</legend>
+              <p class="meta">Everyone in the class gets it, and so does anyone who joins later.</p>
+              {this.classes.map((c) => (
+                <label class="row">
+                  <input type="checkbox" checked={this.selectedClasses.has(c.id)} onChange={(e) => this.toggleClass(c.id, (e.target as HTMLInputElement).checked)} />
+                  {c.name}
+                  <span class="meta">{c.student_count} student{c.student_count === 1 ? '' : 's'}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <fieldset>
             <legend>Connected students</legend>
             {this.unassignedStudents.length === 0 && <p>Every connected student already has this test.</p>}
@@ -133,7 +194,7 @@ export class PageTestAssign {
             Due date (optional)
             <input type="date" value={this.dueAt} onInput={(e) => (this.dueAt = (e.target as HTMLInputElement).value)} />
           </label>
-          <button type="submit" class="btn-primary" disabled={this.busy || this.selected.size === 0}>Assign</button>
+          <button type="submit" class="btn-primary" disabled={this.busy || (this.selected.size === 0 && this.selectedClasses.size === 0)}>Assign</button>
         </form>
 
         <h2>Assigned</h2>

@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\Auth\OAuthCompletionController;
 use App\Http\Controllers\Api\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\VerificationNotificationController;
+use App\Http\Controllers\Api\ClassroomAssignmentController;
+use App\Http\Controllers\Api\ClassroomController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ConnectionController;
 use App\Http\Controllers\Api\CourseBranchController;
@@ -119,6 +121,23 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
     Route::delete('tests/{test}/assignments/{assignment}', [AssignmentController::class, 'destroy']);
     Route::get('assignments', MyAssignmentsController::class);
     Route::get('students/{user}/assignments', StudentAssignmentsController::class);
+
+    // Classes (App\Support\Classrooms): a teacher's roster with a join code
+    // and tests assigned to the whole class.
+    Route::get('classes', [ClassroomController::class, 'index']);
+    Route::post('classes', [ClassroomController::class, 'store']);
+    Route::post('classes/join', [ClassroomController::class, 'join'])->middleware('throttle:class-join');
+    Route::get('classes/{classroom}', [ClassroomController::class, 'show']);
+    Route::put('classes/{classroom}', [ClassroomController::class, 'update']);
+    Route::delete('classes/{classroom}', [ClassroomController::class, 'destroy']);
+    Route::put('classes/{classroom}/code', [ClassroomController::class, 'rotateCode']);
+    Route::delete('classes/{classroom}/membership', [ClassroomController::class, 'leave']);
+    Route::delete('classes/{classroom}/students/{user}', [ClassroomController::class, 'removeStudent']);
+    Route::post('classes/{classroom}/assignments', [ClassroomAssignmentController::class, 'store']);
+    Route::put('classes/{classroom}/assignments/{classAssignment}', [ClassroomAssignmentController::class, 'update']);
+    Route::delete('classes/{classroom}/assignments/{classAssignment}', [ClassroomAssignmentController::class, 'destroy']);
+    Route::delete('classes/{classroom}/courses/{course}', [ClassroomAssignmentController::class, 'destroyCourse']);
+    Route::get('classes/{classroom}/gradebook', [ClassroomAssignmentController::class, 'gradebook']);
 
     Route::get('attempts', MyAttemptsController::class);
     Route::post('tests/{test}/attempts', [AttemptController::class, 'store']);

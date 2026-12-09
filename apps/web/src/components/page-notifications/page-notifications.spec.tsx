@@ -174,6 +174,22 @@ describe('page-notifications', () => {
     expect(page.root.shadowRoot.querySelector('a[href="/tests/4/results"]')).not.toBeNull();
   });
 
+  it('describes class joins and course assignments', async () => {
+    notifications.mockResolvedValue({
+      data: [
+        { id: 'j', type: 'App\\Notifications\\ClassJoined', read_at: null, created_at: '', data: { user: { id: 3, name: 'Sam' }, classroom_id: 7, classroom_name: 'Period 3' } },
+        { id: 'c', type: 'App\\Notifications\\CourseAssigned', read_at: null, created_at: '', data: { user: { id: 1, name: 'Ms K' }, classroom_name: 'Period 3', course_title: 'AP Biology', test_count: 40 } },
+      ],
+      meta: { current_page: 1, last_page: 1, per_page: 15, total: 2 },
+    });
+    const page = await mount();
+    await page.waitForChanges();
+    const text = page.root.shadowRoot.textContent;
+    expect(text).toContain('Sam joined Period 3');
+    expect(text).toContain('Ms K assigned Period 3 "AP Biology" (40 tests)');
+    expect(page.root.shadowRoot.querySelector('a[href="/classes/7"]')).not.toBeNull();
+  });
+
   it('describes connection requests and acceptances in words, linking to Connections', async () => {
     notifications.mockResolvedValue({
       data: [

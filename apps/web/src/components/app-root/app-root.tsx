@@ -188,6 +188,10 @@ export class AppRoot {
         return <page-library-index></page-library-index>;
       case 'page-library':
         return <page-library kind={route.kind ?? 'tests'}></page-library>;
+      case 'page-classes':
+        return <page-classes></page-classes>;
+      case 'page-class':
+        return <page-class classId={route.classId}></page-class>;
       case 'page-grading':
         return <page-grading></page-grading>;
       case 'page-integrations':

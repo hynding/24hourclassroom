@@ -5,6 +5,12 @@ import type {
   AssignmentResult,
   AssignmentRow,
   Attempt,
+  ClassAssignResult,
+  ClassDetail,
+  ClassInput,
+  JoinedClass,
+  StudentClass,
+  TeacherClass,
   Comment,
   CommentReaction,
   CommentTargetType,
@@ -570,6 +576,67 @@ export class ApiClient {
   /** The author's scores for one test, as a table. */
   async testGradebook(testId: number): Promise<Gradebook> {
     return this.get<Gradebook>(`/api/tests/${testId}/gradebook`);
+  }
+
+  /** An author's classes, or the classes a student joined. */
+  async listClasses(): Promise<{ data: TeacherClass[] | StudentClass[] }> {
+    return this.get<{ data: TeacherClass[] | StudentClass[] }>('/api/classes');
+  }
+
+  async createClass(input: ClassInput): Promise<ClassDetail> {
+    return this.post<ClassDetail>('/api/classes', input);
+  }
+
+  async getClass(id: number): Promise<ClassDetail> {
+    return this.get<ClassDetail>(`/api/classes/${id}`);
+  }
+
+  async updateClass(id: number, input: Partial<ClassInput>): Promise<ClassDetail> {
+    return this.put<ClassDetail>(`/api/classes/${id}`, input);
+  }
+
+  async deleteClass(id: number): Promise<void> {
+    await this.delete(`/api/classes/${id}`);
+  }
+
+  /** A fresh join code; the old one stops working. */
+  async rotateClassCode(id: number): Promise<{ join_code: string }> {
+    return this.put<{ join_code: string }>(`/api/classes/${id}/code`);
+  }
+
+  /** A student joins with a class code. Every miss is a 404. */
+  async joinClass(code: string): Promise<JoinedClass> {
+    return this.post<JoinedClass>('/api/classes/join', { code });
+  }
+
+  async leaveClass(id: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/membership`);
+  }
+
+  async removeClassStudent(id: number, studentId: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/students/${studentId}`);
+  }
+
+  /** One test (with an optional due date) or a whole course's tests. */
+  async assignToClass(id: number, target: { test_id: number; due_at?: string | null } | { course_id: number }): Promise<ClassAssignResult> {
+    return this.post<ClassAssignResult>(`/api/classes/${id}/assignments`, target);
+  }
+
+  async setClassAssignmentDue(id: number, assignmentId: number, dueAt: string | null): Promise<void> {
+    await this.put(`/api/classes/${id}/assignments/${assignmentId}`, { due_at: dueAt });
+  }
+
+  async unassignFromClass(id: number, assignmentId: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/assignments/${assignmentId}`);
+  }
+
+  async unassignCourseFromClass(id: number, courseId: number): Promise<void> {
+    await this.delete(`/api/classes/${id}/courses/${courseId}`);
+  }
+
+  /** The class's roster against its tests, as a table. */
+  async classGradebook(id: number): Promise<Gradebook> {
+    return this.get<Gradebook>(`/api/classes/${id}/gradebook`);
   }
 
   /** The author's scores for a course: students against its tests. */

@@ -84,6 +84,22 @@ export class PageNotifications {
         </a>
       );
     }
+    if (type.endsWith('CourseAssigned')) {
+      const count = data.test_count ?? 0;
+      return (
+        <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
+          {data.user?.name ?? 'A teacher'} assigned {data.classroom_name ?? 'your class'} "{data.course_title}" ({count} test{count === 1 ? '' : 's'})
+        </a>
+      );
+    }
+    if (type.endsWith('ClassJoined')) {
+      const path = `/classes/${data.classroom_id}`;
+      return (
+        <a href={path} onClick={(e) => { e.preventDefault(); navigate(path); }}>
+          {data.user?.name ?? 'A student'} joined {data.classroom_name ?? 'your class'}
+        </a>
+      );
+    }
     if (type.endsWith('AttemptSubmitted')) {
       return (
         <a href={`/tests/${data.test_id}/results`} onClick={(e) => { e.preventDefault(); navigate(`/tests/${data.test_id}/results`); }}>
