@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
             Grade4MathSeeder::class,
             Grade5MathSeeder::class,
             Grade3ReadingSeeder::class,
+            Grade3ScienceSeeder::class,
             ChemistrySeeder::class,
             ApChemistrySeeder::class,
             ApWorldHistorySeeder::class,

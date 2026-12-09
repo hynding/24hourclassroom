@@ -745,7 +745,7 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
-## Seeded elementary reading (Grade 3 Reading)
+## Seeded elementary reading and science (Grade 3 Reading, Grade 3 Science)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
 slug `/courses/grade-3-reading`, demo accounts `g3read@example.com` /
@@ -771,6 +771,17 @@ requires `texts:` on every week and a `(year)` in every quoting item's
 `source`; the words themselves are checked against the full texts by the
 build's quote checker, outside the suite, because the texts are not in the
 repo.
+
+`Grade3ScienceSeeder` (`course:seed-grade-3-science`, slug `g3sci`, site
+slug `/courses/grade-3-science`, demo accounts `g3sci@example.com` /
+`g3sci-student@example.com`, subject `science`) is the same kind of course
+for science: NGSS Grade 3 performance expectations as standards (`3-PS2-1`,
+`3-LS1-1`, `3-ESS2-1`, `3-5-ETS1-1`...), eight units over 31 weeks, two or
+more pictures in every quiz and check, a numeric data item and a written
+claim-and-evidence answer every week. Original writing (markers `24 Hour
+Classroom`, `CC BY 4.0`; OpenSciEd elementary is non-commercial), facts from
+U.S. government sources, investigation data invented and labelled as a
+class's own; ATTRIBUTION.md and every footer carry the NGSS trademark notice.
 
 ## Seeded AP Literature and AP English Language courses
 
