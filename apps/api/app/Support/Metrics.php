@@ -56,12 +56,12 @@ class Metrics
     private const STATIC = [
         '/', '/login', '/register', '/register/role', '/forgot-password', '/reset-password', '/verify-email',
         '/profile', '/connections', '/notifications', '/teachers', '/tests', '/tests/new', '/tests/generate',
-        '/integrations', '/grading', '/materials', '/materials/new', '/courses', '/courses/new',
+        '/integrations', '/grading', '/classes', '/materials', '/materials/new', '/courses', '/courses/new',
         '/library', '/library/tests', '/library/materials', '/library/courses',
     ];
 
     /** SPA routes with an id: counted by kind (`:id`) unless a guest could open the record. */
-    private const KINDS = '#^/(tests/\d+(/(edit|assign|results|print))?|materials/\d+(/(edit|share))?|courses/\d+(/edit|/tests/\d+)?|attempts/\d+|generations/\d+|students/\d+|teachers/\d+)$#';
+    private const KINDS = '#^/(tests/\d+(/(edit|assign|results|print))?|materials/\d+(/(edit|share))?|courses/\d+(/edit|/tests/\d+)?|attempts/\d+|generations/\d+|students/\d+|classes/\d+|teachers/\d+)$#';
 
     /** Anything that is no SPA route, or no longer names anything, is counted here. */
     public const OTHER = '(other)';

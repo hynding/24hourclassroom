@@ -122,6 +122,20 @@ export namespace Components {
     interface PageAttempt {
         "attemptId"?: number;
     }
+    /**
+     * /classes/:id, the owner's page for one class: its code, its roster and
+     * what is assigned to it. Everyone else gets "not found" (the API's 404).
+     */
+    interface PageClass {
+        "classId"?: number;
+    }
+    /**
+     * /classes. A teacher (or tutor) sees the classes they teach and makes new
+     * ones; a student joins a class with its code and sees the classes they are
+     * in. Everyone else is pointed elsewhere.
+     */
+    interface PageClasses {
+    }
     interface PageConnections {
     }
     interface PageCourse {
@@ -418,6 +432,27 @@ declare global {
     var HTMLPageAttemptElement: {
         prototype: HTMLPageAttemptElement;
         new (): HTMLPageAttemptElement;
+    };
+    /**
+     * /classes/:id, the owner's page for one class: its code, its roster and
+     * what is assigned to it. Everyone else gets "not found" (the API's 404).
+     */
+    interface HTMLPageClassElement extends Components.PageClass, HTMLStencilElement {
+    }
+    var HTMLPageClassElement: {
+        prototype: HTMLPageClassElement;
+        new (): HTMLPageClassElement;
+    };
+    /**
+     * /classes. A teacher (or tutor) sees the classes they teach and makes new
+     * ones; a student joins a class with its code and sees the classes they are
+     * in. Everyone else is pointed elsewhere.
+     */
+    interface HTMLPageClassesElement extends Components.PageClasses, HTMLStencilElement {
+    }
+    var HTMLPageClassesElement: {
+        prototype: HTMLPageClassesElement;
+        new (): HTMLPageClassesElement;
     };
     interface HTMLPageConnectionsElement extends Components.PageConnections, HTMLStencilElement {
     }
@@ -725,6 +760,8 @@ declare global {
         "comment-thread": HTMLCommentThreadElement;
         "flashcard-deck": HTMLFlashcardDeckElement;
         "page-attempt": HTMLPageAttemptElement;
+        "page-class": HTMLPageClassElement;
+        "page-classes": HTMLPageClassesElement;
         "page-connections": HTMLPageConnectionsElement;
         "page-course": HTMLPageCourseElement;
         "page-course-editor": HTMLPageCourseEditorElement;
@@ -879,6 +916,20 @@ declare namespace LocalJSX {
     }
     interface PageAttempt {
         "attemptId"?: number;
+    }
+    /**
+     * /classes/:id, the owner's page for one class: its code, its roster and
+     * what is assigned to it. Everyone else gets "not found" (the API's 404).
+     */
+    interface PageClass {
+        "classId"?: number;
+    }
+    /**
+     * /classes. A teacher (or tutor) sees the classes they teach and makes new
+     * ones; a student joins a class with its code and sees the classes they are
+     * in. Everyone else is pointed elsewhere.
+     */
+    interface PageClasses {
     }
     interface PageConnections {
     }
@@ -1107,6 +1158,9 @@ declare namespace LocalJSX {
     interface PageAttemptAttributes {
         "attemptId": number;
     }
+    interface PageClassAttributes {
+        "classId": number;
+    }
     interface PageCourseAttributes {
         "courseId": number;
     }
@@ -1180,6 +1234,8 @@ declare namespace LocalJSX {
         "comment-thread": Omit<CommentThread, keyof CommentThreadAttributes> & { [K in keyof CommentThread & keyof CommentThreadAttributes]?: CommentThread[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `attr:${K}`]?: CommentThreadAttributes[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `prop:${K}`]?: CommentThread[K] } & OneOf<"targetType", CommentThread["targetType"], CommentThreadAttributes["targetType"]> & OneOf<"targetId", CommentThread["targetId"], CommentThreadAttributes["targetId"]>;
         "flashcard-deck": Omit<FlashcardDeck, keyof FlashcardDeckAttributes> & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes]?: FlashcardDeck[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `attr:${K}`]?: FlashcardDeckAttributes[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `prop:${K}`]?: FlashcardDeck[K] };
         "page-attempt": Omit<PageAttempt, keyof PageAttemptAttributes> & { [K in keyof PageAttempt & keyof PageAttemptAttributes]?: PageAttempt[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `attr:${K}`]?: PageAttemptAttributes[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `prop:${K}`]?: PageAttempt[K] };
+        "page-class": Omit<PageClass, keyof PageClassAttributes> & { [K in keyof PageClass & keyof PageClassAttributes]?: PageClass[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `attr:${K}`]?: PageClassAttributes[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `prop:${K}`]?: PageClass[K] };
+        "page-classes": PageClasses;
         "page-connections": PageConnections;
         "page-course": Omit<PageCourse, keyof PageCourseAttributes> & { [K in keyof PageCourse & keyof PageCourseAttributes]?: PageCourse[K] } & { [K in keyof PageCourse & keyof PageCourseAttributes as `attr:${K}`]?: PageCourseAttributes[K] } & { [K in keyof PageCourse & keyof PageCourseAttributes as `prop:${K}`]?: PageCourse[K] };
         "page-course-editor": Omit<PageCourseEditor, keyof PageCourseEditorAttributes> & { [K in keyof PageCourseEditor & keyof PageCourseEditorAttributes]?: PageCourseEditor[K] } & { [K in keyof PageCourseEditor & keyof PageCourseEditorAttributes as `attr:${K}`]?: PageCourseEditorAttributes[K] } & { [K in keyof PageCourseEditor & keyof PageCourseEditorAttributes as `prop:${K}`]?: PageCourseEditor[K] };
@@ -1264,6 +1320,17 @@ declare module "@stencil/core" {
              */
             "flashcard-deck": LocalJSX.IntrinsicElements["flashcard-deck"] & JSXBase.HTMLAttributes<HTMLFlashcardDeckElement>;
             "page-attempt": LocalJSX.IntrinsicElements["page-attempt"] & JSXBase.HTMLAttributes<HTMLPageAttemptElement>;
+            /**
+             * /classes/:id, the owner's page for one class: its code, its roster and
+             * what is assigned to it. Everyone else gets "not found" (the API's 404).
+             */
+            "page-class": LocalJSX.IntrinsicElements["page-class"] & JSXBase.HTMLAttributes<HTMLPageClassElement>;
+            /**
+             * /classes. A teacher (or tutor) sees the classes they teach and makes new
+             * ones; a student joins a class with its code and sees the classes they are
+             * in. Everyone else is pointed elsewhere.
+             */
+            "page-classes": LocalJSX.IntrinsicElements["page-classes"] & JSXBase.HTMLAttributes<HTMLPageClassesElement>;
             "page-connections": LocalJSX.IntrinsicElements["page-connections"] & JSXBase.HTMLAttributes<HTMLPageConnectionsElement>;
             "page-course": LocalJSX.IntrinsicElements["page-course"] & JSXBase.HTMLAttributes<HTMLPageCourseElement>;
             "page-course-editor": LocalJSX.IntrinsicElements["page-course-editor"] & JSXBase.HTMLAttributes<HTMLPageCourseEditorElement>;

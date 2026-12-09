@@ -9,12 +9,13 @@ export interface ResolvedRoute {
   generationId?: number;
   courseId?: number;
   studentId?: number;
+  classId?: number;
   /** Which library segment page-library is showing. */
   kind?: 'tests' | 'materials' | 'courses';
 }
 
 const GUEST_ONLY = ['/login', '/register', '/forgot-password', '/reset-password'];
-const AUTH_ONLY = ['/profile', '/connections', '/notifications', '/tests', '/tests/new', '/tests/generate', '/materials', '/materials/new', '/courses', '/courses/new', '/integrations', '/grading'];
+const AUTH_ONLY = ['/profile', '/connections', '/notifications', '/tests', '/tests/new', '/tests/generate', '/materials', '/materials/new', '/courses', '/courses/new', '/integrations', '/grading', '/classes'];
 const TEACHER_PREFIX = '/teachers/';
 const TESTS_PREFIX = '/tests/';
 const MATERIALS_PREFIX = '/materials/';
@@ -22,6 +23,7 @@ const ATTEMPTS_PREFIX = '/attempts/';
 const GENERATIONS_PREFIX = '/generations/';
 const COURSES_PREFIX = '/courses/';
 const STUDENTS_PREFIX = '/students/';
+const CLASSES_PREFIX = '/classes/';
 const TEST_SUBPAGES: Record<string, string> = {
   edit: 'page-test-editor',
   assign: 'page-test-assign',
@@ -149,7 +151,7 @@ function isPublic(path: string): boolean {
 }
 
 function isAuthOnly(path: string): boolean {
-  if (AUTH_ONLY.includes(path) || path.startsWith(ATTEMPTS_PREFIX) || path.startsWith(GENERATIONS_PREFIX) || path.startsWith(STUDENTS_PREFIX)) {
+  if (AUTH_ONLY.includes(path) || path.startsWith(CLASSES_PREFIX) || path.startsWith(ATTEMPTS_PREFIX) || path.startsWith(GENERATIONS_PREFIX) || path.startsWith(STUDENTS_PREFIX)) {
     return true;
   }
   const test = testRoute(path);
@@ -187,6 +189,13 @@ export function resolveRoute(path: string): ResolvedRoute {
   }
   if (path === '/grading') {
     return { tag: 'page-grading' };
+  }
+  if (path === '/classes') {
+    return { tag: 'page-classes' };
+  }
+  if (path.startsWith(CLASSES_PREFIX)) {
+    const [idSegment, ...rest] = path.slice(CLASSES_PREFIX.length).split('/');
+    return rest.length > 0 ? { tag: 'page-home' } : { tag: 'page-class', classId: parseId(idSegment) };
   }
   if (path === '/materials') {
     return { tag: 'page-materials' };

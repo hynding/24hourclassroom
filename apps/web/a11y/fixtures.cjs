@@ -39,6 +39,17 @@ exports.respond = (route, who, theme) => {
   if (p === '/api/tests' && who === 'teacher') return json(paged([{ ...test, questions: undefined, assignment_count: 2 }]));
   if (p === '/api/generations') return json({ data: [] });
   if (p === '/api/grading') return json({ data: [{ ...summary(day(-1)), ungraded_count: 1, student: { id: 9, name: 'Ada' }, test: { id: 9, title: test.title }, teacher: author }] });
+  if (p === '/api/classes') return json({ data: who === 'teacher'
+    ? [{ id: 4, name: 'Period 3 Biology', grade_level: '9-12', join_code: 'ABCDEFGH', join_open: true, student_count: 2, assignment_count: 2 }]
+    : [{ id: 4, name: 'Period 3 Biology', grade_level: '9-12', teacher: author, joined_at: day(-7) }] });
+  if (p === '/api/classes/4') return json({
+    id: 4, name: 'Period 3 Biology', grade_level: '9-12', join_code: 'ABCDEFGH', join_open: true,
+    students: [{ id: 9, name: 'Ada', joined_at: day(-7) }, { id: 10, name: 'Bo', joined_at: day(-6) }],
+    assignments: [
+      { id: 1, test: { id: 9, title: test.title, question_count: 3 }, course: { id: 3, title: 'AP Biology' }, due_at: null, submitted_count: 1 },
+      { id: 2, test: { id: 8, title: 'AP Biology · Week 02 · Quiz · Cells', question_count: 12 }, course: null, due_at: day(5), submitted_count: 0 },
+    ],
+  });
   if (p === '/api/materials' && who === 'teacher') return json(paged([material]));
   if (p === '/api/courses' && who === 'teacher') return json(paged([course('teacher')]));
   if (p === '/api/courses/candidates') return json({ tests: [{ id: 9, title: test.title, visibility: 'public', question_count: 3 }], materials: [{ id: 1, title: material.title, visibility: 'public', original_name: 'guide.md' }] });

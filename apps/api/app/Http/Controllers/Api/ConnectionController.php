@@ -9,6 +9,7 @@ use App\Models\Connection;
 use App\Models\User;
 use App\Notifications\ConnectionAccepted;
 use App\Notifications\ConnectionRequested;
+use App\Support\Classrooms;
 use App\Support\UserSummary;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -211,6 +212,9 @@ class ConnectionController extends Controller
     {
         abort_unless($connection->involves($request->user()), 404);
 
+        // A class roster is a set of connections: disconnecting takes the
+        // student out of the teacher's classes too.
+        Classrooms::disconnected($connection->requester, $connection->addressee);
         $connection->delete();
 
         return response()->noContent();

@@ -51,6 +51,10 @@ class AppServiceProvider extends ServiceProvider
 
         Route::pattern('comment', '[0-9]+');
 
+        // GET|POST /classes/join must never bind as a class id.
+        Route::pattern('classroom', '[0-9]+');
+        Route::pattern('classAssignment', '[0-9]+');
+
         // {share} is resolved by hand inside MaterialShareController::destroy
         // (after the author check, so share ids are not an oracle); without a
         // pattern a non-numeric segment would reach `int $share` as a string.
@@ -89,6 +93,12 @@ class AppServiceProvider extends ServiceProvider
         // index.php asks on each page load), so it must not share the guest
         // per-IP bucket the site config and auth routes draw on. Named, so
         // the key carries the limiter name.
+        // POST /api/classes/join: a student typing a class code. Its own
+        // bucket (the shared-bucket gotcha), small enough that guessing an
+        // 8-character code is hopeless.
+        RateLimiter::for('class-join', fn (Request $request) => Limit::perMinute(10)
+            ->by('class-join:'.($request->user()?->id ?: $request->ip())));
+
         RateLimiter::for('page-head', fn (Request $request) => Limit::perMinute(600)
             ->by('page-head:'.$request->ip()));
 

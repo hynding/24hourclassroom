@@ -135,6 +135,17 @@ enum Role: string
         return in_array($this, [self::Student, self::Assistant], true);
     }
 
+    /**
+     * May join a class with its code, which connects them to the class's
+     * teacher and gives them the class's assignments. Only students: an
+     * assignment goes to a student and nobody else. A class belongs to an
+     * author (authors()).
+     */
+    public function joinsClasses(): bool
+    {
+        return in_array($this, [self::Student], true);
+    }
+
     /** May delete anyone's comment on anything they can see. */
     public function moderatesComments(): bool
     {

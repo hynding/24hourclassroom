@@ -118,7 +118,7 @@ Enforced by specs in `src/global/`. These fail CI, not review:
 - `theme-store` has no module-scope side effects; `applyTheme` always writes
   both attributes.
 - **Accessibility** (`apps/web/a11y/`, CI job `a11y`): axe-core, WCAG 2.1 A/AA
-  plus best practice, over 31 pages as guest, student and teacher, light and
+  plus best practice, over 35 pages as guest, student and teacher, light and
   dark palette, both layouts, desktop and phone width, through every shadow
   root; the API is mocked by `a11y/fixtures.cjs` (extend it when a page needs
   a new endpoint). Any violation fails, bar the skip link's `region`. Every
@@ -194,6 +194,7 @@ never on a role literal. `packages/shared` mirrors each list (`AUTHOR_ROLES`,
   last day). The answer is checked and never stored; an under-13 Google
   sign-up also forgets the Google details held in the session. The SPA
   remembers a refusal for the tab (`24hc.age-screen.v1`, sessionStorage).
+- `joinsClasses()` — student: joins a class with its code (see Classes).
 - `comments()` — everyone but admin; `moderatesComments()` — admin (see Comments).
 - `Role::canConnect($a, $b)` — the symmetric pair matrix (no admin, no
   student↔student, guardian/assistant only with teacher, tutor, student).
@@ -312,6 +313,43 @@ rows}` from `App\Support\Gradebook`; the SPA writes the CSV
 any text a spreadsheet would run as a formula, since students type their
 names). The audience is the results page's: the author's assignments to
 connected, active students. Never self-practice or study progress.
+
+## Classes
+
+A teacher's (any `Role::authors()`) roster with a join code (`classrooms`,
+`classroom_students`, `classroom_assignments`; model `Classroom` because
+`class` is reserved; the API and SPA say "class"). `App\Support\Classrooms`
+holds every rule, and classes sit on top of what exists rather than beside it:
+
+- A `Role::joinsClasses()` user (students only) joins with
+  `POST /api/classes/join` (8-character code, case and spaces ignored, own
+  `class-join` limiter, 10/min). Every miss is one 404 (unknown code, joining
+  closed, inactive teacher, wrong role). Joining makes an **accepted
+  connection** with the teacher, so results, grading, the gradebook,
+  guardians and Up next all work unchanged. Disconnecting takes the student
+  out of that teacher's classes. A student sees a class's name, grade and
+  teacher, never its roster or code.
+- A class assignment (`POST /api/classes/{c}/assignments`: one `test_id`
+  with an optional `due_at`, or a `course_id` = the course's own tests with
+  questions, in course order, no due dates) fans out to one ordinary
+  `assignments` row per active student, tagged `assignments.classroom_id`.
+  A student who joins later gets the class's current work; a test a student
+  already had is left alone. One `TestAssigned` per student for a test, one
+  `CourseAssigned` per student for a course; joining notifies the teacher
+  (`ClassJoined`) and nobody else. A due-date change (`PUT
+  …/assignments/{a}`) reaches only the class's own copies.
+- Taking work away never destroys work: removing a class assignment
+  (`DELETE …/assignments/{a}`, `…/courses/{course}`), a student (owner
+  `DELETE …/students/{user}`, student `DELETE …/membership`) or the class
+  deletes only that class's copies nobody has started, and moves one to
+  another of the teacher's classes that still gives it.
+- `GET /api/classes/{c}/gradebook` is `Gradebook::forClass`: the whole roster
+  against the class's tests. Owner-only routes are 404 to everyone else.
+  Caps: 100 classes per teacher, 300 students per class.
+- SPA: `/classes` (`page-classes`: teacher list + new class; student join +
+  leave), `/classes/:id` (`page-class`, owner), a Classes fieldset on
+  `page-test-assign`. Kid accounts without email (K–5 plan item 8) are not
+  built: they wait for a privacy review.
 
 ## Page addresses (slugs)
 
