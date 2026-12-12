@@ -1,0 +1,131 @@
+# The Grade 4 Science course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 4 Science
+prefix: Grade 4 Science
+slug: g4sci
+# The course's site-wide address, /courses/grade-4-science (App\Support\Slugs).
+site_slug: grade-4-science
+description: >
+  A full school year of fourth-grade science, one week at a time, built around
+  the Next Generation Science Standards for Grade 4. Every week has a short
+  guide for students and the grown-ups who help them (with a hands-on
+  investigation to try at home or in class), a flashcard deck of science
+  words, and a quiz with pictures, data tables and graphs to read. Each of
+  the eight units (energy and motion; energy transfer and conversion; energy
+  resources; waves and information; light and the senses; plant and animal
+  structures; Earth's changing surface; and designing for natural hazards) ends
+  with a summary and a unit check, followed by a year review guide and an
+  end-of-year check. Every passage, question and card can be read aloud on
+  the device, and every test and material is tagged with the standards it
+  teaches. Original writing, with facts from NASA, NOAA, the National Park
+  Service, USGS and other U.S. government sources. Free to copy, adapt and
+  share under CC BY 4.0, crediting 24 Hour Classroom.
+teacher: { name: "Grade 4 Science Teacher", email: g4sci@example.com }
+student: { name: "Grade 4 Science Student", email: g4sci-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: science
+grade_level: grade-4
+# Topic codes are NGSS performance expectations for Grade 4 (and the 3–5
+# engineering band), so the seeder tags every test and material with them.
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Grade 4 science sizes: short guides, decks and quizzes built on
+# investigation and data sets, pictures in every test, one written
+# explanation a week for the teacher (see Curriculum\ContentLint).
+lint:
+  cards: [12, 20]
+  quiz_items: [12, 15]
+  type_mix: { multiple_choice: 5, numeric: 1, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 3
+  unit_exam_items: [16, 24]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 2
+  unit_exam_set_size: 3
+  guide_min_words: 450
+  figures_per_test: 2
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the science ideas and words to know, how the end-of-year check is laid out, and a two-week practice plan for students and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["24 Hour Classroom", "CC BY 4.0"]
+attribution: |
+  Original writing for this course: guides, articles, investigations,
+  pictures, questions and flashcards, © 2026 24 Hour Classroom, licensed
+  under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Facts come
+  from U.S. government sources (NASA, NOAA and the National Weather Service,
+  the National Park Service, USGS, the U.S. Fish and Wildlife Service, the
+  USDA) and the Smithsonian Institution; data in investigations is invented
+  and labelled as a class's own results. Standards codes are the Next
+  Generation Science Standards (NGSS Lead States, 2013; © Achieve), cited by
+  code with paraphrased titles. NGSS is a registered trademark of WestEd.
+  Neither WestEd nor the lead states and partners that developed the NGSS
+  were involved in the production of this course, and they do not endorse it.
+# Eight units in a common Grade 4 order. Topic codes are NGSS performance
+# expectations with paraphrased titles; a code recurs in later units.
+units:
+  - number: 1
+    slug: unit-01-energy-and-motion
+    title: Energy and Motion
+    weeks: [1, 2, 3, 4]
+    topics:
+      "4-PS3-1": Use evidence to explain how an object's speed relates to its energy
+      "4-PS3-3": Ask questions and predict how energy changes when objects collide
+  - number: 2
+    slug: unit-02-energy-transfer
+    title: Energy Transfer and Conversion
+    weeks: [5, 6, 7, 8]
+    topics:
+      "4-PS3-2": Observe that energy moves from place to place by sound, light, heat and electric currents
+      "4-PS3-4": Design, test and improve a device that changes energy from one form to another
+  - number: 3
+    slug: unit-03-energy-resources
+    title: Energy Resources
+    weeks: [9, 10, 11]
+    topics:
+      "4-ESS3-1": Describe how energy and fuels come from natural resources and how using them affects the environment
+  - number: 4
+    slug: unit-04-waves-and-information
+    title: Waves and Information
+    weeks: [12, 13, 14, 15]
+    topics:
+      "4-PS4-1": Model waves by their amplitude and wavelength, and how waves can make objects move
+      "4-PS4-3": Compare solutions that use patterns to send information
+  - number: 5
+    slug: unit-05-light-and-senses
+    title: Light and the Senses
+    weeks: [16, 17, 18, 19]
+    topics:
+      "4-PS4-2": Model how light reflecting from objects and entering the eye lets them be seen
+      "4-LS1-2": Model how animals take in information through their senses, process it and respond
+  - number: 6
+    slug: unit-06-plant-and-animal-structures
+    title: Plant and Animal Structures
+    weeks: [20, 21, 22, 23]
+    topics:
+      "4-LS1-1": Argue that plants and animals have inside and outside structures that help them survive, grow, behave and reproduce
+  - number: 7
+    slug: unit-07-earths-changing-surface
+    title: Earth's Changing Surface
+    weeks: [24, 25, 26, 27, 28]
+    topics:
+      "4-ESS2-1": Measure and observe the effects of weathering and of erosion by water, ice, wind or plants
+      "4-ESS1-1": Use patterns in rock layers and fossils to explain how a landscape changed over time
+      "4-ESS2-2": Read maps to describe patterns of Earth's features
+  - number: 8
+    slug: unit-08-designing-for-hazards
+    title: Designing for Natural Hazards
+    weeks: [29, 30, 31]
+    topics:
+      "4-ESS3-2": Compare solutions that reduce the effects of natural Earth processes on people
+      "3-5-ETS1-1": Define a simple design problem with criteria for success and constraints
+      "3-5-ETS1-2": Generate and compare several possible solutions to a problem
+      "3-5-ETS1-3": Plan and carry out fair tests to find what can be improved in a model or prototype

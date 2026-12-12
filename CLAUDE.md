@@ -745,7 +745,7 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
-## Seeded elementary reading and science (Grade 3 Reading, Grade 3 Science, Grade 4 Reading)
+## Seeded elementary reading and science (Grade 3 and 4 Reading, Grade 3 and 4 Science)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
 slug `/courses/grade-3-reading`, demo accounts `g3read@example.com` /
@@ -796,6 +796,16 @@ claim-and-evidence answer every week. Original writing (markers `24 Hour
 Classroom`, `CC BY 4.0`; OpenSciEd elementary is non-commercial), facts from
 U.S. government sources, investigation data invented and labelled as a
 class's own; ATTRIBUTION.md and every footer carry the NGSS trademark notice.
+
+`Grade4ScienceSeeder` (`course:seed-grade-4-science`, slug `g4sci`, site
+slug `/courses/grade-4-science`, demo accounts `g4sci@example.com` /
+`g4sci-student@example.com`, grade level `grade-4`) is Grade 3 Science's
+kind of course at Grade 4 sizes (quizzes 12–15 items, unit checks 16–24),
+over NGSS Grade 4 (`4-PS3-1` … `4-ESS3-2`, plus `3-5-ETS1-*`): energy and
+motion, energy transfer, energy resources (every source with its benefits
+and costs, U.S. figures from the EIA), waves and information, light and the
+senses, plant and animal structures, Earth's changing surface, and designing
+for natural hazards (safety advice from NWS and Ready.gov).
 
 ## Seeded AP Literature and AP English Language courses
 
