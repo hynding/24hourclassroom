@@ -745,7 +745,7 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
-## Seeded middle-school courses (Grade 8 Math)
+## Seeded middle-school courses (Grade 7 and Grade 8 Math)
 
 `Grade8MathSeeder` (`course:seed-grade-8-math`, slug `g8math`, site slug
 `/courses/grade-8-math`, demo accounts `g8math@example.com` /
@@ -762,6 +762,13 @@ rounded answer's tolerance is a tenth of the last place kept; π answers are
 multiple choice "in terms of π" or numeric "use 3.14 for π" with a tolerance
 that accepts the π-key result too; fill-ins with a minus sign or a root list
 both the ASCII and Unicode forms.
+
+`Grade7MathSeeder` (`course:seed-grade-7-math`, slug `g7math`, site slug
+`/courses/grade-7-math`, demo accounts `g7math@example.com` /
+`g7math-student@example.com`, grade level `grade-7`) is the same kind of
+course over IM Grade 7's eight units and CCSS Grade 7 codes, leading into
+Grade 8 Math. Percent answers are typed without the % sign, money to the
+cent (tolerance 0.001), and strict inequalities are written in words.
 
 ## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
