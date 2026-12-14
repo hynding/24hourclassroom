@@ -745,6 +745,24 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
+## Seeded middle-school courses (Grade 8 Math)
+
+`Grade8MathSeeder` (`course:seed-grade-8-math`, slug `g8math`, site slug
+`/courses/grade-8-math`, demo accounts `g8math@example.com` /
+`g8math-student@example.com`, grade level `grade-8`) is the elementary math
+courses' kind of course at middle-school sizes (quizzes 12–18 items, unit
+checks 18–25, guides of at least 500 words, two pictures per test), over
+CCSS Grade 8 codes. It is **adapted** from IM 6–8 Math (first edition,
+originally developed by Open Up Resources, © 2017–2019, CC BY 4.0; never IM
+v.360), following its eight Grade 8 units (its optional Unit 9 becomes the
+year review), with original examples, items and SVG pictures (markers
+`Illustrative Mathematics`, `CC BY 4.0`). It leads into Algebra 1. Answer
+rules: a negative numeric answer's prompt says to type a minus sign; a
+rounded answer's tolerance is a tenth of the last place kept; π answers are
+multiple choice "in terms of π" or numeric "use 3.14 for π" with a tolerance
+that accepts the π-key result too; fill-ins with a minus sign or a root list
+both the ASCII and Unicode forms.
+
 ## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site

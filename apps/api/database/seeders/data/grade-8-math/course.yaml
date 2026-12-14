@@ -1,0 +1,143 @@
+# The Grade 8 Math course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 8 Math
+prefix: Grade 8 Math
+slug: g8math
+# The course's site-wide address, /courses/grade-8-math (App\Support\Slugs).
+site_slug: grade-8-math
+description: >
+  A full school year of eighth-grade math, one week at a time: a study guide
+  written for students and the grown-ups who help them, a flashcard deck and a
+  quiz with pictures every week, a summary and a unit check at the end of each
+  of the eight units (rigid transformations and congruence; dilations,
+  similarity and slope; linear relationships; linear equations and systems;
+  functions and volume; associations in data; exponents and scientific
+  notation; and the Pythagorean theorem and irrational numbers), and a year
+  review guide with an end-of-year check. It leads straight into Algebra 1.
+  Every test and material is tagged with the Common Core State Standards for
+  Grade 8 it teaches. Adapted from IM 6–8 Math by Illustrative Mathematics
+  (CC BY 4.0), rewritten in our own words with original examples, pictures,
+  questions and cards. Free to copy, adapt and share under CC BY 4.0,
+  crediting 24 Hour Classroom.
+teacher: { name: "Grade 8 Math Teacher", email: g8math@example.com }
+student: { name: "Grade 8 Math Student", email: g8math-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: math
+grade_level: grade-8
+# Topic codes are Common Core State Standards for Grade 8, so the seeder tags
+# every test and material with the codes it teaches (App\Support\Standards).
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Middle-school sizes, between Grade 5 and Algebra 1 (see Curriculum\ContentLint).
+lint:
+  cards: [15, 25]
+  quiz_items: [12, 18]
+  type_mix: { multiple_choice: 5, numeric: 2, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 2
+  unit_exam_items: [18, 25]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 1
+  unit_exam_set_size: 2
+  guide_min_words: 500
+  figures_per_test: 2
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the ideas and methods to know, how the end-of-year check is laid out, and a two-week practice plan that leads into Algebra 1.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["Illustrative Mathematics", "CC BY 4.0"]
+attribution: |
+  Adapted from IM 6–8 Math by Illustrative Mathematics (originally developed
+  by Open Up Resources, © 2017–2019, licensed under CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/), following its Grade 8 units
+  and order, rewritten in our own words with original examples, pictures,
+  questions and flashcards. The Illustrative Mathematics name and logo are not
+  covered by that licence and are not used here as branding. Standards codes
+  are the Common Core State Standards for Mathematics (© 2010 National
+  Governors Association Center for Best Practices and Council of Chief State
+  School Officers); their wording here is paraphrased.
+  © 2026 24 Hour Classroom, licensed under CC BY 4.0.
+# Eight units in IM 6–8 Math Grade 8's order (its optional Unit 9 becomes the
+# year review). Topic codes are CCSS Grade 8 standards with paraphrased titles;
+# a standard may recur in later units.
+units:
+  - number: 1
+    slug: unit-01-rigid-transformations-and-congruence
+    title: Rigid Transformations and Congruence
+    weeks: [1, 2, 3, 4, 5]
+    topics:
+      "8.G.A.1": Show that rigid transformations keep lengths, angle measures and parallel lines
+      "8.G.A.3": Describe translations, rotations, reflections and dilations with coordinates
+      "8.G.A.2": Understand congruence as a sequence of rigid transformations
+      "8.G.A.5": Reason about angle sums of triangles, angles made by parallel lines, and similar triangles
+  - number: 2
+    slug: unit-02-dilations-similarity-and-introducing-slope
+    title: Dilations, Similarity, and Introducing Slope
+    weeks: [6, 7, 8]
+    topics:
+      "8.G.A.3": Describe translations, rotations, reflections and dilations with coordinates
+      "8.G.A.4": Understand similarity as rigid transformations followed by a dilation
+      "8.G.A.5": Reason about angle sums of triangles, angles made by parallel lines, and similar triangles
+      "8.EE.B.6": Explain slope with similar triangles and write equations y = mx and y = mx + b
+  - number: 3
+    slug: unit-03-linear-relationships
+    title: Linear Relationships
+    weeks: [9, 10, 11, 12]
+    topics:
+      "8.EE.B.5": Graph proportional relationships and read the unit rate as the slope
+      "8.EE.B.6": Explain slope with similar triangles and write equations y = mx and y = mx + b
+      "8.F.B.4": Build a linear model from a description, table or two points and read its rate of change and initial value
+  - number: 4
+    slug: unit-04-linear-equations-and-linear-systems
+    title: Linear Equations and Linear Systems
+    weeks: [13, 14, 15, 16]
+    topics:
+      "8.EE.C.7": Solve linear equations in one variable, including ones with one, no or infinitely many solutions
+      "8.EE.C.8": Solve systems of two linear equations by graphing and with algebra
+  - number: 5
+    slug: unit-05-functions-and-volume
+    title: Functions and Volume
+    weeks: [17, 18, 19, 20, 21]
+    topics:
+      "8.F.A.1": Understand a function as a rule that gives exactly one output for each input
+      "8.F.A.2": Compare two functions shown in different ways
+      "8.F.B.5": Describe and sketch the shape of a function's graph from a situation
+      "8.F.A.3": Know y = mx + b is a linear function and tell linear functions from others
+      "8.F.B.4": Build a linear model from a description, table or two points and read its rate of change and initial value
+      "8.G.C.9": Use the volume formulas for cylinders, cones and spheres
+  - number: 6
+    slug: unit-06-associations-in-data
+    title: Associations in Data
+    weeks: [22, 23]
+    topics:
+      "8.SP.A.1": Make and read scatter plots and describe clusters, outliers and association
+      "8.SP.A.2": Fit a straight line to data that show a linear association
+      "8.SP.A.3": Use a fitted line's equation to predict and to read its slope and intercept
+      "8.SP.A.4": Read two-way tables and relative frequencies to find associations in categories
+  - number: 7
+    slug: unit-07-exponents-and-scientific-notation
+    title: Exponents and Scientific Notation
+    weeks: [24, 25, 26, 27]
+    topics:
+      "8.EE.A.1": Know and use the properties of integer exponents
+      "8.EE.A.3": Write very large and very small numbers with powers of 10 and compare them
+      "8.EE.A.4": Compute with numbers in scientific notation
+  - number: 8
+    slug: unit-08-pythagorean-theorem-and-irrational-numbers
+    title: Pythagorean Theorem and Irrational Numbers
+    weeks: [28, 29, 30, 31]
+    topics:
+      "8.EE.A.2": Use square roots and cube roots and know that √2 is irrational
+      "8.NS.A.1": Know that rational numbers have decimals that end or repeat and other numbers are irrational
+      "8.NS.A.2": Approximate irrational numbers with rational numbers and place them on a number line
+      "8.G.B.6": Explain a proof of the Pythagorean theorem and its converse
+      "8.G.B.7": Use the Pythagorean theorem to find unknown sides in two and three dimensions
+      "8.G.B.8": Use the Pythagorean theorem to find the distance between two points
