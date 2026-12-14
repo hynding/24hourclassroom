@@ -54,7 +54,7 @@ To show figures are **not** congruent, you do not need to try every possible seq
 
 **Try it.** A basketball court sketch is a 9 by 5 rectangle, and a design for a mural is a 7 by 7 square. Each has a perimeter of 28 units. Congruent? No: the sides are different (9 is not 7), and so are the areas (45 and 49 square units).
 
-**Be careful with polygons.** Matching side lengths alone are not enough for shapes with four or more sides. A 4 by 5 rectangle and a slanted parallelogram with sides 4 and 5 have the same side lengths, but the rectangle has right angles and the parallelogram does not. For polygons, all corresponding sides **and** all corresponding angles must match.
+**Be careful with polygons.** Matching side lengths alone are not enough for shapes with four or more sides. A 3 by 6 rectangle and a slanted parallelogram with sides 3 and 6 have the same side lengths, but the rectangle has right angles and the parallelogram does not. For polygons, all corresponding sides **and** all corresponding angles must match.
 
 For simpler figures, one number decides it:
 

@@ -75,13 +75,13 @@ Collect a small data set together: the minutes your teen spends on each night's 
 
 ## Check yourself
 
-1. On a plot of hours studied and test scores, what does the point (3, 65) mean?
+1. On a plot of minutes of reading each day and vocabulary quiz scores, what does the point (30, 85) mean?
 2. The points fall from upper left to lower right. What kind of association is that?
 3. What is an outlier?
 4. Every point is above Ravi's line. What should he change?
 5. True or false: a fitted line must pass through at least one data point.
 
-*Answers:* (1) One student studied 3 hours and scored 65. (2) A negative association. (3) A point far away from the pattern of the other points. (4) Slide the line up, keeping its slant, until about half the points are above and half below. (5) False: it only has to follow the trend closely.
+*Answers:* (1) One student read for 30 minutes a day and scored 85. (2) A negative association. (3) A point far away from the pattern of the other points. (4) Slide the line up, keeping its slant, until about half the points are above and half below. (5) False: it only has to follow the trend closely.
 
 ---
 

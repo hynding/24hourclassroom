@@ -69,11 +69,11 @@ Pick a box at home, such as a cereal box or a shoebox. Measure its length, width
 
 1. What is the distance between (−2, −3) and (1, 1)?
 2. What is the distance between (−6, 4) and (2, 4)?
-3. A box is 3 m by 4 m by 12 m. How long is its inside diagonal?
+3. A box is 4 m by 4 m by 7 m. How long is its inside diagonal?
 4. A ramp covers 12 feet of ground and rises 5 feet. How long is the ramp?
 5. An 8-foot ladder reaches 7 feet up a wall. How far from the wall is its foot, to the nearest tenth of a foot?
 
-*Answers:* (1) Legs 3 and 4, so 5. (2) They share y = 4, so 2 − (−6) = 8. (3) √(9 + 16 + 144) = √169 = 13 m. (4) √(144 + 25) = √169 = 13 feet. (5) √(64 − 49) = √15, about 3.9 feet.
+*Answers:* (1) Legs 3 and 4, so 5. (2) They share y = 4, so 2 − (−6) = 8. (3) √(16 + 16 + 49) = √81 = 9 m. (4) √(144 + 25) = √169 = 13 feet. (5) √(64 − 49) = √15, about 3.9 feet.
 
 ---
 

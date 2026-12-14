@@ -42,7 +42,7 @@ The key words are **exactly one**. A rule is not a function if some input can gi
 
 Here is what is allowed and what is not:
 
-- **Allowed:** two inputs with the same output. (1, 6) and (2, 6) are fine.
+- **Allowed:** two inputs with the same output. (1, 8) and (2, 8) are fine.
 - **Not allowed:** one input with two outputs. (3, 4) and (3, 9) together break the rule.
 
 ## Four ways to check
@@ -51,7 +51,7 @@ Here is what is allowed and what is not:
 
 **Mapping diagrams.** Every input must send out exactly one arrow. Two arrows may land on the same output. An input with two arrows leaving it means the diagram is not a function.
 
-**Graphs.** On a graph, x is the input and y is the output. Two points directly above each other, such as (3, 1) and (3, 5), have the same input and different outputs. So a graph shows a function when no two of its points share an x-value. Every non-vertical line is the graph of a function.
+**Graphs.** On a graph, x is the input and y is the output. Two points directly above each other, such as (4, 0) and (4, 7), have the same input and different outputs. So a graph shows a function when no two of its points share an x-value. Every non-vertical line is the graph of a function.
 
 **Equations.** An equation like y = 4x − 1 is a function: for any x there is only one way to multiply by 4 and subtract 1.
 
@@ -70,7 +70,7 @@ To decide whether a situation is a function, ask: "If I know the input, is there
 
 Order matters. A phone number is not a function of a first name, but a first name is a function of a phone number in a class list: each number belongs to one student, who has one first name. Always check which quantity is the input.
 
-**Common mistake.** Rejecting a table because two inputs share an output. The pairs (1, 6), (2, 6), (3, 6) form a function: every input has exactly one output, even though the output is always 6. Only a repeated **input** with a **different** output breaks the rule.
+**Common mistake.** Rejecting a table because two inputs share an output. The pairs (1, 8), (2, 8), (3, 8) form a function: every input has exactly one output, even though the output is always 8. Only a repeated **input** with a **different** output breaks the rule.
 
 ## For grown-ups at home
 

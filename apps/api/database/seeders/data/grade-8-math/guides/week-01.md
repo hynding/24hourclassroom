@@ -57,7 +57,7 @@ Up to left is a quarter turn counterclockwise: a rotation of 90° counterclockwi
 
 In a reflection, each point lands on the other side of the line, **the same distance away**, straight across. A point 2 units to the left of a vertical line lands 2 units to the right of it, at the same height. A point that is on the line stays put.
 
-**Try it.** Line m is vertical. Vertex P is 3 units to the left of m. Where is P′? It is 3 units to the right of m, at the same height as P, so P and P′ are 6 units apart.
+**Try it.** Line m is vertical. Vertex P is 4 units to the left of m. Where is P′? It is 4 units to the right of m, at the same height as P, so P and P′ are 8 units apart.
 
 ## Tracing paper and grids
 

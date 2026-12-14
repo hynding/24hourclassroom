@@ -30,11 +30,11 @@ Experiments with water (and a proof you will meet in high school) show that the 
 
 A cone that fits the same can holds one third of it, (2/3)πr³. So the cone, the sphere and the cylinder have volumes in the ratio **1 : 2 : 3**.
 
-**Example.** A ball has radius 6 cm. r³ = 6 · 6 · 6 = 216. V = (4/3) · π · 216 = **288π cubic centimeters**, about 904.3 cubic centimeters using 3.14.
+**Example.** An exercise ball has radius 30 cm. r³ = 30 · 30 · 30 = 27,000. V = (4/3) · π · 27,000 = **36,000π cubic centimeters**, about 113,040 cubic centimeters using 3.14.
 
 Work in this order: cube the radius, multiply by 4, divide by 3, and keep π (or multiply by 3.14 at the end).
 
-**Hemispheres.** Half a sphere has half the volume: V = (2/3)πr³. A dome-shaped tent with radius 3 m has volume (2/3) · π · 27 = **18π cubic meters**.
+**Hemispheres.** Half a sphere has half the volume: V = (2/3)πr³. A dome-shaped tent with radius 1.5 m has volume (2/3) · π · 3.375 = **2.25π cubic meters**.
 
 **Try it.** A marble has a diameter of 2 cm. Find its volume in terms of π. (Answer: r = 1, so (4/3) · π · 1 = (4/3)π cubic centimeters, about 4.2.)
 
@@ -42,13 +42,13 @@ Work in this order: cube the radius, multiply by 4, divide by 3, and keep π (or
 
 Split the solid into parts you know, find each volume, and add.
 
-**Example.** A grain silo is a cylinder 10 m tall with radius 3 m, topped by a hemisphere with the same radius.
+**Example.** A grain silo is a cylinder 15 m tall with radius 3 m, topped by a hemisphere with the same radius.
 
-- Cylinder: π · 9 · 10 = 90π.
+- Cylinder: π · 9 · 15 = 135π.
 - Hemisphere: (2/3) · π · 27 = 18π.
-- Total: **108π cubic meters**, about 339 cubic meters.
+- Total: **153π cubic meters**, about 480 cubic meters.
 
-If a piece is cut out, subtract it instead. A wooden cylinder of radius 4 cm and height 9 cm with a cone of the same base and height drilled out has 144π − 48π = 96π cubic centimeters of wood left.
+If a piece is cut out, subtract it instead. A wooden cylinder of radius 4 cm and height 12 cm with a cone of the same base and height drilled out has 192π − 64π = 128π cubic centimeters of wood left.
 
 ## How volume changes when you scale
 
@@ -71,7 +71,7 @@ The rule: a length that appears **once** scales the volume by the same factor; a
 
 Hold everything fixed except one length, and the volume becomes a function of that length.
 
-- **Height of a cylinder with r = 2:** V = 4πh. Each extra unit of height adds 4π. This is a **linear** function, like y = mx.
+- **Height of a cylinder with r = 5:** V = 25πh. Each extra unit of height adds 25π. This is a **linear** function, like y = mx.
 - **Radius of a cylinder with h = 1:** V = πr². Radii 1, 2, 3 give π, 4π, 9π. The changes grow, so this is **nonlinear**.
 - **Radius of a sphere:** V = (4/3)πr³, even more strongly nonlinear. Its graph is a curve that gets steeper and steeper.
 
@@ -87,13 +87,13 @@ Compare two round fruits, such as an orange and a grapefruit. Estimate each diam
 
 ## Check yourself
 
-1. Find the volume of a sphere with radius 3 inches, in terms of π.
+1. Find the volume of a sphere with radius 12 inches, in terms of π.
 2. Find the volume of a hemisphere with radius 9 cm, in terms of π.
 3. A sphere has volume 30 cubic feet. What is the volume of a sphere with 3 times the radius?
 4. A cone's radius is doubled and its height is kept. What happens to its volume?
 5. A capsule is a cylinder of radius 1 cm and height 4 cm with a hemisphere on each end. Find its volume in terms of π.
 
-*Answers:* (1) (4/3) · π · 27 = 36π cubic inches. (2) (2/3) · π · 729 = 486π cubic centimeters. (3) 30 × 27 = 810 cubic feet. (4) It is multiplied by 4. (5) Cylinder 4π, two hemispheres make one sphere, (4/3)π, total (16/3)π cubic centimeters.
+*Answers:* (1) (4/3) · π · 1,728 = 2,304π cubic inches. (2) (2/3) · π · 729 = 486π cubic centimeters. (3) 30 × 27 = 810 cubic feet. (4) It is multiplied by 4. (5) Cylinder 4π, two hemispheres make one sphere, (4/3)π, total (16/3)π cubic centimeters.
 
 ---
 

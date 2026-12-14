@@ -16,17 +16,17 @@
 
 | Strategy | When to use it | Example |
 |---|---|---|
-| Work backward | Number puzzles | ×4 then −7 gives 21: (21 + 7) ÷ 4 = 7 |
-| Same move on both sides | Any equation | 3x + 4 = 13: subtract 4, divide by 3, x = 3 |
-| Take the same squares off | Hanger with x on both sides | 5x + 2 = 2x + 11: take 2x off, 3x + 2 = 11 |
-| Distribute every term | Parentheses | 3(2x − 5) = 6x − 15 |
-| Clear fractions | Fractions in the equation | (1/2)x + 3 = (1/4)x + 5, times 4: 2x + 12 = x + 20 |
-| Clear decimals | Decimals in the equation | 0.6x + 1.5 = 0.2x + 4.3, times 10 |
-| Compare ax + b on both sides | How many solutions? | 5x − 3 = 5x + 4: none |
-| Read the crossing point | System on a graph | y = 2x − 1, y = −x + 5 cross at (2, 3) |
-| Set the y-expressions equal | Both equations start y = | 2x + 1 = 5x − 8, so x = 3, y = 7 |
-| Substitute an expression | One equation gives a variable | y = 3x into x + y = 20: 4x = 20 |
-| Compare slopes and intercepts | How many solutions has a system? | y = 4x − 3, y = 4x + 2: parallel, none |
+| Work backward | Number puzzles | ×3 then +5 gives 32: (32 − 5) ÷ 3 = 9 |
+| Same move on both sides | Any equation | 2x + 9 = 21: subtract 9, divide by 2, x = 6 |
+| Take the same squares off | Hanger with x on both sides | 6x + 1 = 2x + 13: take 2x off, 4x + 1 = 13 |
+| Distribute every term | Parentheses | 4(3x − 2) = 12x − 8 |
+| Clear fractions | Fractions in the equation | (1/3)x + 1 = (1/6)x + 3, times 6: 2x + 6 = x + 18 |
+| Clear decimals | Decimals in the equation | 0.3x + 1.2 = 0.1x + 2.6, times 10 |
+| Compare ax + b on both sides | How many solutions? | 6x − 1 = 6x + 5: none |
+| Read the crossing point | System on a graph | y = x + 1, y = −x + 7 cross at (3, 4) |
+| Set the y-expressions equal | Both equations start y = | 3x + 1 = x + 9, so x = 4, y = 13 |
+| Substitute an expression | One equation gives a variable | y = 2x into x + y = 27: 3x = 27 |
+| Compare slopes and intercepts | How many solutions has a system? | y = 2x + 5, y = 2x − 1: parallel, none |
 
 ## Words to know
 
@@ -44,7 +44,7 @@
 ## Watch out for
 
 - Doing a move to one side only. "Moving" a term across the equals sign without changing its sign is the same mistake.
-- Distributing to the first term only: 2(x + 3) is 2x + 6, not 2x + 3. With a negative outside, −2(x − 6) = −2x + 12.
+- Distributing to the first term only: 5(x + 2) is 5x + 10, not 5x + 2. With a negative outside, −4(x − 3) = −4x + 12.
 - Dividing by 4 when the coefficient is −4. The sign belongs to the coefficient.
 - Clearing fractions but forgetting to multiply the plain number terms.
 - Calling x = 0 "no solution". Zero is a perfectly good solution.
@@ -57,12 +57,12 @@
 2. Solve 8x − 3 = 5x + 12.
 3. Solve 2(x + 7) = 4x − 2.
 4. Solve (3/4)x + 2 = 11.
-5. How many solutions does 6x + 4 = 2(3x + 2) have? And 6x + 4 = 2(3x + 1)?
+5. How many solutions does 8x + 6 = 2(4x + 3) have? And 8x + 6 = 2(4x + 1)?
 6. Solve the system y = x + 2 and y = 3x − 6.
 7. Do y = 5x + 1 and y = 5x − 1 have a solution? Explain.
 8. Two numbers add to 40, and one is 3 times the other. Find them.
 
-*Answers:* (1) 42 ÷ 6 = 7, then 7 + 5 = 12. (2) 3x = 15, so x = 5. (3) 2x + 14 = 4x − 2, so 16 = 2x and x = 8. (4) (3/4)x = 9, so x = 12. (5) The first has infinitely many (both sides are 6x + 4); the second has none (4 = 2 is false). (6) x + 2 = 3x − 6, so x = 4 and y = 6: (4, 6). (7) No: the slopes are both 5 and the y-intercepts differ, so the lines are parallel. (8) n + 3n = 40, so 10 and 30.
+*Answers:* (1) 42 ÷ 6 = 7, then 7 + 5 = 12. (2) 3x = 15, so x = 5. (3) 2x + 14 = 4x − 2, so 16 = 2x and x = 8. (4) (3/4)x = 9, so x = 12. (5) The first has infinitely many (both sides are 8x + 6); the second has none (6 = 2 is false). (6) x + 2 = 3x − 6, so x = 4 and y = 6: (4, 6). (7) No: the slopes are both 5 and the y-intercepts differ, so the lines are parallel. (8) n + 3n = 40, so 10 and 30.
 
 ## What comes next
 

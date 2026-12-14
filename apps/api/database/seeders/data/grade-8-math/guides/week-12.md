@@ -8,7 +8,7 @@
 - Say what a **solution** of an equation in x and y is, and check whether a point is one.
 - Explain why all the solutions of a linear equation make a line.
 - Find the **x-intercept** and **y-intercept** and say what they mean in a situation.
-- Write equations like 3x + 2y = 60 for budget situations and rewrite them as y = mx + b.
+- Write equations like 5x + 2y = 50 for budget situations and rewrite them as y = mx + b.
 - Recognize the equations of horizontal and vertical lines.
 
 ## Words to know
@@ -75,7 +75,7 @@ A parking garage with a flat $12 fee, however many hours you stay, has the graph
 ## Common mistakes
 
 - Swapping the coordinates when you check a point. In (6, 1), x = 6 and y = 1.
-- Dividing only one term by the coefficient of y. From 2y = −4x + 10, both −4x and 10 are divided by 2.
+- Dividing only one term by the coefficient of y. From 3y = −6x + 9, both −6x and 9 are divided by 3.
 - Mixing up the intercepts in a situation. The point (10, 0) means 10 of the first item and 0 of the second.
 - Thinking y = 3 is vertical because "3 is on the y-axis". Its solutions all have y = 3, which makes a horizontal line.
 

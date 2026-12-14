@@ -23,7 +23,7 @@
 | Test the point (1, 0) | Check a rotation rule | Clockwise must send it to (0, −1) |
 | Check every vertex | Test a sequence of moves | One matching vertex is not enough |
 | Read the ≅ statement in order | Match corresponding parts | △ABC ≅ △XYZ: angle B ↔ angle Y |
-| Find one different measurement | Prove not congruent | Perimeters 16 and 14 |
+| Find one different measurement | Prove not congruent | Perimeters 18 and 20 |
 | Across is equal, beside adds to 180° | Two crossing lines | 63° gives 63°, 117°, 117° |
 | Only two measures | Parallel lines and a transversal | 70° and 110° |
 | Subtract from 180° | Third angle of a triangle | 180 − 45 − 75 = 60 |
