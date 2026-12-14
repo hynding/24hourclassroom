@@ -76,7 +76,7 @@ The coins go up by 10 every level, but 30 ÷ 1 = 30 and 40 ÷ 2 = 20. The quotie
 
 ## Common mistakes
 
-- **Subtracting the columns.** 36 beads for 3 bracelets does not mean "33 more". Divide: 36 ÷ 3 = 12.
+- **Subtracting the columns.** 45 beads for 3 bracelets does not mean "42 more". Divide: 45 ÷ 3 = 15.
 - **Using the change between rows as the constant.** If the rows are 2 apart, the change between them covers 2 units, not 1.
 - **Dropping the units.** "1.5" alone does not say whether it is cups of rice per cup of beans or the other way around.
 - **Checking only one row.** One quotient tells you nothing; every row must agree.

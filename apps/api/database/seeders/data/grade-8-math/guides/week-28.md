@@ -50,7 +50,7 @@ To find the area of a tilted square, **surround and subtract**:
 
 To see where √20 sits, look for the perfect squares on either side of 20. 4² = 16 and 5² = 25, so √20 is between 4 and 5. Since 20 is a bit closer to 16 than to 25, √20 is a bit closer to 4. (It is about 4.47.)
 
-**Try it.** √90 is between 9 and 10, because 9² = 81 and 10² = 100. 90 is close to halfway, a little nearer 81, so √90 is about 9.5. (It is about 9.49.)
+**Try it.** √85 is between 9 and 10, because 9² = 81 and 10² = 100. 85 is much nearer 81 than 100, so √85 is a little more than 9. (It is about 9.22.)
 
 ## Equations like x² = 49
 
@@ -64,7 +64,7 @@ Is √2 rational? It is the side of a square with area 2. Try some fractions: (7
 
 The same is true for the square root of any whole number that is not a perfect square: √3, √10, √20 and √50 are all irrational. The square root of a perfect square, like √81 = 9, is rational.
 
-**Watch out.** The most common mistake is to treat √ like "divide by 2". √16 is 4, not 8. Always check a square root by squaring it: 8 × 8 = 64, not 16. A second mistake is forgetting the negative solution of an equation like x² = 64.
+**Watch out.** The most common mistake is to treat √ like "divide by 2". √16 is 4, not 8. Always check a square root by squaring it: 8 × 8 = 64, not 16. A second mistake is forgetting the negative solution of an equation like x² = 81.
 
 ## For grown-ups at home
 
@@ -73,12 +73,12 @@ Draw a few squares on graph paper together, some upright and some tilted, and as
 ## Check yourself
 
 1. What is √121?
-2. A square has an area of 30 square units. Between which two whole numbers is its side length?
+2. A square has an area of 58 square units. Between which two whole numbers is its side length?
 3. What are the solutions of x² = 100?
 4. A tilted square sits inside a 5-by-5 upright square, and each corner triangle has legs of 1 and 4. What is the tilted square's area?
 5. Is √36 rational or irrational? What about √35?
 
-*Answers:* (1) 11, because 11 × 11 = 121. (2) Between 5 and 6, since 5² = 25 and 6² = 36. (3) x = 10 and x = −10. (4) 25 − 4 × 2 = 17 square units, so each side is √17. (5) √36 = 6 is rational; √35 is irrational, because 35 is not a perfect square.
+*Answers:* (1) 11, because 11 × 11 = 121. (2) Between 7 and 8, since 7² = 49 and 8² = 64. (3) x = 10 and x = −10. (4) 25 − 4 × 2 = 17 square units, so each side is √17. (5) √36 = 6 is rational; √35 is irrational, because 35 is not a perfect square.
 
 ---
 

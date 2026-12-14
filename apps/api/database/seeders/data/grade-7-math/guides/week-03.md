@@ -62,7 +62,7 @@ On a map, first turn the map distance into an actual distance, then use speed if
 
 **Try it.** A cycling route on a map is 6 cm long, and the map scale is 1 cm to 2.5 km. The real route is 6 × 2.5 = 15 km. Riding at 10 km per hour, it takes 15 ÷ 10 = 1.5 hours, or 90 minutes.
 
-**Watch out.** With a scale without units, keep the unit you measured in. 1 : 100 and a 6 cm wall give 600 **cm**, not 600 m. Change units at the end, and ask whether the answer makes sense: a 600 m club room would be six soccer fields long.
+**Watch out.** With a scale without units, keep the unit you measured in. 1 : 100 and a 7 cm wall give 700 **cm**, not 700 m. Change units at the end, and ask whether the answer makes sense: a 700 m classroom would be longer than six soccer fields.
 
 ## For grown-ups at home
 

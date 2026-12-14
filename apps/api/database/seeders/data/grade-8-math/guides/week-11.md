@@ -54,7 +54,7 @@ Now take (2, −1) and (2, 5). Change in y: 6. Change in x: 2 − 2 = 0. Slope =
 | Line | Looks like | Slope | Example equation |
 |---|---|---|---|
 | Uphill | Rises left to right | Positive | y = 3x + 1 |
-| Downhill | Falls left to right | Negative | y = −2x + 5 |
+| Downhill | Falls left to right | Negative | y = −3x + 6 |
 | Horizontal | Flat | 0 | y = −4 |
 | Vertical | Straight up and down | Undefined | x = 3 |
 

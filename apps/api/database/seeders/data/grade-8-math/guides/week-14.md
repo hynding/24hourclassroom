@@ -5,7 +5,7 @@
 
 ## What you will learn
 
-- Solve equations with the variable on **both sides**, like 5x + 2 = 2x + 11.
+- Solve equations with the variable on **both sides**, like 4x + 3 = x + 18.
 - Use the **distributive property** to clear parentheses, including with negative numbers.
 - Clear **fractions** and **decimals** by multiplying both sides.
 - Write and solve an equation that asks when two amounts are the same.
@@ -81,7 +81,7 @@ Many real questions are "variables on both sides" in disguise.
 
 Gym: 30 + 12m. Rec center: 18m. Set them equal: 30 + 12m = 18m. Subtract 12m: 30 = 6m, so m = 5. After 5 months each costs $90.
 
-**Watch out.** When you multiply to clear fractions or decimals, multiply **every** term, including the plain numbers. In (1/2)x + 3 = 7, multiplying by 2 gives x + 6 = 14, not x + 3 = 14. And when you distribute, multiply the last term as well as the first.
+**Watch out.** When you multiply to clear fractions or decimals, multiply **every** term, including the plain numbers. In (1/3)x + 2 = 7, multiplying by 3 gives x + 6 = 21, not x + 2 = 21. And when you distribute, multiply the last term as well as the first.
 
 ## For grown-ups at home
 

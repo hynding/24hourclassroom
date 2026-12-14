@@ -6,10 +6,10 @@
 
 ## The big ideas
 
-1. **Unit rates work with fractions too.** To find how much of one quantity goes with 1 of the other, divide, even when both amounts are fractions: 2/3 mile in 1/6 hour is (2/3) ÷ (1/6) = 4 miles per hour. A division like this can be written as a **complex fraction**. Dividing by a fraction means multiplying by its reciprocal.
+1. **Unit rates work with fractions too.** To find how much of one quantity goes with 1 of the other, divide, even when both amounts are fractions: 3/4 mile in 1/8 hour is (3/4) ÷ (1/8) = 6 miles per hour. A division like this can be written as a **complex fraction**. Dividing by a fraction means multiplying by its reciprocal.
 2. **A change can be one multiplication.** "Half as much again" is × 3/2, "a third less" is × 2/3, "25% more" is × 1.25 and "15% less" is × 0.85. Writing a change as a multiplier turns two steps into one.
 3. **The original amount is 100%.** Every percent increase, decrease, discount, markup, tax and tip is a percent **of the amount before the change**. To find a percent change, divide the change by that original amount.
-4. **You can work backward.** If you know the new amount and the percent change, write an equation with the multiplier and divide: after a 30% increase to 26, 1.3x = 26, so x = 20.
+4. **You can work backward.** If you know the new amount and the percent change, write an equation with the multiplier and divide: after a 30% increase to 39, 1.3x = 39, so x = 30.
 5. **Money uses the same idea.** Sales tax, tips, discounts, markups, markdowns, commission and simple interest are all a percent of some starting amount. Ask what the 100% is and whether the percent is added or taken away.
 6. **Percent error measures how far off.** Divide the size of the error by the **actual** value. An allowed percent error gives a range of passing values.
 7. **Estimate first.** Friendly numbers give a rough answer that catches slips like a misplaced decimal point.
@@ -19,15 +19,15 @@
 | Strategy | When to use it | Example |
 |---|---|---|
 | Divide the two fractions | Unit rate from a fraction rate | (3/4) ÷ (1/2) = 1 1/2 cups per cup |
-| Multiply by the reciprocal | Dividing by a fraction | 6 ÷ (3/4) = 6 × 4/3 = 8 |
+| Multiply by the reciprocal | Dividing by a fraction | 9 ÷ (3/4) = 9 × 4/3 = 12 |
 | Scale every amount | Making more or less of a recipe | 4 servings to 6: × 3/2 |
-| Double number line | Seeing percents of an amount | 100% under $48, each 25% is $12 |
-| Tape diagram | Seeing a change in equal parts | 4 parts become 5: a 25% increase |
+| Double number line | Seeing percents of an amount | 100% under $36, each 25% is $9 |
+| Tape diagram | Seeing a change in equal parts | 5 parts become 6: a 20% increase |
 | Multiplier | New amount after a percent change | Down 35%: × 0.65 |
-| Change ÷ original | Percent change or rate | 40 to 52: 12 ÷ 40 = 30% |
-| Divide by the multiplier | Finding the original amount | 0.85x = 17, x = 20 |
-| Principal × rate × years | Simple interest | 600 × 0.03 × 4 = $72 |
-| Error ÷ actual | Percent error | 2 ÷ 50 = 4% |
+| Change ÷ original | Percent change or rate | 40 to 58: 18 ÷ 40 = 45% |
+| Divide by the multiplier | Finding the original amount | 0.8x = 64, x = 80 |
+| Principal × rate × years | Simple interest | 800 × 0.025 × 3 = $60 |
+| Error ÷ actual | Percent error | 0.3 ÷ 3 = 10% |
 | Friendly numbers | Checking an answer | 18% of $49.95 ≈ 20% of $50 = $10 |
 
 ## Words to know
@@ -52,9 +52,9 @@
 - Multiplying two fractions when the question needs a rate.
 - Dividing by the new amount when finding a percent change. Always use the original.
 - Taking a percent off the new amount to find the original. After a 25% increase to 75, the original is 75 ÷ 1.25 = 60, not 75 − 18.75.
-- Adding dollars instead of a percent: 30% off $85 is $25.50 off, not $30 off.
-- Adding two percent changes in a row. 20% off and then 10% off is 28% off; up 20% and then down 20% is a 4% decrease.
-- Using 0.7 for 7%. 7% is 0.07.
+- Adding dollars instead of a percent: 40% off $95 is $38 off, not $40 off.
+- Adding two percent changes in a row. 20% off and then 10% off is 28% off; up 30% and then down 30% is a 9% decrease.
+- Using 0.6 for 6%. 6% is 0.06.
 - Dividing a percent error by the measured value instead of the actual value.
 - Rounding money too early. Round to the nearest cent at the end.
 
@@ -67,9 +67,9 @@
 5. After a 20% decrease, a pond has 48 frogs. How many were there before?
 6. A $28 meal has a 9% tax and a 20% tip on the $28. What is the total?
 7. $2,000 earns 3.5% simple interest a year. What interest after 2 years?
-8. A runner's watch says a race was 5.2 km. It was really 5 km. What is the percent error?
+8. A runner's watch says a race was 5.3 km. It was really 5 km. What is the percent error?
 
-*Answers:* (1) (5/6) ÷ (1/3) = 5/2 = 2 1/2 posters per minute. (2) 2 1/4 × 4/6 = 9/4 × 2/3 = 3/2 = 1 1/2 cups. (3) 2 ÷ 8 = 25%. (4) 0.85 × 320 = $272. (5) 0.8x = 48, x = 60 frogs. (6) 28 × 1.29 = $36.12. (7) 2,000 × 0.035 × 2 = $140. (8) 0.2 ÷ 5 = 4%.
+*Answers:* (1) (5/6) ÷ (1/3) = 5/2 = 2 1/2 posters per minute. (2) 2 1/4 × 4/6 = 9/4 × 2/3 = 3/2 = 1 1/2 cups. (3) 2 ÷ 8 = 25%. (4) 0.85 × 320 = $272. (5) 0.8x = 48, x = 60 frogs. (6) 28 × 1.29 = $36.12. (7) 2,000 × 0.035 × 2 = $140. (8) 0.3 ÷ 5 = 6%.
 
 ## What comes next
 

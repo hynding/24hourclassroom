@@ -10,7 +10,7 @@
 2. **Compare rates as numbers.** A rate can be shown by a graph, a table, an equation or a sentence. Turn each one into a unit rate before you compare. On the same axes the steeper line has the greater rate, but two graphs with different scales can fool your eye.
 3. **A linear relationship can start anywhere.** When something is there at the start (a fee, savings, a head start), the line crosses the y-axis at (0, b). The equation y = mx + b has two parts: the **rate of change** m and the **initial value** b.
 4. **Slope comes from any two points.** Slope = (change in y) ÷ (change in x). Uphill lines have positive slopes, downhill lines negative slopes, horizontal lines slope 0, and vertical lines have an undefined slope. Parallel lines share a slope.
-5. **Solutions are points.** The solutions of a linear equation in two variables, like 3x + 2y = 60, are exactly the points on its line. The two intercepts are easy to find and often tell a story: "spend it all on one thing".
+5. **Solutions are points.** The solutions of a linear equation in two variables, like 5x + 2y = 50, are exactly the points on its line. The two intercepts are easy to find and often tell a story: "spend it all on one thing".
 
 ## Strategies at a glance
 
@@ -19,13 +19,13 @@
 | Divide y by x | Unit rate of a proportional relationship | (6, 21): 21 ÷ 6 = 3.5 |
 | Look for (0, 0) | Deciding whether a graph is proportional | y = 2x + 3 misses the origin: not proportional |
 | Change ÷ change | Slope or rate of change from two points | (2, 5) and (6, 17): 12 ÷ 4 = 3 |
-| Work back to x = 0 | Initial value from a table | Rate 3, (2, 11): 11 − 6 = 5 |
-| Read the crossing | Initial value from a graph | Line crosses the y-axis at 20: b = 20 |
-| Translate the line | Compare y = mx and y = mx + b | y = 2x − 3 is y = 2x moved down 3 |
-| Same slope test | Are two lines parallel? | y = −3x + 4 and y = −3x − 1: yes |
-| Substitute | Is a point a solution? | (8, 18) in 3x + 2y = 60: 24 + 36 = 60, yes |
+| Work back to x = 0 | Initial value from a table | Rate 4, (3, 14): 14 − 12 = 2 |
+| Read the crossing | Initial value from a graph | Line crosses the y-axis at 35: b = 35 |
+| Translate the line | Compare y = mx and y = mx + b | y = 5x − 4 is y = 5x moved down 4 |
+| Same slope test | Are two lines parallel? | y = 4x + 1 and y = 4x − 6: yes |
+| Substitute | Is a point a solution? | (4, 6) in 5x + 2y = 32: 20 + 12 = 32, yes |
 | Set the other variable to 0 | Intercepts of ax + by = c | 2x + 5y = 20: (10, 0) and (0, 4) |
-| Solve for y | Rewrite as y = mx + b | 6x + 3y = 15 becomes y = −2x + 5 |
+| Solve for y | Rewrite as y = mx + b | 10x + 2y = 6 becomes y = −5x + 3 |
 
 ## Words to know
 
@@ -44,7 +44,7 @@
 
 ## Watch out for
 
-- Reading a single point as the rate. (4, 60) is 60 for 4 units, so 15 per unit.
+- Reading a single point as the rate. (5, 40) is 40 for 5 units, so 8 per unit.
 - Calling every straight line proportional. It must pass through the origin.
 - Swapping m and b. In "$25 to join plus $6 a class", the 6 multiplies the number of classes.
 - Using the first table entry as the initial value when the table does not start at x = 0.

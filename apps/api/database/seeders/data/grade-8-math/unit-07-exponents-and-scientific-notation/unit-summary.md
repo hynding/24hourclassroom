@@ -7,7 +7,7 @@
 
 1. **An exponent counts factors.** In 3⁴, the base 3 is used as a factor 4 times: 3 · 3 · 3 · 3 = 81. It never means 3 × 4. Parentheses decide the base: (−3)² = 9, but −3² = −9.
 2. **The rules come from counting.** Multiplying powers with the same base puts all the factors together, so the exponents add. Dividing cancels factors, so the exponents subtract. A power of a power is groups of factors, so the exponents multiply.
-3. **Zero and negative exponents keep the pattern going.** Each step down in the exponent divides by the base, so 2⁰ = 1 and 2⁻¹ = 1/2. A negative exponent means "one over," never a negative number.
+3. **Zero and negative exponents keep the pattern going.** Each step down in the exponent divides by the base, so 3⁰ = 1 and 3⁻¹ = 1/3. A negative exponent means "one over," never a negative number.
 4. **Scientific notation splits a number into digits and size.** The first factor, at least 1 and less than 10, holds the digits; the power of 10 holds the size. Big numbers have positive exponents and numbers between 0 and 1 have negative ones.
 5. **Compare by the exponent first.** For positive numbers, the greater power of 10 wins. Only when the powers match do the first factors decide.
 6. **Estimate with one digit.** A single digit times a power of 10 is close enough to say about how many times as big one thing is as another: divide the estimates.
@@ -18,19 +18,19 @@
 | Strategy | Example |
 |---|---|
 | Write out the factors | 5² · 5⁴ = (5 · 5)(5 · 5 · 5 · 5) = 5⁶ |
-| Cancel factors to divide | 7⁸ ÷ 7² = 7⁶ |
-| Count groups for a power of a power | (5³)⁴ = 5¹², four groups of three 5s |
-| Same exponent, different bases | 2³ · 5³ = (2 · 5)³ = 10³ |
-| The halving pattern | 8, 4, 2, 1, 1/2: so 2⁰ = 1 and 2⁻¹ = 1/2 |
-| Negative exponent as a fraction | 10⁻³ = 1/10³ = 0.001 |
-| Move the decimal point and count | 52,000,000 = 5.2 × 10⁷; 0.00036 = 3.6 × 10⁻⁴ |
-| Fix the first factor | 12 × 10⁴ = 1.2 × 10⁵ |
-| Number line in powers of 10 | From 0 to 1 × 10⁹ in 10 parts: each part is 1 × 10⁸ |
-| Single-digit estimate | 331,000,000 ≈ 3 × 10⁸ |
-| How many times as large | 10⁻⁴ ÷ 10⁻⁷ = 10³ = 1,000 times |
-| Multiply, then tidy | (5 × 10⁶)(4 × 10³) = 20 × 10⁹ = 2 × 10¹⁰ |
-| Match powers to add | (6 × 10⁵) + (3 × 10⁴) = (6 + 0.3) × 10⁵ = 6.3 × 10⁵ |
-| Read E notation | 6.4E-5 = 6.4 × 10⁻⁵ = 0.000064 |
+| Cancel factors to divide | 7¹⁰ ÷ 7³ = 7⁷ |
+| Count groups for a power of a power | (4³)⁵ = 4¹⁵, five groups of three 4s |
+| Same exponent, different bases | 4² · 5² = (4 · 5)² = 20² |
+| The dividing pattern | 27, 9, 3, 1, 1/3: so 3⁰ = 1 and 3⁻¹ = 1/3 |
+| Negative exponent as a fraction | 10⁻⁵ = 1/10⁵ = 0.00001 |
+| Move the decimal point and count | 47,000,000 = 4.7 × 10⁷; 0.00029 = 2.9 × 10⁻⁴ |
+| Fix the first factor | 15 × 10⁴ = 1.5 × 10⁵ |
+| Number line in powers of 10 | From 0 to 1 × 10⁶ in 10 parts: each part is 1 × 10⁵ |
+| Single-digit estimate | 48,600,000 ≈ 5 × 10⁷ |
+| How many times as large | 10⁻³ ÷ 10⁻⁶ = 10³ = 1,000 times |
+| Multiply, then tidy | (5 × 10⁴)(6 × 10²) = 30 × 10⁶ = 3 × 10⁷ |
+| Match powers to add | (8 × 10⁶) + (4 × 10⁵) = (8 + 0.4) × 10⁶ = 8.4 × 10⁶ |
+| Read E notation | 3.7E-4 = 3.7 × 10⁻⁴ = 0.00037 |
 
 ## Words to know
 
@@ -48,14 +48,14 @@
 ## Watch out for
 
 - **Multiplying the base by the exponent.** 2⁵ is 32, not 10.
-- **Multiplying exponents when you should add them.** 10³ × 10⁴ = 10⁷, not 10¹².
-- **Adding exponents when you add numbers.** (2 × 10³) + (3 × 10³) = 5 × 10³, not 5 × 10⁶.
-- **Negative exponents as negative numbers.** 3⁻² = 1/9, not −9.
-- **Zero exponent slips.** 4⁰ = 1, not 0, and 4⁰ + 4¹ = 5.
-- **Counting zeros instead of places.** 52,000,000 has six zeros but is 5.2 × 10⁷.
-- **Comparing first factors first.** 4.5 × 10⁻⁶ is less than 2.1 × 10⁻⁵.
-- **Forgetting to tidy.** 20 × 10⁹ and 0.5 × 10⁴ have the right values but are not in scientific notation.
-- **Misreading a calculator.** 6.4E-5 is a small positive number, not −6.4 × 10⁵.
+- **Multiplying exponents when you should add them.** 10² × 10⁵ = 10⁷, not 10¹⁰.
+- **Adding exponents when you add numbers.** (4 × 10²) + (3 × 10²) = 7 × 10², not 7 × 10⁴.
+- **Negative exponents as negative numbers.** 4⁻² = 1/16, not −16.
+- **Zero exponent slips.** 6⁰ = 1, not 0, and 6⁰ + 6¹ = 7.
+- **Counting zeros instead of places.** 47,000,000 has six zeros but is 4.7 × 10⁷.
+- **Comparing first factors first.** 3.8 × 10⁻⁷ is less than 1.2 × 10⁻⁶.
+- **Forgetting to tidy.** 30 × 10⁷ and 0.5 × 10⁴ have the right values but are not in scientific notation.
+- **Misreading a calculator.** 3.7E-4 is a small positive number, not −3.7 × 10⁴.
 
 ## Practice (answers at the end)
 

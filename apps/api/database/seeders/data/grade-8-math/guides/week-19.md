@@ -28,7 +28,7 @@ In Unit 3 you graphed lines like y = 3x + 2. Every one of those equations is a f
 - **Table:** equal steps in x always give equal changes in y.
 - **Graph:** a straight line (not vertical).
 
-The heart of it is a **constant rate of change**. A rideshare that charges $3 to start and $2 per mile adds the same $2 for every extra mile, so the cost y = 2x + 3 is linear.
+The heart of it is a **constant rate of change**. A rideshare that charges $5 to start and $2 per mile adds the same $2 for every extra mile, so the cost y = 2x + 5 is linear.
 
 ## Linear or nonlinear?
 
@@ -36,13 +36,13 @@ The heart of it is a **constant rate of change**. A rideshare that charges $3 to
 
 | y-values | Changes in y | Linear? |
 |---|---|---|
-| 4, 7, 10, 13 | 3, 3, 3 | Yes |
+| 2, 7, 12, 17 | 5, 5, 5 | Yes |
 | 0, 1, 4, 9 | 1, 3, 5 | No |
 | 3, 6, 12, 24 | 3, 6, 12 | No |
 
-If the x-steps are not equal, divide each change in y by its change in x. For x = 0, 1, 3 and y = 0, 2, 4, the rates are 2 ÷ 1 = 2 and 2 ÷ 2 = 1. They differ, so the function is not linear, even though y goes up by 2 each time.
+If the x-steps are not equal, divide each change in y by its change in x. For x = 0, 1, 4 and y = 5, 8, 11, the rates are 3 ÷ 1 = 3 and 3 ÷ 3 = 1. They differ, so the function is not linear, even though y goes up by 3 each time.
 
-**Equations.** If x is squared, cubed or in a denominator, the function is not linear: y = x², y = 2x³, y = 12/x. Rearranged forms are still linear: y = 5 − 2x is y = −2x + 5, y = x/4 is y = (1/4)x, and y = 7 is y = 0x + 7, a horizontal line.
+**Equations.** If x is squared, cubed or in a denominator, the function is not linear: y = x², y = 2x³, y = 12/x. Rearranged forms are still linear: y = 9 − 4x is y = −4x + 9, y = x/3 is y = (1/3)x, and y = −6 is y = 0x − 6, a horizontal line.
 
 **Situations.** Ask whether each extra unit of input adds the same amount. Tickets at a fixed price: linear. Area of a square from its side: nonlinear (sides 1, 2, 3 give areas 1, 4, 9). Something that doubles each day: nonlinear.
 
@@ -52,31 +52,31 @@ You need two things: the rate of change m and the initial value b.
 
 **From a story.** A phone has 92 percent charge and loses 8 percent each hour of video. The initial value is 92 and the rate is −8: y = −8x + 92. After 4 hours, y = 60 percent.
 
-**From two points.** A linear function has (2, 11) and (6, 23).
+**From two points.** A linear function has (1, 9) and (5, 17).
 
-- m = (23 − 11) ÷ (6 − 2) = 12 ÷ 4 = 3.
-- Use one point: 11 = 3 · 2 + b, so b = 5.
-- y = 3x + 5. Check with (6, 23): 3 · 6 + 5 = 23.
+- m = (17 − 9) ÷ (5 − 1) = 8 ÷ 4 = 2.
+- Use one point: 9 = 2 · 1 + b, so b = 7.
+- y = 2x + 7. Check with (5, 17): 2 · 5 + 7 = 17.
 
-**From a graph.** Read b where the line crosses the y-axis, then count rise over run between two grid points. A line through (0, −2) and (3, 4) rises 6 over a run of 3, so m = 2 and y = 2x − 2.
+**From a graph.** Read b where the line crosses the y-axis, then count rise over run between two grid points. A line through (0, 1) and (2, −5) drops 6 over a run of 2, so m = −6 ÷ 2 = −3 and y = −3x + 1.
 
-**Reading m and b in context.** In y = 50 − 4x for a gift card after x smoothies, 50 is the starting balance in dollars and −4 means each smoothie takes $4 off. Always give the units: dollars, dollars per smoothie.
+**Reading m and b in context.** In y = 25 − 2.5x for a transit card after x bus rides, 25 is the starting balance in dollars and −2.5 means each ride takes $2.50 off. Always give the units: dollars, dollars per ride.
 
 ## Piecewise linear functions
 
-Many real graphs are made of straight pieces with different rates. A tank holds 10 gallons, fills to 30 gallons in 4 minutes, stays at 30 for 2 minutes, then drains to empty over 6 minutes.
+Many real graphs are made of straight pieces with different rates. A tank holds 5 gallons, fills to 25 gallons in 5 minutes, stays at 25 for 3 minutes, then drains to empty over 5 minutes.
 
 | Piece | Change | Rate of change |
 |---|---|---|
-| 0 to 4 minutes | 10 to 30 gallons | 20 ÷ 4 = 5 gallons per minute |
-| 4 to 6 minutes | stays at 30 | 0 gallons per minute |
-| 6 to 12 minutes | 30 to 0 gallons | −30 ÷ 6 = −5 gallons per minute |
+| 0 to 5 minutes | 5 to 25 gallons | 20 ÷ 5 = 4 gallons per minute |
+| 5 to 8 minutes | stays at 25 | 0 gallons per minute |
+| 8 to 13 minutes | 25 to 0 gallons | −25 ÷ 5 = −5 gallons per minute |
 
 Each piece is linear, but the whole function is not, because its rate changes.
 
 **Try it.** A cyclist's distance graph joins (0, 0), (10, 3) and (20, 5), in minutes and kilometers. Find each piece's rate. (Answer: 0.3 kilometer per minute, then 0.2 kilometer per minute.)
 
-**Common mistake.** Using a point's output as the change. From (0, 10) to (4, 30), the change is 30 − 10 = 20 gallons, not 30. Always subtract.
+**Common mistake.** Using a point's output as the change. From (0, 5) to (5, 25), the change is 25 − 5 = 20 gallons, not 25. Always subtract.
 
 ## For grown-ups at home
 

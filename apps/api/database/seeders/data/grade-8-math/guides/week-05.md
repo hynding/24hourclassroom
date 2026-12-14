@@ -30,7 +30,7 @@ When a transversal crosses two parallel lines, it makes eight angles, four at ea
 
 The upshot: with parallel lines, there are only **two** different angle measures, an angle and its supplement. If one angle is 70°, then four angles are 70° and four are 110°.
 
-**Try it.** Two parallel bike lanes are crossed by a diagonal crosswalk. The angle between the crosswalk and the top lane, on the right above the lane, is 58°. What is the angle at the bottom lane in the same position? It is a corresponding angle, so **58°**. What is the angle at the bottom lane, on the left above the lane? It is the supplement: 180° − 58° = **122°**.
+**Try it.** Two parallel bike lanes are crossed by a diagonal crosswalk. The angle between the crosswalk and the top lane, on the right above the lane, is 51°. What is the angle at the bottom lane in the same position? It is a corresponding angle, so **51°**. What is the angle at the bottom lane, on the left above the lane? It is the supplement: 180° − 51° = **129°**.
 
 **Watch out.** These rules hold only when the lines are parallel. If two lines are not parallel, a transversal still makes corresponding angles, but they are not equal.
 

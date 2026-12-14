@@ -9,8 +9,8 @@
 1. **Two kinds of stories, two kinds of equations.** In px + q = r, there are p equal groups of an unknown size and one extra amount q added once. In p(x + q) = r, every one of the p groups holds x plus q. Tape diagrams and balanced hangers show the difference.
 2. **Balanced moves solve equations.** Add, subtract, multiply or divide both sides by the same number (never 0). For px + q = r, undo the adding first, then the multiplying. For p(x + q) = r, either divide by p first or distribute first. The steps match the arithmetic you would do in your head.
 3. **Real problems lead to these equations.** Name the variable with its unit, write the equation, solve, answer in a sentence and check the answer in the story. Estimate first to see whether the answer is reasonable.
-4. **Inequalities have many solutions.** An inequality like 3x + 2 ≥ 14 is true for 4 and every greater number. Show the solutions on a number line with a filled circle (included) or an open circle (left out). Solve it like an equation, but reverse the sign when you multiply or divide both sides by a negative number.
-5. **Equivalent expressions are always equal.** Expanding, factoring, combining like terms and subtracting a whole expression all rewrite an expression without changing its value. A different form can show something new, like a 30% increase being 1.3p.
+4. **Inequalities have many solutions.** An inequality like 4x + 1 ≥ 21 is true for 5 and every greater number. Show the solutions on a number line with a filled circle (included) or an open circle (left out). Solve it like an equation, but reverse the sign when you multiply or divide both sides by a negative number.
+5. **Equivalent expressions are always equal.** Expanding, factoring, combining like terms and subtracting a whole expression all rewrite an expression without changing its value. A different form can show something new, like a 35% increase being 1.35p.
 
 ## Strategies at a glance
 
@@ -22,11 +22,11 @@
 | Divide first | p(x + q) = r when r divides evenly | 5(x + 3) = 60: x + 3 = 12, x = 9 |
 | Distribute first | p(x + q) = r with messy division | 3(x + 4) = 20: 3x = 8, x = 8/3 |
 | Divide by the signed coefficient | Negative coefficients | −4(x + 2) = 12: x + 2 = −3, x = −5 |
-| Percent as a product | Finding the original amount | After 20% more, 42: 1.2x = 42, x = 35 |
-| Estimate first | Checking reasonableness | 9.8x + 31 = 149: about 12 |
-| Flip for a negative | Solving inequalities | −2x ≥ 8 becomes x ≤ −4 |
-| Test a value | Checking an inequality's shading | x = 0 in 3x + 2 ≥ 14: false, so 0 is not shaded |
-| Area diagram | Expanding and factoring | 6(2x + 3) = 12x + 18 |
+| Percent as a product | Finding the original amount | After 40% more, 56: 1.4x = 56, x = 40 |
+| Estimate first | Checking reasonableness | 5.9x + 22 = 141: about 20 |
+| Flip for a negative | Solving inequalities | −6x ≥ 18 becomes x ≤ −3 |
+| Test a value | Checking an inequality's shading | x = 0 in 4x + 1 ≥ 21: false, so 0 is not shaded |
+| Area diagram | Expanding and factoring | 6(3x + 2) = 18x + 12 |
 | Subtract every term | Subtracting an expression | 9 − (x − 2) = 11 − x |
 
 ## Words to know

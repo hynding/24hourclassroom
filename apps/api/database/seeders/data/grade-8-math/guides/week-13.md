@@ -14,7 +14,7 @@
 
 | Word | What it means |
 |---|---|
-| Equation | A statement that two expressions have the same value, like 3x + 4 = 13. |
+| Equation | A statement that two expressions have the same value, like 2x + 7 = 15. |
 | Variable | A letter that stands for an unknown number. |
 | Solution | A value of the variable that makes the equation true. |
 | Balanced move | Doing the same operation to both sides of an equation. |
@@ -80,7 +80,7 @@ A tape diagram shows the same thing: a tape 73 long made of one 18 piece and som
 
 **Try it.** Solve 6 + 2(x + 4) = 30. *Answer:* 2x + 14 = 30, so 2x = 16 and x = 8.
 
-**Watch out.** Three mistakes cause most wrong answers this week. First, multiplying only the first term: 2(x + 3) is 2x + 6, not 2x + 3. Second, losing a negative sign: when you divide both sides of −5x = 20 by −5, you get x = −4. Third, "moving" a number across the equals sign and forgetting to change it. If you think of every step as doing the same thing to both sides, you will not lose track.
+**Watch out.** Three mistakes cause most wrong answers this week. First, multiplying only the first term: 4(x + 2) is 4x + 8, not 4x + 2. Second, losing a negative sign: when you divide both sides of −5x = 20 by −5, you get x = −4. Third, "moving" a number across the equals sign and forgetting to change it. If you think of every step as doing the same thing to both sides, you will not lose track.
 
 ## For grown-ups at home
 

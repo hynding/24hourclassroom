@@ -26,11 +26,11 @@
 | Divide counts by trials | Building a model from data | 30 of 120 spins: 0.25 |
 | Multiply the choices | Counting compound outcomes | 3 crusts × 5 toppings = 15 pizzas |
 | Table or tree | Listing a compound sample space | Two coins: HH, HT, TH, TT |
-| Match the chances | Designing a simulation | 1-in-4 chance: two coins, count HH |
+| Match the chances | Designing a simulation | 1-in-6 chance: one number cube, count a 6 |
 | Pick by chance | Choosing a random sample | Random numbers from a full list |
 | Sample percent times population | Estimating a count | 12 of 40 is 30%; 30% of 900 = 270 |
 | Gap divided by MAD | Comparing two means | Means 31 and 25, MAD 3: 2 MADs |
-| Median and IQR | Lopsided data or an extreme value | Prices with one $400 bike |
+| Median and IQR | Lopsided data or an extreme value | Rents with one penthouse |
 
 ## Words to know
 
@@ -49,7 +49,7 @@
 
 ## Watch out for
 
-- Dividing by the wrong total, such as 3 blue out of the 5 other sections instead of out of all 8.
+- Dividing by the wrong total, such as 2 blue out of the 7 other sections instead of out of all 9.
 - Treating labels or sums as equally likely when they are not: two number cubes make a 7 six ways but a 12 only one way.
 - Adding the choices instead of multiplying them when you count outcomes.
 - Thinking past results change the next trial of a fair coin, cube or spinner.

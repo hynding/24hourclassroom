@@ -21,16 +21,16 @@
 | Undo the steps in reverse | Input from an output | Output 33: 33 + 2 = 35, 35 ÷ 5 = 7 |
 | Look for a repeated input | Is a table a function? | (4, 1) and (4, 6): not a function |
 | Describe each piece | Telling a graph's story | Rising, flat, then falling more steeply |
-| Rate = change in y ÷ change in x | Rate from a table or two points | (2, 11) to (6, 23): 12 ÷ 4 = 3 |
-| Use one point to find b | Equation from two points | 11 = 3 · 2 + b, so b = 5 |
-| Set two rules equal | When two functions match | 15 + 5x = 25 + 3x gives x = 5 |
+| Rate = change in y ÷ change in x | Rate from a table or two points | (1, 9) to (5, 17): 8 ÷ 4 = 2 |
+| Use one point to find b | Equation from two points | 9 = 2 · 1 + b, so b = 7 |
+| Set two rules equal | When two functions match | 10 + 4x = 22 + 2x gives x = 6 |
 | Check the changes in y | Linear or nonlinear? | 1, 4, 9, 16 changes by 3, 5, 7: nonlinear |
 | Halve the diameter first | A circle given by its width | 10 cm across: r = 5 cm |
-| Base area × height | Cylinder | r = 3, h = 8: π · 9 · 8 = 72π |
-| One third of the cylinder | Cone | r = 3, h = 8: 24π |
-| (4/3)πr³ | Sphere | r = 3: (4/3) · 27π = 36π |
-| Split and add | Composite solid | Cone 24π + hemisphere 18π = 42π |
-| Divide by what you know | Missing height or radius | 72π ÷ 9π = 8 |
+| Base area × height | Cylinder | r = 2, h = 9: π · 4 · 9 = 36π |
+| One third of the cylinder | Cone | r = 2, h = 9: 12π |
+| (4/3)πr³ | Sphere | r = 10: (4/3) · 1,000π = (4,000/3)π |
+| Split and add | Composite solid | Cylinder 36π + cone 8π on top = 44π |
+| Divide by what you know | Missing height or radius | 80π ÷ 16π = 5 |
 | Factor, factor², factor³ | Scaling | Sphere radius × 2: volume × 8 |
 
 ## Words to know
@@ -51,10 +51,10 @@
 
 ## Watch out for
 
-- **Rejecting shared outputs.** (1, 6), (2, 6), (3, 6) is a function.
+- **Rejecting shared outputs.** (1, 8), (2, 8), (3, 8) is a function.
 - **Treating a graph as a picture.** A falling distance-from-home graph means coming home, not going downhill.
 - **Reading the rate from a table with steps of 2.** Divide by the change in x.
-- **Subtracting the wrong way, or not at all.** The change from 10 to 30 is 20, not 30.
+- **Subtracting the wrong way, or not at all.** The change from 5 to 25 is 20, not 25.
 - **Calling a piecewise linear graph linear.** One rate for the whole graph, or it is not linear.
 - **Using the diameter as the radius**, which makes a cylinder 4 times too big and a sphere 8 times.
 - **Forgetting the 1/3 for a cone**, or the 4/3 for a sphere.
@@ -67,11 +67,11 @@
 2. A graph of a bus's distance from school rises, is flat, then rises more steeply. Tell a story that fits.
 3. Function A is y = 4x + 1. Function B is linear with (0, 6) and (5, 16). Which has the greater rate of change? When are they equal?
 4. Is x = 0, 1, 2, 3 with y = 7, 5, 3, 1 linear? If so, write its equation.
-5. A cylinder has radius 5 cm and height 6 cm. Find its volume in terms of π, and the volume of a cone with the same base and height.
-6. Find the volume of a sphere with diameter 12 m, in terms of π.
+5. A cylinder has radius 5 cm and height 9 cm. Find its volume in terms of π, and the volume of a cone with the same base and height.
+6. Find the volume of a sphere with diameter 30 m, in terms of π.
 7. A cylinder holds 50 cubic inches. What does it hold if its radius is tripled and its height is kept?
 
-*Answers:* (1) No: the input 1 has two outputs, 3 and 7. (2) For example: the bus drives away from school, stops at a red light, then speeds up on the highway. (3) B's rate is 10 ÷ 5 = 2, so A's 4 is greater. 4x + 1 = 2x + 6 gives x = 2.5. (4) Yes, y = −2x + 7. (5) π · 25 · 6 = 150π cubic centimeters; the cone is 50π. (6) r = 6, so (4/3) · π · 216 = 288π cubic meters. (7) 50 × 9 = 450 cubic inches.
+*Answers:* (1) No: the input 1 has two outputs, 3 and 7. (2) For example: the bus drives away from school, stops at a red light, then speeds up on the highway. (3) B's rate is 10 ÷ 5 = 2, so A's 4 is greater. 4x + 1 = 2x + 6 gives x = 2.5. (4) Yes, y = −2x + 7. (5) π · 25 · 9 = 225π cubic centimeters; the cone is 75π. (6) r = 15, so (4/3) · π · 3,375 = 4,500π cubic meters. (7) 50 × 9 = 450 cubic inches.
 
 ---
 

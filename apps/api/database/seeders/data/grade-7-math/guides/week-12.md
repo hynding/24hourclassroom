@@ -81,8 +81,8 @@ Example: a $60 sale price is after a 25% discount. What was the original? The sa
 
 ## Common mistakes
 
-- Using 0.7 for 7%. 7% is 7 hundredths: 0.07.
-- Taking off dollars instead of a percent: 30% off $85 is not $55.
+- Using 0.6 for 6%. 6% is 6 hundredths: 0.06.
+- Taking off dollars instead of a percent: 40% off $95 is not $55.
 - Dividing by the total when finding a tax rate. Divide the tax by the price before tax.
 - Adding two discounts: 20% and then 10% is 28% off, not 30%.
 - Forgetting to round money to the nearest cent at the end.

@@ -29,7 +29,7 @@
 | Find B, then times h | Volume of any prism | Triangle B = 15, h = 8: 120 |
 | Average the parallel sides | Trapezoid base | (4 + 10) ÷ 2 × 3 = 21 |
 | Divide V by B | Missing height | 280 ÷ 35 = 8 |
-| Pairs of faces | Surface area of a box | 2(12 + 8 + 6) = 52 |
+| Pairs of faces | Surface area of a box | 2(15 + 10 + 6) = 62 |
 | 2B + perimeter × length | Surface area of any prism | 2(6) + 12 × 9 = 120 |
 | Leave out a face | Open box | Box 5 × 4 × 2 with no top: 20 + 20 + 16 = 56 |
 
