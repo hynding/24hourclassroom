@@ -15,11 +15,11 @@
 
 | Word | What it means |
 |---|---|
-| Ratio | A comparison of two (or more) quantities, like 4 red drops to 3 blue drops. |
-| Ratio notation | Writing a ratio with a colon: 4 : 3, read "4 to 3". |
+| Ratio | A comparison of two (or more) quantities, like 2 red beads to 5 yellow beads. |
+| Ratio notation | Writing a ratio with a colon: 2 : 5, read "2 to 5". |
 | Batch | One copy of a recipe or mix. Two batches use twice as much of everything. |
 | Ratio diagram | Pictures or boxes for each quantity, lined up in batches. |
-| Equivalent ratios | Ratios that describe the same mix, like 4 : 3 and 8 : 6. |
+| Equivalent ratios | Ratios that describe the same mix, like 2 : 5 and 4 : 10. |
 
 ## What is a ratio?
 

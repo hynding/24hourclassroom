@@ -24,7 +24,7 @@
 | Divide by the numerator, times the denominator | Whole from a fraction of it | 3/5 is 48, so whole is 80 |
 | Multiply by the reciprocal | Any fraction division | 5/8 ÷ 5/6 = 5/8 × 6/5 = 3/4 |
 | Mixed numbers to fractions first | Mixed-number division | 2 1/2 ÷ 5/8 = 5/2 × 8/5 = 4 |
-| Estimate first | Checking a quotient | 6 3/4 ÷ 1 1/8 is near 6 |
+| Estimate first | Checking a quotient | 6 3/4 ÷ 1 1/8 is near 7 ÷ 1 = 7, so 6 is believable |
 | Divide the lengths | How many times as long | 2 2/3 ÷ 1 1/3 = 2 |
 | Area ÷ side | Missing side of a rectangle | 7 1/2 ÷ 2 1/2 = 3 |
 | Pack with small cubes | Volume with fractional edges | 6 × 3 × 5 half-inch cubes = 11 1/4 in³ |

@@ -38,9 +38,9 @@
 | Batch | One copy of a recipe or mix. |
 | Double number line | Two number lines with shared, equally spaced tick marks. |
 | Ratio table | A table whose rows are equivalent ratios. |
-| Rate | A ratio between quantities with units, like 150 flyers in 1 minute. |
+| Rate | A ratio between quantities with units, like 45 laps in 15 minutes. |
 | Unit rate | The amount of one quantity for 1 of the other. |
-| Unit price | The price of 1 unit, like $0.27 per ounce. |
+| Unit price | The price of 1 unit, like $0.35 per ounce. |
 | Constant speed | The same distance in every equal stretch of time. |
 | Pace | Time per unit of distance; a smaller pace is faster. |
 | Tape diagram | Strips of equal-sized boxes that show the parts of a ratio. |

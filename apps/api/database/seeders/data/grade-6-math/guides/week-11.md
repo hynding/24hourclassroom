@@ -85,7 +85,7 @@ If 4 tickets cost $30, then 8 tickets cost $60 and 2 tickets cost $15. Every one
 
 ## For grown-ups at home
 
-Shelf tags often show a unit price in small print. On your next shopping trip, cover it up and let your student work it out for two sizes of the same product, then check against the tag. Car trips work too: if the map says 150 miles in 3 hours, ask what speed that is, and how long 100 miles would take.
+Shelf tags often show a unit price in small print. On your next shopping trip, cover it up and let your student work it out for two sizes of the same product, then check against the tag. Car trips work too: if the map says 130 miles in 2 hours, ask what speed that is, and how long 195 miles would take.
 
 ## Check yourself
 

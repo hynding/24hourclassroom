@@ -41,7 +41,7 @@ The check has 42 questions and takes about 90 minutes. The questions go in cours
 
 **Unit 7 · Rational Numbers.** Negative numbers stand for temperatures below zero, depths and debts. Numbers increase to the right, so −8 is less than −3. Absolute value is distance from 0: |−8| = 8. An inequality such as x ≥ −2 has many solutions, shown on a number line with a filled circle (included) or an open circle (not included). On the coordinate plane, (x, y) means x across and y up. For two points on opposite sides of an axis, add their distances to it. Use the greatest common factor to split things into equal groups and the least common multiple to find when repeating events line up.
 
-**Unit 8 · Data Sets and Distributions.** A statistical question expects answers that vary. The mean is the fair share (add and divide), and the mean absolute deviation (MAD) is the average distance from the mean. The median is the middle value, and the interquartile range (IQR = Q3 − Q1) is the spread of the middle half. Use the median and IQR for lopsided data or data with an outlier, and the mean and MAD for roughly symmetric data.
+**Unit 8 · Data Sets and Distributions.** A statistical question expects answers that vary. The mean is the fair share (add and divide), and the mean absolute deviation (MAD) is the average distance from the mean. The median is the middle value, and the interquartile range (IQR = Q3 − Q1) is the spread of the middle half. Use the median and IQR for lopsided data or data with an outlier (an extreme value far from the rest), and the mean and MAD for roughly symmetric data.
 
 ## A two-week practice plan
 

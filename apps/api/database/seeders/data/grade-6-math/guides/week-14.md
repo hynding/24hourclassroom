@@ -74,14 +74,14 @@ Cooking is full of fraction division. Ask: "We have 3 cups of flour and the reci
 
 ## Check yourself
 
-1. How many 3/8s are in 3? Write the multiplication equation too.
+1. How many 3/8s are in 6? Write the multiplication equation too.
 2. How many 3/4-hour practices are in 4 1/2 hours?
 3. How many 5/6-mile laps are in 2 miles? Explain what the fraction part means.
 4. A container holds 5/8 liter and you have 1/4 liter. What fraction of the container can you fill?
 5. 2/3 of a playlist is 40 minutes long. How long is the whole playlist?
 6. True or false: 3/5 ÷ 4/5 = 3/4.
 
-*Answers:* (1) ? × 3/8 = 3, so 8. (2) 4 1/2 hours are 18 fourths; 18 ÷ 3 = 6 practices. (3) 2 miles are 12 sixths; 12 sixths make 2 laps of 5 sixths with 2 sixths left, which is 2/5 of a lap: 2 2/5 laps. (4) 1/4 = 2/8, so 2/8 ÷ 5/8 = 2/5 of the container. (5) Each third is 20 minutes, so 60 minutes. (6) True: same denominators, so 3 ÷ 4 = 3/4.
+*Answers:* (1) ? × 3/8 = 6, so 16. (2) 4 1/2 hours are 18 fourths; 18 ÷ 3 = 6 practices. (3) 2 miles are 12 sixths; 12 sixths make 2 laps of 5 sixths with 2 sixths left, which is 2/5 of a lap: 2 2/5 laps. (4) 1/4 = 2/8, so 2/8 ÷ 5/8 = 2/5 of the container. (5) Each third is 20 minutes, so 60 minutes. (6) True: same denominators, so 3 ÷ 4 = 3/4.
 
 ---
 

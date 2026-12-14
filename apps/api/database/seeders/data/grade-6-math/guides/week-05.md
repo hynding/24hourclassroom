@@ -65,7 +65,7 @@ The **surface area** of a cube is 6 faces, each s²: **6 × s²**. For edges of 
 - **Area and surface area** cover a surface. They are counted in **square units**: cm², in², ft².
 - **Volume** fills a space. It is counted in **cubic units**: cm³, in³, ft³.
 
-A cube with edges of 2 cm has a volume of 2³ = 8 cm³ and a surface area of 6 × 2² = 24 cm². Those two numbers cannot be compared: one counts cubes inside, the other counts squares covering the outside.
+A cube with edges of 14 cm has a volume of 14³ = 2,744 cm³ and a surface area of 6 × 14² = 1,176 cm². Those two numbers cannot be compared: one counts cubes inside, the other counts squares covering the outside.
 
 **Watch out.** The most common mistakes this week are adding only three faces of a prism (each face has a partner), treating an exponent as a multiplier, and mixing up surface area and volume.
 

@@ -47,7 +47,7 @@
 - Multiplying only the first term: 6(x + 2) is 6x + 12, not 6x + 2.
 - Combining unlike terms: 5x + 2 is not 7x.
 - Multiplying the base by the exponent: 6² is 36, not 12.
-- Working left to right without the order of operations: 4 + 3 · 2³ is 28, not 2,744.
+- Working left to right without the order of operations: 4 + 3 · 2³ is 28, not (4 + 3) · 2³ = 56.
 - Squaring too much: 3x² squares only the x; (3x)² squares the product.
 - Writing a relationship backwards: test a point. If 2 minutes gives 12 liters, w = 6t, not t = 6w.
 - Mixing up y = 5x and y = x + 4: check more than one pair in the table.
@@ -63,9 +63,9 @@
 7. Find 4 + 3 · 2⁴.
 8. Evaluate 2w² + w when w = 5.
 9. A runner jogs at 150 meters per minute. Write an equation for the distance, d meters, after t minutes, and name the independent variable.
-10. A table has pairs (2, 9), (3, 10), (4, 11). Write an equation for y.
+10. A table has pairs (2, 10), (3, 11), (4, 12). Write an equation for y.
 
-*Answers:* (1) x = 6.75. (2) y = 3.75. (3) n = 14 · 3/2 = 21. (4) 18k + 30. (5) 5(4b + 7). (6) No: at x = 2 they are 9 and 7. (7) 4 + 48 = 52. (8) 2 · 25 + 5 = 55. (9) d = 150t; time, t, is independent. (10) y = x + 7.
+*Answers:* (1) x = 6.75. (2) y = 3.75. (3) n = 14 · 3/2 = 21. (4) 18k + 30. (5) 5(4b + 7). (6) No: at x = 2 they are 9 and 7. (7) 4 + 48 = 52. (8) 2 · 25 + 5 = 55. (9) d = 150t; time, t, is independent. (10) y = x + 8.
 
 ## What comes next
 

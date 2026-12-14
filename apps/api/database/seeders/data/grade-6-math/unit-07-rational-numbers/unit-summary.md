@@ -49,7 +49,7 @@
 - Using the wrong circle. "At least" and "at most" get a filled circle; "more than" and "less than" get an open one.
 - Shading the wrong way for negative boundaries. For t ≤ −20, shade left, toward −25 and −30.
 - Swapping coordinates. In (−3, 5), move 3 left first, then 5 up.
-- Subtracting sizes across an axis. From (−3, 2) to (4, 2) is 7 units, not 1.
+- Subtracting sizes across an axis. From (−1, 6) to (8, 6) is 9 units, not 7.
 - Mixing up GCF and LCM. A GCF is never more than the smaller number; an LCM is never less than the greater one.
 
 ## Quick practice (answers at the end)
