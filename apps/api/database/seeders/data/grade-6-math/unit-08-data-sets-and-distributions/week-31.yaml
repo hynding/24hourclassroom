@@ -1,0 +1,421 @@
+week: 31
+unit: 8
+title: "Median, Quartiles and Box Plots"
+topics: ["6.SP.B.4", "6.SP.B.5"]
+guide: guides/week-31.md
+guide_description: |
+  How to find the median of an odd or even number of values; why one extreme value pulls the mean but
+  barely moves the median; quartiles, the five-number summary and the interquartile range (IQR); how to
+  draw and read a box plot; and how to choose between the mean and MAD and the median and IQR to
+  describe a data set.
+flashcards_description: |
+  20 cards on the median, comparing the median with the mean, quartiles Q1 and Q3, the interquartile
+  range and the range, the five-number summary, drawing and reading box plots, what a box plot hides,
+  and when to use the mean and MAD or the median and IQR.
+
+flashcards:
+  - front: Median → what it is
+    back: |
+      The middle value when the data are listed in order. Half the values are at or below it and half at or above it.
+    topic_code: "6.SP.B.5"
+  - front: Median of an even number of values → how to find it
+    back: |
+      Take the two middle values and find the number halfway between them. For 4, 6, 9, 12 the median is (6 + 9) ÷ 2 = 7.5.
+    topic_code: "6.SP.B.5"
+  - front: Median of an odd number of values → how to find it
+    back: |
+      List the values in order and take the one in the middle. For 7 values, it is the 4th.
+    topic_code: "6.SP.B.5"
+  - front: Extreme value → what it does to the mean and the median
+    back: |
+      It pulls the mean toward itself, sometimes a lot, but barely moves the median, which only cares about the middle.
+    topic_code: "6.SP.B.5"
+  - front: Lopsided data → mean or median
+    back: |
+      The mean is pulled toward the tail, so the median usually describes a typical value better.
+    topic_code: "6.SP.B.5"
+  - front: Quartiles → what they do
+    back: |
+      Three values, Q1, the median and Q3, that split the ordered data into four parts with about the same number of values.
+    topic_code: "6.SP.B.5"
+  - front: Q1 (first quartile) → how to find it
+    back: |
+      The median of the lower half of the data, the values below the median.
+    topic_code: "6.SP.B.5"
+  - front: Q3 (third quartile) → how to find it
+    back: |
+      The median of the upper half of the data, the values above the median.
+    topic_code: "6.SP.B.5"
+  - front: Halves of an odd data set → what to leave out
+    back: |
+      Leave out the median itself. For 11 values, the lower half is the first 5 and the upper half is the last 5.
+    topic_code: "6.SP.B.5"
+  - front: Interquartile range (IQR) → what it is
+    back: |
+      Q3 − Q1: the spread of the middle half of the data. It is a measure of variability.
+    topic_code: "6.SP.B.5"
+  - front: IQR → why one extreme value barely changes it
+    back: |
+      It uses only Q1 and Q3, which sit inside the data, so the smallest and largest values do not count.
+    topic_code: "6.SP.B.5"
+  - front: Range → what it is
+    back: |
+      Maximum − minimum. It depends only on the two most extreme values.
+    topic_code: "6.SP.B.5"
+  - front: Five-number summary → the five numbers
+    back: |
+      Minimum, Q1, median, Q3 and maximum, in that order.
+    topic_code: "6.SP.B.4"
+  - front: Box plot → how to draw one
+    back: |
+      Above a number line, draw a box from Q1 to Q3 with a line at the median, then whiskers out to the minimum and the maximum.
+    topic_code: "6.SP.B.4"
+  - front: Box of a box plot → what it shows
+    back: |
+      The middle half of the data, from Q1 to Q3. Its length is the IQR.
+    topic_code: "6.SP.B.4"
+  - front: Whiskers of a box plot → what they show
+    back: |
+      The lowest quarter of the data (minimum to Q1) and the highest quarter (Q3 to maximum).
+    topic_code: "6.SP.B.4"
+  - front: Long whisker or long half-box → what it means
+    back: |
+      That quarter of the data is spread out. It is not more values: each quarter holds about the same number.
+    topic_code: "6.SP.B.4"
+  - front: Box plot → what it cannot show
+    back: |
+      The individual values, how many there are, and the exact shape, such as peaks and gaps.
+    topic_code: "6.SP.B.4"
+  - front: Median and IQR → when to use them
+    back: |
+      When the data are lopsided or have an extreme value.
+    topic_code: "6.SP.B.5"
+  - front: Mean and MAD → when to use them
+    back: |
+      When the data are roughly symmetric with no extreme values.
+    topic_code: "6.SP.B.5"
+
+quiz:
+  description: |
+    16 questions · about 35 minutes · finding the median, comparing the mean and the median, quartiles and
+    the interquartile range, reading a box plot and choosing a measure, plus review of measures of
+    variability, the mean, distance on the coordinate plane and equations with decimals. Multiple choice,
+    select-all, true/false and number answers are graded at once; the fill-in word is matched
+    automatically; the short answer is checked by your teacher.
+  questions:
+    - slug: g6math-w31-q01
+      type: numeric
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      stimulus: |
+        Use the dot plot. At a skatepark contest, 11 skaters each counted the tricks they landed in a 2-minute run. Each dot is one skater.
+      figure: figures/w31-tricks-dots.svg
+      figure_alt: "A dot plot on a number line from 0 to 24 labeled Tricks landed in a 2-minute run, with ticks every 1 and labels every 2. Dots: 1 at 3, 2 at 4, 2 at 5, 3 at 6, 1 at 7, 1 at 8, and 1 far to the right at 23. 11 dots in all."
+      prompt: |
+        What is the median number of tricks landed?
+      answer: { value: 6, tolerance: 0 }
+      explanation: |
+        In order: 3, 4, 4, 5, 5, 6, 6, 6, 7, 8, 23. With 11 values, the median is the 6th, which is 6 tricks.
+
+    - slug: g6math-w31-q02
+      type: numeric
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      stimulus: |
+        Use the dot plot. At a skatepark contest, 11 skaters each counted the tricks they landed in a 2-minute run. Each dot is one skater.
+      prompt: |
+        What is the mean number of tricks landed?
+      answer: { value: 7, tolerance: 0 }
+      explanation: |
+        3 + 4 + 4 + 5 + 5 + 6 + 6 + 6 + 7 + 8 + 23 = 77, and 77 ÷ 11 = 7 tricks.
+
+    - slug: g6math-w31-q03
+      type: multiple_choice
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      stimulus: |
+        Use the dot plot. At a skatepark contest, 11 skaters each counted the tricks they landed in a 2-minute run. Each dot is one skater.
+      prompt: |
+        Which measure describes a typical skater's number of tricks better, and why?
+      options:
+        - "The mean, because it uses every value, including the 23."
+        - "The median, because the 23 pulls the mean above most skaters."
+        - "The mean, because it is greater than the median here."
+        - "The median, because the median is always the larger one."
+      option_explanations:
+        - |
+          Using every value is the problem here: the one skater with 23 tricks drags the mean up to 7, more than 8 of the 11 skaters landed.
+        - |
+          Correct. 23 is far from the rest and pulls the mean up to 7. The median, 6, sits in the middle of the cluster where most skaters are.
+        - |
+          Being greater does not make a measure more typical. Here the mean is greater only because of the one extreme value.
+        - |
+          The median is not always larger; here it is smaller (6 against 7). It is better because the extreme value does not pull it.
+      answer: 1
+
+    - slug: g6math-w31-q04
+      type: numeric
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      stimulus: |
+        Use the box plot. It summarizes the lengths, in seconds, of the 15 videos a school media club posted this month.
+      figure: figures/w31-video-box.svg
+      figure_alt: "A box plot above a number line from 10 to 60 labeled Length of video (seconds), with grid lines every 2 and labels every 10. Left whisker from 12 to 22, box from 22 to 40 with the median line at 30, right whisker from 40 to 58."
+      prompt: |
+        What is the interquartile range (IQR) of the video lengths, in seconds?
+      answer: { value: 18, tolerance: 0 }
+      explanation: |
+        The box runs from Q1 = 22 to Q3 = 40, so the IQR is 40 − 22 = 18 seconds.
+
+    - slug: g6math-w31-q05
+      type: multiple_choice
+      topic_code: "6.SP.B.4"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      stimulus: |
+        Use the box plot. It summarizes the lengths, in seconds, of the 15 videos a school media club posted this month.
+      prompt: |
+        What is the median video length?
+      options:
+        - "35 seconds"
+        - "22 seconds"
+        - "40 seconds"
+        - "30 seconds"
+      option_explanations:
+        - |
+          35 is halfway between the minimum, 12, and the maximum, 58. The median is the line inside the box.
+        - |
+          22 is the left edge of the box, Q1. The median is the line inside the box.
+        - |
+          40 is the right edge of the box, Q3. The median is the line inside the box.
+        - |
+          Correct. The line inside the box is at 30, so the median length is 30 seconds.
+      answer: 3
+
+    - slug: g6math-w31-q06
+      type: multiple_choice
+      topic_code: "6.SP.B.4"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      stimulus: |
+        Use the box plot. It summarizes the lengths, in seconds, of the 15 videos a school media club posted this month.
+      prompt: |
+        About what fraction of the videos are 40 seconds long or longer?
+      options:
+        - "About one quarter"
+        - "About one half"
+        - "About three quarters"
+        - "None of them"
+      option_explanations:
+        - |
+          Correct. 40 is Q3, and the right whisker, from Q3 to the maximum, holds about a quarter of the data.
+        - |
+          About half the videos are 30 seconds or longer, since 30 is the median. 40 is farther right, at Q3.
+        - |
+          About three quarters of the videos are 22 seconds or longer, since 22 is Q1. 40 is Q3.
+        - |
+          The right whisker reaches 58 seconds, so some videos are longer than 40 seconds.
+      answer: 0
+
+    - slug: g6math-w31-q07
+      type: true_false
+      topic_code: "6.SP.B.4"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      stimulus: |
+        Use the box plot. It summarizes the lengths, in seconds, of the 15 videos a school media club posted this month.
+      prompt: |
+        True or false: about half of the videos are between 22 and 40 seconds long.
+      answer: true
+      explanation: |
+        True. The box runs from Q1 = 22 to Q3 = 40, and the box holds the middle half of the data.
+
+    - slug: g6math-w31-q08
+      type: multi_select
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 2
+      partial_credit: true
+      prompt: |
+        Ten students' scores on a 20-point science quiz are 8, 11, 12, 12, 14, 15, 16, 17, 18, 19. Which statements are true? Select all that apply.
+      options:
+        - "The median is 14.5."
+        - "Q1 is 12."
+        - "The IQR is 5."
+        - "Q3 is 18."
+        - "The range is 19."
+      option_explanations:
+        - |
+          True. The two middle values are 14 and 15, and halfway between them is 14.5.
+        - |
+          True. The lower half is 8, 11, 12, 12, 14, and its middle value is 12.
+        - |
+          True. Q3 is 17 and Q1 is 12, so the IQR is 17 − 12 = 5.
+        - |
+          False. The upper half is 15, 16, 17, 18, 19, and its middle value is 17.
+        - |
+          False. 19 is the maximum. The range is 19 − 8 = 11.
+      answer: [0, 1, 2]
+
+    - slug: g6math-w31-q09
+      type: fill_blank
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      prompt: |
+        When the values of a data set are listed in order, the middle value is called the ____.
+      answer: ["median", "the median"]
+      explanation: |
+        The median is the middle value of the ordered data. With an even number of values, it is halfway between the two middle values.
+
+    - slug: g6math-w31-q10
+      type: multiple_choice
+      topic_code: "6.SP.B.4"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      prompt: |
+        A box plot has its box from 15 to 27, with the median line at 20. Its whiskers reach 9 and 40. What is the interquartile range?
+      options:
+        - "31"
+        - "20"
+        - "12"
+        - "7"
+      option_explanations:
+        - |
+          31 is the range, 40 − 9, from whisker end to whisker end. The IQR is the length of the box.
+        - |
+          20 is the median, a measure of center. The IQR measures spread.
+        - |
+          Correct. The box runs from Q1 = 15 to Q3 = 27, and 27 − 15 = 12.
+        - |
+          7 is Q3 minus the median, 27 − 20, only the right part of the box.
+      answer: 2
+
+    - slug: g6math-w31-q11
+      type: multiple_choice
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 1
+      prompt: |
+        For which data set are the mean and the median closest together?
+      options:
+        - "1, 2, 3, 4, 40"
+        - "5, 6, 7, 30, 32"
+        - "10, 12, 14, 16, 18"
+        - "2, 20, 21, 22, 23"
+      option_explanations:
+        - |
+          The 40 pulls the mean up to 50 ÷ 5 = 10, far from the median of 3.
+        - |
+          The two large values pull the mean up to 80 ÷ 5 = 16, while the median is 7.
+        - |
+          Correct. The values are evenly spaced and symmetric, so the mean (70 ÷ 5 = 14) and the median (14) are equal.
+        - |
+          The small value 2 pulls the mean down to 88 ÷ 5 = 17.6, below the median of 21.
+      answer: 2
+
+    - slug: g6math-w31-q12
+      type: short_answer
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section D"
+      points: 3
+      prompt: |
+        Eleven friends recorded how many minutes they jogged on Saturday:
+
+        18, 20, 22, 24, 25, 27, 28, 30, 31, 33, 40
+
+        (a) Find the five-number summary (minimum, Q1, median, Q3, maximum) and the IQR. Show how you found Q1 and Q3.
+        (b) Find the range. Explain why the IQR would not change if the 40-minute jog had been 60 minutes, but the range would.
+      answer: |
+        (a) Minimum 18. The median is the 6th value, 27. Q1 is the median of the lower half 18, 20, 22, 24, 25, which is 22. Q3 is the median of the upper half 28, 30, 31, 33, 40, which is 31. Maximum 40. IQR = 31 − 22 = 9 minutes.
+        (b) Range = 40 − 18 = 22 minutes. The IQR uses only Q1 and Q3, and changing the largest value from 40 to 60 leaves the upper half's middle value, 31, the same, so the IQR stays 9. The range uses the maximum, so it would grow to 60 − 18 = 42 minutes.
+      explanation: |
+        Three points.
+
+        (a) 2 pts: 1 pt for the median (27) with Q1 (22) and Q3 (31) found from the halves that leave out the median; 1 pt for the minimum (18), maximum (40) and IQR (9).
+
+        (b) 1 pt: range 22, and explains that the IQR depends only on Q1 and Q3, not on the maximum, while the range would become 42. Accept answers that follow correctly from slips in (a).
+
+    - slug: g6math-w31-q13
+      type: multiple_choice
+      topic_code: "6.SP.A.3"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section C"
+      points: 1
+      prompt: |
+        Review: which of these is a measure of variability?
+      options:
+        - "The mean absolute deviation"
+        - "The mean of the data"
+        - "The median of the data"
+        - "The most common value"
+      option_explanations:
+        - |
+          Correct. The MAD measures how far the values are from the mean, on average: how spread out they are.
+        - |
+          The mean is a measure of center, one typical value, not a measure of spread.
+        - |
+          The median is a measure of center: the middle value of the ordered data.
+        - |
+          The most common value describes where data pile up, not how spread out they are.
+      answer: 0
+
+    - slug: g6math-w31-q14
+      type: multiple_choice
+      topic_code: "6.SP.B.5"
+      source: "IM 6–8 Math Grade 6, Unit 8, Section C"
+      points: 1
+      prompt: |
+        Review: four friends' mean score in a video game was 15 points. Three of them scored 12, 14 and 16. What did the fourth friend score?
+      options:
+        - "15 points"
+        - "14 points"
+        - "42 points"
+        - "18 points"
+      option_explanations:
+        - |
+          15 is the mean, not the fourth score. The four scores must add up to 4 × 15 = 60.
+        - |
+          14 is the mean of the three known scores. The fourth score must bring the total to 60.
+        - |
+          42 is the sum of the three known scores. Subtract it from the total, 60.
+        - |
+          Correct. The total is 4 × 15 = 60, and 60 − (12 + 14 + 16) = 60 − 42 = 18 points.
+      answer: 3
+
+    - slug: g6math-w31-q15
+      type: numeric
+      topic_code: "6.NS.C.8"
+      source: "IM 6–8 Math Grade 6, Unit 7, Section C"
+      points: 1
+      prompt: |
+        Review: on a coordinate grid, point P is at (−4, 2) and point Q is at (−4, −7). How many units apart are P and Q?
+      answer: { value: 9, tolerance: 0 }
+      explanation: |
+        Both points have x = −4, so count up and down: 2 units from 2 down to 0 and 7 units from 0 down to −7. 2 + 7 = 9 units.
+
+    - slug: g6math-w31-q16
+      type: multiple_choice
+      topic_code: "6.EE.B.7"
+      source: "IM 6–8 Math Grade 6, Unit 6, Section A"
+      points: 1
+      prompt: |
+        Review: what value of x makes x + 4.7 = 12 true?
+      options:
+        - "16.7"
+        - "7.3"
+        - "8.7"
+        - "7.7"
+      option_explanations:
+        - |
+          This adds 4.7 to 12. To undo adding 4.7, subtract it: 12 − 4.7.
+        - |
+          Correct. 12 − 4.7 = 7.3, and 7.3 + 4.7 = 12.
+        - |
+          This subtracts 4 from 12 and then adds 0.7 instead of subtracting it. 12 − 4.7 is 7.3.
+        - |
+          This is a regrouping slip in the tenths. Check it: 7.7 + 4.7 = 12.4, not 12. Write 12 as 12.0 and subtract: 12.0 − 4.7 = 7.3.
+      answer: 1
