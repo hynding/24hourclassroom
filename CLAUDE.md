@@ -825,6 +825,31 @@ Don't Drown") and Ready.gov give it, and ShakeAlert is never called a
 prediction; bodies are treated neutrally with no organ-system count. It
 leads into Grade 7 Science.
 
+## Seeded high-school Biology
+
+`BiologySeeder` (`course:seed-biology`, slug `bio`, site slug
+`/courses/biology`, demo accounts `bio@example.com` /
+`bio-student@example.com`, subject `science`, grade level `9-12`) is the
+middle-school science courses' kind of course at a first high-school
+course's sizes (quizzes 15–20 items, 18–30 cards, unit exams 25–35 items
+with a short answer and a 6–8-point long answer, guides of at least 800
+words, two pictures per test), over the NGSS high-school life-science
+performance expectations (`HS-LS1-1` … `HS-LS4-6`, plus `HS-ETS1-3`) as
+standards. Seven units over 32 weeks: the molecules and cells of life,
+energy in organisms, body systems and homeostasis, cell growth and DNA,
+inheritance and variation, evolution, and ecosystems and human impact; then
+a final exam prep guide (week 33) and a practice final (week 34). It is
+**original writing** (markers `24 Hour Classroom`, `CC BY 4.0`): no open
+high-school biology text is usable (OpenStax is NC-SA with the no-LLM
+clause, OpenSciEd High School is non-commercial, inquiryHub carries no open
+licence). Facts come from NIH (NHGRI, NCI, MedlinePlus, NIDDK, NHLBI), the
+CDC, FDA, USGS, NOAA, NASA, NPS, FWS and EPA and the Smithsonian; experiment
+data is invented and labelled as a class's or research team's own. Plants
+respire too, a plant's mass comes mostly from CO₂, populations (not
+individuals) evolve, Punnett squares give probabilities, the 10% rule is a
+rule of thumb, race is never treated as genetic, and health wording is
+person-first. It sits between Grade 8 Science and AP Biology.
+
 ## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
