@@ -45,7 +45,7 @@ Picture a cone and a cylinder with the **same base and the same height**. If you
 
 **Volume of a cone: V = (1/3)πr²h**
 
-**Example.** A paper cup is a cone with radius 4 cm and height 9 cm. V = (1/3) · π · 4² · 9 = (1/3) · π · 16 · 9 = **48π cubic centimeters**, about 150.7 cubic centimeters. A cylinder with the same base and height holds 144π, three times as much.
+**Example.** A paper cup is a cone with radius 2 cm and height 12 cm. V = (1/3) · π · 2² · 12 = (1/3) · π · 4 · 12 = **16π cubic centimeters**, about 50.2 cubic centimeters. A cylinder with the same base and height holds 48π, three times as much.
 
 A cone's height is measured straight down from the apex to the center of the base, **not** along the slanted side.
 

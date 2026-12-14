@@ -49,7 +49,7 @@ Triangles are special. If two angles of one triangle equal two angles of another
 
 Why? The angles of every triangle add up to 180°. If two pairs match, the third angles are 180° minus the same two numbers, so they match too. A dilation can then make the sizes agree.
 
-**Try it.** Triangle 1 has angles of 40° and 75°. Triangle 2 has angles of 75° and 65°. Triangle 1's third angle is 180 − 40 − 75 = 65°. Both have 40°, 65° and 75°, so they are similar.
+**Try it.** Triangle 1 has angles of 45° and 80°. Triangle 2 has angles of 80° and 55°. Triangle 1's third angle is 180 − 45 − 80 = 55°. Both have 45°, 55° and 80°, so they are similar.
 
 The same idea solves **shadow problems**. A person and a flagpole both stand straight up (90°), and at one moment the sun's rays make the same angle with the ground. Two equal angles: the triangles are similar.
 
@@ -63,7 +63,7 @@ Say △ABC ∼ △DEF with AB = 6, BC = 9, AC = 12 and DE = 8. Find EF.
 
 Use whichever has friendlier numbers.
 
-**Try it (shadows).** A 1.6 m student casts a 2.4 m shadow. A lamppost casts a 7.2 m shadow at the same time. The lamppost's shadow is 7.2 ÷ 2.4 = 3 times as long, so the lamppost is 1.6 × 3 = 4.8 m tall.
+**Try it (shadows).** A 1.8 m student casts a 2.4 m shadow. A lamppost casts an 8.4 m shadow at the same time. The lamppost's shadow is 8.4 ÷ 2.4 = 3.5 times as long, so the lamppost is 1.8 × 3.5 = 6.3 m tall.
 
 **Watch out.**
 

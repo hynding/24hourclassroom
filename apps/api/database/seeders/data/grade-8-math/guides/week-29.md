@@ -44,21 +44,21 @@ Take a right triangle with legs a and b and hypotenuse c. Make four copies. Now 
 
 Both times the big square and the four triangles are the same, so the leftover space must have the same area. That means a² + b² = c², for every right triangle.
 
-**Try it.** Use legs 5 and 12. The big square has sides 17 and area 289. Each triangle has area 1/2 × 5 × 12 = 30, so four of them cover 120. The tilted square in the middle has area 289 − 120 = 169, and 5² + 12² = 25 + 144 = 169 too. The hypotenuse is √169 = 13.
+**Try it.** Use legs 2 and 5. The big square has sides 7 and area 49. Each triangle has area 1/2 × 2 × 5 = 5, so four of them cover 20. The tilted square in the middle has area 49 − 20 = 29, and 2² + 5² = 4 + 25 = 29 too. The hypotenuse is √29.
 
 ## The converse: is it a right triangle?
 
 The theorem also works backwards. If the sides of a triangle fit a² + b² = c², with c the longest side, then the triangle **must** be a right triangle, and the right angle is across from c.
 
-**Try it.** Sides 12, 16, 20: 12² + 16² = 144 + 256 = 400, and 20² = 400. They match, so it is a right triangle.
+**Try it.** Sides 20, 48, 52: 20² + 48² = 400 + 2,304 = 2,704, and 52² = 2,704. They match, so it is a right triangle.
 
 **Try it.** Sides 4, 5, 6: 4² + 5² = 16 + 25 = 41, but 6² = 36. They do not match, so it is not a right triangle.
 
 ## Finding a missing side
 
-**Missing hypotenuse.** Square the legs, add, then take the square root. Legs 7 and 24: c² = 49 + 576 = 625, so c = √625 = 25.
+**Missing hypotenuse.** Square the legs, add, then take the square root. Legs 16 and 30: c² = 256 + 900 = 1,156, so c = √1,156 = 34.
 
-**Missing leg.** Square the hypotenuse, subtract the square of the leg you know, then take the square root. Hypotenuse 26 and leg 10: b² = 676 − 100 = 576, so b = √576 = 24.
+**Missing leg.** Square the hypotenuse, subtract the square of the leg you know, then take the square root. Hypotenuse 25 and leg 15: b² = 625 − 225 = 400, so b = √400 = 20.
 
 When the answer is not a perfect square, leave it exact or round. Legs 2 and 7: c² = 4 + 49 = 53, so c = √53, about 7.3.
 
@@ -70,13 +70,13 @@ Builders use the converse to check square corners. Measure 3 feet along one wall
 
 ## Check yourself
 
-1. A right triangle has legs 9 and 12. How long is the hypotenuse?
-2. A right triangle has a hypotenuse of 17 and a leg of 15. How long is the other leg?
+1. A right triangle has legs 18 and 24. How long is the hypotenuse?
+2. A right triangle has a hypotenuse of 65 and a leg of 63. How long is the other leg?
 3. Is a triangle with sides 6, 7 and 9 a right triangle?
 4. A right triangle has legs 1 and 4. What is the exact length of its hypotenuse?
 5. In the four-triangle proof, what shape is left in the middle of the big square, and what is its area?
 
-*Answers:* (1) 81 + 144 = 225, so 15. (2) 289 − 225 = 64, so 8. (3) No: 36 + 49 = 85, but 9² = 81. (4) √17, because 1 + 16 = 17. (5) A tilted square with sides c, so its area is c², which equals a² + b².
+*Answers:* (1) 324 + 576 = 900, so 30. (2) 4,225 − 3,969 = 256, so 16. (3) No: 36 + 49 = 85, but 9² = 81. (4) √17, because 1 + 16 = 17. (5) A tilted square with sides c, so its area is c², which equals a² + b².
 
 ---
 

@@ -9,7 +9,7 @@
 1. **Square roots and cube roots undo squaring and cubing.** A square with area A has sides √A; a cube with volume V has edges ∛V. √ always names the positive root. x² = 36 has two solutions, 6 and −6; x³ = 8 has one, 2.
 2. **Some lengths are not fractions.** A square with area 2 has sides √2, and no fraction squares to exactly 2, so √2 is irrational. The square root of any whole number that is not a perfect square is irrational too, and so is π.
 3. **Rational numbers have decimals that end or repeat.** Long division can only run through so many remainders before one comes back. Going the other way, every repeating decimal can be turned into a fraction, so the rational numbers are exactly the decimals that end or repeat.
-4. **Irrational numbers still have a place on the number line.** Trap them between squares: √7 is between 2 and 3, then between 2.6 and 2.7, then between 2.64 and 2.65. Those rational approximations let you compare and order them.
+4. **Irrational numbers still have a place on the number line.** Trap them between squares: √17 is between 4 and 5, then between 4.1 and 4.2, then between 4.12 and 4.13. Those rational approximations let you compare and order them.
 5. **In a right triangle, a² + b² = c².** The squares on the two legs add up to the square on the hypotenuse. Four copies of the triangle in a square with sides a + b prove it, and the converse tells you a triangle is right when its sides fit the equation.
 6. **The theorem measures slanted lengths.** It gives a missing side of any right triangle, the distance between two points on a grid, and the diagonals of rectangles and boxes.
 
@@ -45,8 +45,8 @@
 ## Watch out for
 
 - Treating √ as "divide by 2". √36 is 6, not 18. Check by squaring.
-- Forgetting the second solution of x² = 49 (it is −7), or inventing one for x³ = 27 (there is none).
-- Adding side lengths. Legs 5 and 12 give a hypotenuse of 13, not 17: add the squares.
+- Forgetting the second solution of x² = 49 (it is −7), or inventing one for x³ = 125 (there is none).
+- Adding side lengths. Legs 33 and 56 give a hypotenuse of 65, not 89: add the squares.
 - Forgetting the last square root and reporting c² as the length.
 - Adding the squares when the missing side is a leg. If you know the hypotenuse, subtract.
 - Using a leg as c in the converse. Always test the longest side.
@@ -56,15 +56,15 @@
 
 ## Quick practice (answers at the end)
 
-1. What is ∛343? What is √196?
+1. What is ∛216? What is √225?
 2. Between which two whole numbers is √130?
 3. Write 0.6363... (63 repeating) as a fraction in lowest terms.
 4. A right triangle has legs 16 and 30. How long is its hypotenuse?
 5. Is a triangle with sides 10, 11 and 15 a right triangle?
-6. What is the distance between (−5, −1) and (7, 4)?
+6. What is the distance between (−10, −15) and (20, 25)?
 7. Put √20, 4.4 and 40/9 in order from least to greatest.
 
-*Answers:* (1) 7 and 14. (2) 11 and 12, since 11² = 121 and 12² = 144. (3) 99x = 63, so 63/99 = 7/11. (4) √(256 + 900) = √1,156 = 34. (5) No: 100 + 121 = 221, but 15² = 225. (6) Legs 12 and 5, so √169 = 13. (7) 4.4, 40/9 (4.444...), √20 (about 4.472).
+*Answers:* (1) 6 and 15. (2) 11 and 12, since 11² = 121 and 12² = 144. (3) 99x = 63, so 63/99 = 7/11. (4) √(256 + 900) = √1,156 = 34. (5) No: 100 + 121 = 221, but 15² = 225. (6) Legs 30 and 40, so √2,500 = 50. (7) 4.4, 40/9 (4.444...), √20 (about 4.472).
 
 ## What comes next
 

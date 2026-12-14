@@ -39,9 +39,9 @@ The check has 42 questions and takes about 90 minutes. The questions go in cours
 
 **Unit 6 · Associations in Data.** Each point on a scatter plot is one individual. Describe the pattern: positive or negative, linear or not, strong or weak, outliers and clusters. A good fitted line has about half the points on each side, and its slope is the predicted change in y for each 1 added to x. In a two-way table, compare percents within each row, not counts. An association does not prove a cause.
 
-**Unit 7 · Exponents and Scientific Notation.** Multiplying powers of the same base adds exponents, dividing subtracts them, and a power of a power multiplies them. 5⁰ = 1 and 5⁻² = 1/25: a negative exponent means one over, never a negative number. Scientific notation is a number from 1 up to (but not including) 10 times a power of 10, so 0.0062 = 6.2 × 10⁻³. To multiply, multiply the first factors, add the exponents and tidy.
+**Unit 7 · Exponents and Scientific Notation.** Multiplying powers of the same base adds exponents, dividing subtracts them, and a power of a power multiplies them. 6⁰ = 1 and 6⁻² = 1/36: a negative exponent means one over, never a negative number. Scientific notation is a number from 1 up to (but not including) 10 times a power of 10, so 0.0062 = 6.2 × 10⁻³. To multiply, multiply the first factors, add the exponents and tidy.
 
-**Unit 8 · Pythagorean Theorem and Irrational Numbers.** In a right triangle, a² + b² = c², where c is the hypotenuse across from the right angle. Add the squares to find the hypotenuse and subtract them to find a leg. Distance on a grid is a hypotenuse whose legs are the changes in x and y. Decimals that end or repeat are rational; π and the root of a non-square whole number are irrational. Trap a root between squares: √30 is between 5 and 6, since 25 and 36 surround 30.
+**Unit 8 · Pythagorean Theorem and Irrational Numbers.** In a right triangle, a² + b² = c², where c is the hypotenuse across from the right angle. Add the squares to find the hypotenuse and subtract them to find a leg. Distance on a grid is a hypotenuse whose legs are the changes in x and y. Decimals that end or repeat are rational; π and the root of a non-square whole number are irrational. Trap a root between squares: √60 is between 7 and 8, since 49 and 64 surround 60.
 
 ## A two-week practice plan
 

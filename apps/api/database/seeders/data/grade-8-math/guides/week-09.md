@@ -49,7 +49,7 @@ So for a proportional relationship, **the unit rate is the slope**. They are the
 
 Graphs often skip the point at x = 1, or put it between grid lines. Pick any point that sits exactly where grid lines cross and divide its y-value by its x-value.
 
-Example: a graph of water flowing into a fish tank passes through (4, 10), where x is minutes and y is liters. The rate is 10 ÷ 4 = 2.5 liters per minute. The equation is y = 2.5x. After 9 minutes the tank holds 2.5 × 9 = 22.5 liters.
+Example: a graph of water flowing into a fish tank passes through (4, 11), where x is minutes and y is liters. The rate is 11 ÷ 4 = 2.75 liters per minute. The equation is y = 2.75x. After 9 minutes the tank holds 2.75 × 9 = 24.75 liters.
 
 Pay attention to which quantity sits on which axis. If distance is on the y-axis and time on the x-axis, the slope is distance per unit of time. Swap the axes and the slope becomes time per unit of distance, which is the reciprocal: 0.25 km per minute turns into 4 minutes per km.
 
@@ -71,7 +71,7 @@ On one set of axes, the steeper line has the greater unit rate. But be careful w
 
 ## Common mistakes
 
-- Reading one point as the rate. The point (2, 30) means $30 for 2 hours, which is $15 per hour.
+- Reading one point as the rate. The point (3, 36) means $36 for 3 hours, which is $12 per hour.
 - Dividing the wrong way. km per minute is km ÷ minutes, not minutes ÷ km.
 - Calling any straight line proportional. It must also pass through (0, 0).
 - Comparing how steep two graphs look when their scales are different.

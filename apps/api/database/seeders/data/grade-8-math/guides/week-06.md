@@ -66,7 +66,7 @@ So a dilated figure is usually **not** congruent to the original: same shape, di
 2. Multiply both counts by the scale factor.
 3. Start at the center and count out the new distances.
 
-**Try it.** Center P(−1, −2), point Q(1, −1), scale factor 3. Q is 2 right and 1 up from P. Times 3: 6 right and 3 up. From P that lands at (−1 + 6, −2 + 3) = (5, 1). Check: (5, 1) is on the ray from P through Q, three times as far out.
+**Try it.** Center P(−1, −2), point Q(2, −1), scale factor 3. Q is 3 right and 1 up from P. Times 3: 9 right and 3 up. From P that lands at (−1 + 9, −2 + 3) = (8, 1). Check: (8, 1) is on the ray from P through Q, three times as far out.
 
 **Watch out.** Three mistakes come up again and again.
 

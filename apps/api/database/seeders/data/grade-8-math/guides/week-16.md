@@ -23,11 +23,11 @@
 
 ## Two equations, one answer
 
-In Unit 3 you saw that every point on the line y = 2x − 1 is a solution of that equation: (0, −1), (1, 1), (2, 3) and so on. The line y = −x + 5 has its own solutions: (0, 5), (1, 4), (2, 3)...
+In Unit 3 you saw that every point on the line y = 3x − 2 is a solution of that equation: (0, −2), (1, 1), (2, 4) and so on. The line y = −x + 6 has its own solutions: (0, 6), (1, 5), (2, 4)...
 
-Look at both lists. Only (2, 3) is in both. When we ask for a pair that works in **both** equations at once, we have a **system**, and (2, 3) is its solution. On a graph it is the point where the two lines cross.
+Look at both lists. Only (2, 4) is in both. When we ask for a pair that works in **both** equations at once, we have a **system**, and (2, 4) is its solution. On a graph it is the point where the two lines cross.
 
-**Check a solution in both equations.** For (2, 3): 2 · 2 − 1 = 3 ✓ and −2 + 5 = 3 ✓. The point (1, 1) works in the first equation but gives 4 in the second, so it is not a solution of the system.
+**Check a solution in both equations.** For (2, 4): 3 · 2 − 2 = 4 ✓ and −2 + 6 = 4 ✓. The point (0, −2) works in the first equation but gives 6 in the second, so it is not a solution of the system.
 
 ## Solving by graphing
 

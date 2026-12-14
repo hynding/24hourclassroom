@@ -64,7 +64,7 @@ To compare two functions, find the same facts for each one:
 
 Club 1's rate is (52 − 20) ÷ 4 = $8 per session, with a $20 start. Club 2 charges $6 per session with a $32 start. Club 1 starts cheaper but grows faster. They are equal when 20 + 8x = 32 + 6x, so 2x = 12 and x = 6 sessions ($68 each). For fewer than 6 sessions Club 1 is cheaper; for more than 6, Club 2 is.
 
-**Common mistake.** Reading a rate from a table with steps bigger than 1. If x goes 0, 2, 4, 6 and y goes 25, 31, 37, 43, the output grows $6 for every **2** inputs, so the rate is 6 ÷ 2 = 3, not 6.
+**Common mistake.** Reading a rate from a table with steps bigger than 1. If x goes 0, 2, 4, 6 and y goes 18, 26, 34, 42, the output grows 8 for every **2** inputs, so the rate is 8 ÷ 2 = 4, not 8.
 
 ## For grown-ups at home
 

@@ -60,13 +60,13 @@
 ## Quick practice (answers at the end)
 
 1. On a plot of hours of sleep and reaction time, the points fall to the right in a narrow straight band. Describe the association.
-2. A fitted line for weeks x and savings y (dollars) is y = 15x + 40. What does the 15 mean? What does the 40 mean?
+2. A fitted line for weeks x and savings y (dollars) is y = 12x + 30. What does the 12 mean? What does the 30 mean?
 3. Use the line in question 2 to predict savings after 10 weeks.
-4. After 6 weeks, Lucía had saved $120. Is she above or below the line, and by how much?
+4. After 6 weeks, Lucía had saved $95. Is she above or below the line, and by how much?
 5. In a survey, 32 of 40 club members and 30 of 60 non-members said they like puzzles. Find both percents. Is there an association?
 6. True or false: if a fitted line has a positive slope, the data show a positive association.
 
-*Answers:* (1) A strong, negative, linear association: more sleep tends to go with a shorter reaction time. (2) About $15 more saved each week; $40 saved at week 0, the starting amount. (3) 15 × 10 + 40 = $190. (4) The line predicts 15 × 6 + 40 = $130, so she is $10 below the line. (5) 32 ÷ 40 = 80% and 30 ÷ 60 = 50%; yes, the percents are quite different, so club membership and liking puzzles are associated. (6) True.
+*Answers:* (1) A strong, negative, linear association: more sleep tends to go with a shorter reaction time. (2) About $12 more saved each week; $30 saved at week 0, the starting amount. (3) 12 × 10 + 30 = $150. (4) The line predicts 12 × 6 + 30 = $102, so she is $7 below the line. (5) 32 ÷ 40 = 80% and 30 ÷ 60 = 50%; yes, the percents are quite different, so club membership and liking puzzles are associated. (6) True.
 
 ## What comes next
 

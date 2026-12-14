@@ -31,7 +31,7 @@ Now draw a second slope triangle somewhere else on the line, bigger or smaller. 
 
 Similar triangles have equal side length quotients. So **vertical side ÷ horizontal side** gives the same number for every slope triangle on the line. That number is the **slope**.
 
-**Try it.** On one line, a slope triangle goes 4 across and 3 up. Another goes 8 across and 6 up. Both give 3 ÷ 4 = 6 ÷ 8 = 0.75. The slope is 3/4.
+**Try it.** On one line, a slope triangle goes 4 across and 3 up. Another goes 12 across and 9 up. Both give 3 ÷ 4 = 9 ÷ 12 = 0.75. The slope is 3/4.
 
 ## Reading a slope from a graph
 
@@ -59,7 +59,7 @@ That is the equation of the line. A point is on the line exactly when its coordi
 - Is (9, 14) on it? (5/3) × 9 = 15, not 14. No.
 - What is y when x = 12? (5/3) × 12 = 20, so (12, 20).
 
-**Try it.** The line y = 2.5x goes through (1, 2.5): on a line through the origin, the slope is the y-value when x = 1. Other points: (2, 5), (4, 10), (−2, −5).
+**Try it.** The line y = 3.5x goes through (1, 3.5): on a line through the origin, the slope is the y-value when x = 1. Other points: (2, 7), (4, 14), (−2, −7).
 
 ## Watch out
 
@@ -77,10 +77,10 @@ Look for slopes around you: a wheelchair ramp, a driveway, a staircase. Measure 
 1. A slope triangle on a line goes 10 across and 4 up. What is the slope?
 2. Which is steeper: a line with slope 3/5 or a line with slope 0.7?
 3. Write an equation for the line through (0, 0) and (4, 3).
-4. Is (10, 25) on the line y = 2.5x?
+4. Is (10, 32) on the line y = 3.2x?
 5. A line through the origin passes through (6, 9). What is y when x = 4?
 
-*Answers:* (1) 4 ÷ 10 = 0.4, or 2/5. (2) 3/5 = 0.6, so the line with slope 0.7 is steeper. (3) y = (3/4)x, or y = 0.75x. (4) Yes: 2.5 × 10 = 25. (5) The slope is 9 ÷ 6 = 1.5, so y = 1.5 × 4 = 6.
+*Answers:* (1) 4 ÷ 10 = 0.4, or 2/5. (2) 3/5 = 0.6, so the line with slope 0.7 is steeper. (3) y = (3/4)x, or y = 0.75x. (4) Yes: 3.2 × 10 = 32. (5) The slope is 9 ÷ 6 = 1.5, so y = 1.5 × 4 = 6.
 
 ---
 

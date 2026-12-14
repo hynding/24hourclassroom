@@ -77,11 +77,11 @@ Ask your teen to "teach" you one rule, such as the 90° counterclockwise rule, a
 
 1. Translate (−2, 6) by (x, y) → (x + 5, y − 8).
 2. Reflect (7, −3) across the x-axis.
-3. Rotate (2, 5) by 180° around the origin.
-4. Rotate (2, 5) by 90° counterclockwise around the origin.
+3. Rotate (6, 1) by 180° around the origin.
+4. Rotate (6, 1) by 90° counterclockwise around the origin.
 5. Reflect (1, 4) across the y-axis, then translate the image 3 units right. Where does it end?
 
-*Answers:* (1) (3, −2). (2) (7, 3). (3) (−2, −5). (4) (−5, 2). (5) (−1, 4) after the reflection, then (2, 4).
+*Answers:* (1) (3, −2). (2) (7, 3). (3) (−6, −1). (4) (−1, 6). (5) (−1, 4) after the reflection, then (2, 4).
 
 ---
 

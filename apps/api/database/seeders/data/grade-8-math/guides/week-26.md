@@ -14,10 +14,10 @@
 
 | Word | What it means |
 |---|---|
-| Scientific notation | A number written as a first factor at least 1 and less than 10, times a power of 10, like 5.2 × 10⁷. |
+| Scientific notation | A number written as a first factor at least 1 and less than 10, times a power of 10, like 4.7 × 10⁷. |
 | First factor | The number in front of the power of 10. In scientific notation it is at least 1 and less than 10. |
-| Standard form | A number written with ordinary digits, like 52,000,000. |
-| Estimate | A rounded value that is close enough to be useful, like 3 × 10⁸ for 331,000,000. |
+| Standard form | A number written with ordinary digits, like 47,000,000. |
+| Estimate | A rounded value that is close enough to be useful, like 5 × 10⁷ for 48,600,000. |
 | Micrometer | One millionth of a meter, 10⁻⁶ m. |
 
 ## Why scientists use it
@@ -33,38 +33,38 @@ Scientific notation packs each number into two parts: a **first factor** that ho
 
 Put a decimal point right after the first nonzero digit. Then count how many places the decimal point moved to get there.
 
-**Example.** 52,000,000. The decimal point starts at the end. Moving it to sit between the 5 and the 2 takes 7 jumps. So 52,000,000 = **5.2 × 10⁷**.
+**Example.** 47,000,000. The decimal point starts at the end. Moving it to sit between the 4 and the 7 takes 7 jumps. So 47,000,000 = **4.7 × 10⁷**.
 
-Do not just count zeros: 52,000,000 has six zeros, but the 2 moves past the decimal point too. Check by multiplying back: 5.2 × 10,000,000 = 52,000,000.
+Do not just count zeros: 47,000,000 has six zeros, but the 7 moves past the decimal point too. Check by multiplying back: 4.7 × 10,000,000 = 47,000,000.
 
 ## Writing a small number
 
 For a number between 0 and 1, the exponent is **negative**. Count how many places the decimal point moves to the right to land just after the first nonzero digit.
 
-**Example.** 0.00036. The decimal point moves 4 places to land after the 3, so 0.00036 = **3.6 × 10⁻⁴**. A quick check: the 3 is in the fourth place after the decimal point.
+**Example.** 0.00029. The decimal point moves 4 places to land after the 2, so 0.00029 = **2.9 × 10⁻⁴**. A quick check: the 2 is in the fourth place after the decimal point.
 
 **Going back.** 7.1 × 10⁻³ means 7.1 ÷ 1,000 = **0.0071**. 3.2 × 10⁵ means 3.2 × 100,000 = **320,000**.
 
-**Is it in scientific notation?** 12 × 10⁴ and 0.6 × 10⁻² have correct values, but their first factors are not between 1 and 10. Fix them by moving one factor of 10: 12 × 10⁴ = 1.2 × 10¹ × 10⁴ = **1.2 × 10⁵**, and 0.6 × 10⁻² = 6 × 10⁻¹ × 10⁻² = **6 × 10⁻³**.
+**Is it in scientific notation?** 15 × 10⁴ and 0.6 × 10⁻² have correct values, but their first factors are not between 1 and 10. Fix them by moving one factor of 10: 15 × 10⁴ = 1.5 × 10¹ × 10⁴ = **1.5 × 10⁵**, and 0.6 × 10⁻² = 6 × 10⁻¹ × 10⁻² = **6 × 10⁻³**.
 
 ## Number lines and comparing
 
-On a number line from 0 to 1 × 10⁹ split into 10 equal parts, each part is **1 × 10⁸**. A point 7 parts from 0 is at 7 × 10⁸, which is 700,000,000.
+On a number line from 0 to 1 × 10⁶ split into 10 equal parts, each part is **1 × 10⁵**. A point 3 parts from 0 is at 3 × 10⁵, which is 300,000.
 
 To **compare** two positive numbers in scientific notation, look at the **exponents first**. The greater exponent wins, no matter what the first factors are. Only when the exponents match do you compare the first factors.
 
 - 2.3 × 10⁵ is greater than 9.9 × 10⁴, because 10⁵ beats 10⁴.
-- 2.1 × 10⁻⁵ is greater than 4.5 × 10⁻⁶, because −5 is greater than −6. As decimals: 0.000021 versus 0.0000045.
+- 1.2 × 10⁻⁶ is greater than 3.8 × 10⁻⁷, because −6 is greater than −7. As decimals: 0.0000012 versus 0.00000038.
 
 **Watch out.** With negative exponents, the exponent closer to zero is the larger number. 10⁻³ is much bigger than 10⁻⁷.
 
 ## Estimating and "how many times as large"
 
-An estimate keeps **one nonzero digit** and the right power of 10. The 2020 Census counted about 331,000,000 people in the United States. Round to 300,000,000 and write it as **3 × 10⁸**.
+An estimate keeps **one nonzero digit** and the right power of 10. The 2020 Census counted about 39,500,000 people in California. Round to 40,000,000 and write it as **4 × 10⁷**.
 
-To find **how many times as large**, divide. A human hair is about 1 × 10⁻⁴ m wide, and a flu virus is about 1 × 10⁻⁷ m across. 10⁻⁴ ÷ 10⁻⁷ = 10³, so the hair is about **1,000 times** as wide.
+To find **how many times as large**, divide. A sheet of paper is about 1 × 10⁻⁴ m thick, and the wall of a soap bubble is about 1 × 10⁻⁶ m thick. 10⁻⁴ ÷ 10⁻⁶ = 10², so the paper is about **100 times** as thick.
 
-**Try it.** A red blood cell is about 8 × 10⁻⁶ m across and a bacterium about 2 × 10⁻⁶ m long. The powers of 10 match, so compare the first factors: 8 ÷ 2 = 4. The cell is about **4 times** as big.
+**Try it.** A mosquito is about 6 × 10⁻³ m long and a flea about 2 × 10⁻³ m. The powers of 10 match, so compare the first factors: 6 ÷ 2 = 3. The mosquito is about **3 times** as long.
 
 ## For grown-ups at home
 

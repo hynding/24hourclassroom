@@ -45,7 +45,7 @@ On a graph, the initial value is where the line crosses the vertical axis. For t
 
 Example: a graph of a food truck's total cost passes through (0, 50) and (4, 110), where x is hours of catering and y is dollars. Initial value: $50, a flat booking fee. Rate: (110 − 50) ÷ (4 − 0) = 60 ÷ 4 = 15 dollars per hour. Equation: y = 15x + 50.
 
-**Watch out.** If the marked points are 2 units apart, the change between them is not the rate. A rise of 10 over 2 visits is 5 per visit.
+**Watch out.** If the marked points are 3 units apart, the change between them is not the rate. A rise of 12 over 3 hours is 4 per hour.
 
 ## Reading m and b from a table
 
@@ -71,8 +71,8 @@ To graph y = mx + b quickly, plot (0, b), then use the slope: for y = 3x − 2, 
 
 - Swapping m and b. In "a $12 fee plus $4 per ticket", the rate (4) multiplies x and the fee (12) is added: y = 4x + 12.
 - Reading the first table entry as the initial value when the table does not start at x = 0.
-- Dividing the total by x to get the rate. (60 ÷ 8 mixes in the starting amount; use the change.)
-- Writing y = 2(x − 3) for "3 units down". That means y = 2x − 6, which is 6 units down.
+- Dividing the total by x to get the rate. (110 ÷ 4 mixes in the starting amount; use the change.)
+- Writing y = 4(x − 1) for "1 unit down". That means y = 4x − 4, which is 4 units down.
 
 ## For grown-ups at home
 
