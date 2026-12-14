@@ -84,7 +84,7 @@ Good questions to ask yourself:
 
 - Dividing the error by the measured value instead of the actual value.
 - Reporting a negative percent error.
-- Adding percents that happen one after another: up 20% and then down 20% is a 4% decrease (1.2 × 0.8 = 0.96), not 0%.
+- Adding percents that happen one after another: up 30% and then down 30% is a 9% decrease (1.3 × 0.7 = 0.91), not 0%.
 - Rounding in the middle of a problem. Keep the full values and round only at the end.
 
 ## For grown-ups at home

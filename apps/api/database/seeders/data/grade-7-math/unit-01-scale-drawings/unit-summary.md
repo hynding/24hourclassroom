@@ -45,7 +45,7 @@
 - Thinking angles change. A 30° angle stays 30° in every scaled copy.
 - Multiplying area by the scale factor once. Scale factor 3 makes the area 9 times as large.
 - Mixing up the direction. From a big original to a smaller copy, the scale factor is less than 1.
-- Forgetting units. 1 : 100 and a 6 cm wall give 600 cm, which is 6 m, not 600 m.
+- Forgetting units. 1 : 100 and a 7 cm wall give 700 cm, which is 7 m, not 700 m.
 - Multiplying a drawing length by the new scale when redrawing. Find the actual length first.
 
 ## Quick practice (answers at the end)

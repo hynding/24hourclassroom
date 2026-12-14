@@ -7,7 +7,7 @@
 
 - Read and write **inequalities** with the symbols ≤ and ≥ and the words "less than" and "greater than".
 - Show every solution of an inequality on a number line with an **open** or **filled** circle.
-- Solve inequalities like 3x + 2 ≥ 14, and know when the direction of the sign must flip.
+- Solve inequalities like 5x − 3 ≥ 12, and know when the direction of the sign must flip.
 - Write inequalities for real limits, like a budget or a goal, and make sense of the solutions.
 
 ## Words to know
@@ -82,10 +82,10 @@ Look for limits in daily life together: a phone's storage, a speed limit, a bag'
 1. Write an inequality: a ride requires riders to be at least 48 inches tall.
 2. Describe the number line for "x is greater than −1".
 3. Solve 4x + 9 ≤ 33.
-4. Solve −3x − 2 ≥ 10.
+4. Solve −3x − 2 ≥ 13.
 5. A phone has 20 GB free. Each song uses 0.008 GB, and Rami already wants to keep 4 GB free for photos. Write an inequality for the number of songs, s, and find the greatest number he can download.
 
-*Answers:* (1) h ≥ 48. (2) An open circle at −1, shaded to the right. (3) 4x ≤ 24, so x ≤ 6. (4) −3x ≥ 12, so x ≤ −4 (the sign flips). (5) 0.008s + 4 ≤ 20, so 0.008s ≤ 16 and s ≤ 2,000: at most 2,000 songs.
+*Answers:* (1) h ≥ 48. (2) An open circle at −1, shaded to the right. (3) 4x ≤ 24, so x ≤ 6. (4) −3x ≥ 15, so x ≤ −5 (the sign flips). (5) 0.008s + 4 ≤ 20, so 0.008s ≤ 16 and s ≤ 2,000: at most 2,000 songs.
 
 ---
 

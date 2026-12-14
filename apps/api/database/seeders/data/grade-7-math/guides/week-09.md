@@ -42,11 +42,11 @@ A parallelogram's area is base × height: **πr × r = πr²**. The more wedges 
 
 **Example 1.** A round tabletop has a radius of 4 feet. A = π · 4² = π · 16 = **16π square feet**. With 3.14, that is 3.14 × 16 = **50.24 square feet**.
 
-**Example 2: given the diameter.** A round mouse pad is 20 cm across. First halve the diameter: r = 10 cm. A = π · 10² = **100π cm²**, about 314 cm². Using 20 as the radius would give 400π, four times too much.
+**Example 2: given the diameter.** A round placemat is 40 cm across. First halve the diameter: r = 20 cm. A = π · 20² = **400π cm²**, about 1,256 cm². Using 40 as the radius would give 1,600π, four times too much.
 
 **Example 3: given the circumference.** A circle has a circumference of 18π m. Then d = 18 m and r = 9 m, so A = π · 81 = **81π m²**.
 
-**Square first, then multiply.** In πr², only the radius is squared. For r = 5, find 5² = 25, then 25π. Squaring is not doubling: 5² is 25, not 10.
+**Square first, then multiply.** In πr², only the radius is squared. For r = 4, find 4² = 16, then 16π. Squaring is not doubling: 4² is 16, not 8.
 
 ## Parts of circles
 
@@ -65,7 +65,7 @@ Ask: is the question about **covering the inside** or **going around the edge**?
 
 Doubling the radius doubles the circumference but makes the area **4 times** as large, because both r's in r · r double. That is why one pizza 16 inches across has 4 times the area of one pizza 8 inches across.
 
-**Try it.** A round pond has a radius of 10 m. How much fencing goes around it, and how much surface does it have? (Answer: fencing 20π ≈ 62.8 m; surface 100π ≈ 314 m².)
+**Try it.** A round pond has a radius of 11 m. How much fencing goes around it, and how much surface does it have? (Answer: fencing 22π ≈ 69.1 m; surface 121π ≈ 379.9 m².)
 
 ## Watch out for
 
@@ -79,13 +79,13 @@ Trace a round lid on grid paper and count the squares inside, putting partial sq
 
 ## Check yourself
 
-1. Find the area of a circle with radius 3 m, in terms of π.
+1. Find the area of a circle with radius 15 m, in terms of π.
 2. Find the area of a circle with diameter 18 in, using 3.14.
-3. A circle has a circumference of 12π cm. What is its area?
-4. Find the area of a half circle with radius 8 ft, in terms of π.
+3. A circle has a circumference of 34π cm. What is its area?
+4. Find the area of a half circle with radius 14 ft, in terms of π.
 5. Is the length of a fence around a round garden an area or a circumference?
 
-*Answers:* (1) 9π m². (2) r = 9, so 3.14 × 81 = 254.34 in². (3) r = 6, so 36π cm². (4) 64π ÷ 2 = 32π ft². (5) Circumference: it goes around the edge.
+*Answers:* (1) 225π m². (2) r = 9, so 3.14 × 81 = 254.34 in². (3) r = 17, so 289π cm². (4) 196π ÷ 2 = 98π ft². (5) Circumference: it goes around the edge.
 
 ---
 

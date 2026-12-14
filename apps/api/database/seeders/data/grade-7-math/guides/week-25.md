@@ -71,13 +71,13 @@ Cut drinking straws or strips of paper into lengths like 3, 4, 6 and 9 inches. A
 ## Check yourself
 
 1. Can 5 cm, 9 cm and 15 cm make a triangle?
-2. Two sides are 12 cm and 5 cm. Give the range for the third side.
+2. Two sides are 14 cm and 6 cm. Give the range for the third side.
 3. How many triangles have angles of 35°, 55° and 90°?
 4. How many triangles have angles of 70°, 70° and 50° and a 6 cm side between the two 70° angles?
 5. How many triangles have angles of 95° and 85° and some third angle?
 6. Why can't four side lengths fix one quadrilateral?
 
-*Answers:* (1) No: 5 + 9 = 14, less than 15. (2) More than 7 cm and less than 17 cm. (3) Many: the angles add to 180°, but the size is not fixed. (4) Exactly one: two angles and the included side. (5) None: 95 + 85 = 180 leaves 0° for the third angle. (6) The frame can lean, so the angles can change while the sides stay the same.
+*Answers:* (1) No: 5 + 9 = 14, less than 15. (2) More than 8 cm and less than 20 cm. (3) Many: the angles add to 180°, but the size is not fixed. (4) Exactly one: two angles and the included side. (5) None: 95 + 85 = 180 leaves 0° for the third angle. (6) The frame can lean, so the angles can change while the sides stay the same.
 
 ---
 

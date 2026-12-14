@@ -82,7 +82,7 @@ A tortoise at the zoo crawls 1/4 of a meter in 1/10 of a minute. Its speed is
 
 Check: 10 tenths of a minute make a whole minute, and 10 × 1/4 = 2.5 meters.
 
-On a graph, a point like (1/2, 4) means "4 for half a unit", so a whole unit gives 8. k = 4 ÷ 1/2 = 8.
+On a graph, a point like (1/2, 5) means "5 for half a unit", so a whole unit gives 10. k = 5 ÷ 1/2 = 10.
 
 **Try it.** A recipe uses 2/3 cup of oats for every 1/3 cup of honey. How many cups of oats per cup of honey? (2/3) ÷ (1/3) = 2.
 

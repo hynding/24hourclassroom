@@ -77,14 +77,14 @@ Always check: 20% of 80 is 16, and 80 − 16 = 64. Yes.
 
 ## Why the percents do not "undo"
 
-Going from 40 to 50 is a 25% increase (10 ÷ 40). Going back from 50 to 40 is only a 20% decrease (10 ÷ 50). The change is 10 both times, but the original amount is different. In the same way, up 50% and then down 50% does not get you back: 100 → 150 → 75.
+Going from 40 to 50 is a 25% increase (10 ÷ 40). Going back from 50 to 40 is only a 20% decrease (10 ÷ 50). The change is 10 both times, but the original amount is different. In the same way, up 40% and then down 40% does not get you back: 100 → 140 → 84.
 
 ## Common mistakes
 
 - Dividing by the new amount instead of the original. The percent change always compares with the "before" amount.
-- Adding the percent as dollars: 25% more than $48 is not $73.
-- Finding the original after a 30% increase by taking 30% off the new amount. 26 − 30% of 26 is not the original, because the 30% was of the original, not of 26. Divide by 1.3 instead.
-- Writing a decrease multiplier as 0.15 for "15% less". What is left is 85%, so use 0.85.
+- Adding the percent as dollars: 25% more than $64 is not $89.
+- Finding the original after a 30% increase by taking 30% off the new amount. 39 − 30% of 39 is not the original, because the 30% was of the original, not of 39. Divide by 1.3 instead.
+- Writing a decrease multiplier as 0.35 for "35% less". What is left is 65%, so use 0.65.
 
 ## For grown-ups at home
 
@@ -94,11 +94,11 @@ Prices, game stats and screen time are full of percent changes. When you see "20
 
 1. What single number do you multiply by to increase an amount by 6%?
 2. A keyboard cost $150 and is now $180. What is the percent increase?
-3. A team scored 80 goals last season and 15% fewer this season. How many goals this season?
+3. A team scored 90 goals last season and 10% fewer this season. How many goals this season?
 4. After a 25% increase, a jar holds 45 marbles. How many did it hold before?
 5. True or false: a decrease from 80 to 60 is a 25% decrease.
 
-*Answers:* (1) 1.06. (2) 30 ÷ 150 = 0.2 = 20%. (3) 0.85 × 80 = 68 goals. (4) 1.25x = 45, so x = 36. (5) True: 20 ÷ 80 = 0.25.
+*Answers:* (1) 1.06. (2) 30 ÷ 150 = 0.2 = 20%. (3) 0.9 × 90 = 81 goals. (4) 1.25x = 45, so x = 36. (5) True: 20 ÷ 80 = 0.25.
 
 ---
 

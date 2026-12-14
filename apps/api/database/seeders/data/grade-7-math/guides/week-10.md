@@ -16,7 +16,7 @@
 | Word | What it means |
 |---|---|
 | Unit rate | How much of one quantity goes with 1 of the other, like 4 miles per 1 hour. |
-| Complex fraction | A fraction with a fraction in its numerator, denominator or both, like (2/3)/(1/6). |
+| Complex fraction | A fraction with a fraction in its numerator, denominator or both, like (3/8)/(1/4). |
 | Reciprocal | The number you multiply by to get 1. The reciprocal of 3/4 is 4/3. |
 | Constant of proportionality | The k in y = kx: the unit rate that links the two quantities. |
 | Scale factor (for a recipe) | The number you multiply every amount by to make more or less. |
@@ -86,13 +86,13 @@ A fraction constant can be written as a decimal by dividing. y = (5/4)x is the s
 ## Common mistakes
 
 - Dividing the wrong way. "Miles per hour" means miles ÷ hours, not hours ÷ miles.
-- Multiplying the two fractions instead of dividing. (2/3) × (1/6) is not a rate.
-- Adding a fixed amount instead of scaling: half as much again of 3/4 pound is 3/4 + 3/8, not 3/4 + 1/2.
-- Reading 7/4 as 7.4. A fraction bar means divide: 7 ÷ 4 = 1.75.
+- Multiplying the two fractions instead of dividing. (3/8) × (1/4) is not a rate.
+- Adding a fixed amount instead of scaling: half as much again of 2/5 pound is 2/5 + 1/5, not 2/5 + 1/2.
+- Reading 11/4 as 11.4. A fraction bar means divide: 11 ÷ 4 = 2.75.
 
 ## For grown-ups at home
 
-Cooking is the best practice for this week. Pick a recipe and ask your teen to rescale it for a different number of people, saying the factor out loud first ("we need 3/2 of everything"). On a walk or drive, ask: "We went 3/4 mile in 1/4 hour; what is that per hour?"
+Cooking is the best practice for this week. Pick a recipe and ask your teen to rescale it for a different number of people, saying the factor out loud first ("we need 3/2 of everything"). On a walk or drive, ask: "We went 5/6 mile in 1/3 hour; what is that per hour?"
 
 ## Check yourself
 

@@ -22,7 +22,7 @@
 | Multiply by k | Find a missing y | k = 4.5, x = 8: y = 36 |
 | Divide by k | Find a missing x | k = 4.5, y = 54: x = 12 |
 | Write y = kx | Turn words into an equation | "40 words per minute": w = 40m |
-| Use the reciprocal | Write the second equation | y = 1.25x gives x = 0.8y |
+| Use the reciprocal | Write the second equation | y = 1.6x gives x = 0.625y |
 | Doubling and zero tests | Is a situation proportional? | $5 to enter plus $2 a game: 0 games cost $5, no |
 | Read (1, k) | k from a graph | Line through (1, 2.2): k = 2.2 |
 | Divide fractions | Unit rate from fractions | 3/8 mile in 1/4 hour: (3/8) ÷ (1/4) = 1.5 miles per hour |

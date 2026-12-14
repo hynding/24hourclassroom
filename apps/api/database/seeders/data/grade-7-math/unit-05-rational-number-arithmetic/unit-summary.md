@@ -49,7 +49,7 @@
 - Mixing up the rules: −4 + (−6) = −10, but (−4) · (−6) = 24.
 - Adding before multiplying: −3 + 4 · (−2) is −3 + (−8) = −11.
 - Dividing by the wrong sign when solving: in −6x = 42, divide by −6, so x = −7.
-- Forgetting to say what a sign means. A rate of −2.9 °F per hour means the temperature *fell* 2.9 degrees each hour.
+- Forgetting to say what a sign means. A rate of −1.6 °F per hour means the temperature *fell* 1.6 degrees each hour.
 
 ## Quick practice (answers at the end)
 

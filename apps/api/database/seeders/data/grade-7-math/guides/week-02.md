@@ -75,11 +75,11 @@ Look at a map app together and find its scale bar. Pick two places you know and 
 
 1. A rectangle has an area of 12 square units. What is the area of a scaled copy with scale factor 4?
 2. A copy's area is 9 times the original's. What is the scale factor?
-3. On a plan with the scale 1 cm represents 5 m, a pool is 5 cm long. How long is the real pool?
+3. On a plan with the scale 1 cm represents 5 m, a pool is 6 cm long. How long is the real pool?
 4. With the same scale, how long is the drawing of a 35 m fence?
 5. A patio drawn 2 cm by 5 cm at 1 cm represents 3 m. What is the actual area?
 
-*Answers:* (1) 12 × 4 × 4 = 192 square units. (2) 3, because 3 × 3 = 9. (3) 5 × 5 = 25 m. (4) 35 ÷ 5 = 7 cm. (5) The patio is 6 m by 15 m, so 90 m².
+*Answers:* (1) 12 × 4 × 4 = 192 square units. (2) 3, because 3 × 3 = 9. (3) 6 × 5 = 30 m. (4) 35 ÷ 5 = 7 cm. (5) The patio is 6 m by 15 m, so 90 m².
 
 ---
 

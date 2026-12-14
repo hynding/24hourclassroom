@@ -72,8 +72,8 @@ A probability also tells you what to **expect** over many trials. Multiply the p
 ## Watch out for
 
 - **Thinking past results change the next trial.** A coin that just came up heads four times still has a 1/2 chance of heads next time.
-- **Dividing by the wrong total.** Divide by all the outcomes, not by "the other ones." With 3 blue and 5 other sections, blue is 3/8, not 3/5.
-- **Calling a likely event certain.** 0.95 is very likely, but it is not 1.
+- **Dividing by the wrong total.** Divide by all the outcomes, not by "the other ones." With 2 blue and 7 other sections, blue is 2/9, not 2/7.
+- **Calling a likely event certain.** 0.97 is very likely, but it is not 1.
 
 ## For grown-ups at home
 

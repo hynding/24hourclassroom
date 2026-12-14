@@ -22,8 +22,8 @@
 | Divide by π | Diameter from a circumference | C = 40.82 ft: d = 40.82 ÷ 3.14 = 13 ft |
 | One turn = one circumference | Rolling wheels | d = 30 cm, 20 turns: 600π ≈ 1,884 cm |
 | Half of C plus the diameter | Perimeter of a half circle | d = 12: 6π + 12 |
-| A = πr² | Area from a radius | r = 6: 36π ≈ 113.04 |
-| Radius first, then square | Area from a diameter or circumference | C = 22π: r = 11, A = 121π |
+| A = πr² | Area from a radius | r = 3.5: 12.25π ≈ 38.47 |
+| Radius first, then square | Area from a diameter or circumference | C = 34π: r = 17, A = 289π |
 | Divide the whole circle | Half or quarter circles | Quarter, r = 12: 144π ÷ 4 = 36π |
 | Subtract the hole | Rings | Radii 7 and 2: 49π − 4π = 45π |
 | Split and add | Shapes made of rectangles and half circles | 10 by 8 rectangle with a half circle on an 8 side: 80 + 8π |
@@ -47,7 +47,7 @@
 - **Using the diameter as the radius.** It doubles a circumference and makes an area 4 times too big.
 - **Using the radius in C = πd.** That gives half the circumference.
 - **Mixing up 2πr and πr².** Ask: around the edge, or covering the inside?
-- **Not squaring, or doubling instead of squaring.** 7² is 49, not 14.
+- **Not squaring, or doubling instead of squaring.** 13² is 169, not 26.
 - **Forgetting the straight edge** of a half circle, or forgetting to take half of the curved part.
 - **Subtracting radii in a ring.** Find each area first, then subtract.
 - **Thinking area doubles** when the radius doubles. It is 4 times as large.
@@ -56,15 +56,15 @@
 ## Practice set
 
 1. A circle has a diameter of 26 m. Find its radius and its circumference in terms of π.
-2. Find the circumference of a circle with radius 15 cm, using 3.14.
-3. A round track for a toy car is 31.4 ft around. Using 3.14, what is its diameter?
+2. Find the circumference of a circle with radius 45 cm, using 3.14.
+3. A round track for a toy car is 34.54 ft around. Using 3.14, what is its diameter?
 4. Find the area of a circle with radius 2.5 in, in terms of π.
-5. A circle has a circumference of 16π yd. Find its area in terms of π.
+5. A circle has a circumference of 28π yd. Find its area in terms of π.
 6. Find the area of a quarter circle with radius 6 m, in terms of π.
 7. A round tablecloth has a radius of 1 m. A bigger one has a radius of 3 m. How many times as much cloth does the bigger one use?
 8. Do you need area or circumference to find how much lace goes around the edge of a round pillow? Why?
 
-*Answers:* (1) r = 13 m; C = 26π m. (2) 2 × 3.14 × 15 = 94.2 cm. (3) 31.4 ÷ 3.14 = 10 ft. (4) π · 2.5² = 6.25π in². (5) d = 16, r = 8, so A = 64π yd². (6) 36π ÷ 4 = 9π m². (7) π against 9π: 9 times as much. (8) Circumference: lace goes around the edge, a length.
+*Answers:* (1) r = 13 m; C = 26π m. (2) 2 × 3.14 × 45 = 282.6 cm. (3) 34.54 ÷ 3.14 = 11 ft. (4) π · 2.5² = 6.25π in². (5) d = 28, r = 14, so A = 196π yd². (6) 36π ÷ 4 = 9π m². (7) π against 9π: 9 times as much. (8) Circumference: lace goes around the edge, a length.
 
 ---
 
