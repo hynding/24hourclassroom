@@ -778,7 +778,7 @@ Math. Fraction answers that are not whole numbers are multiple choice; no π,
 and negative numbers only from Unit 7 (no signed arithmetic, which is
 Grade 7).
 
-## Seeded middle-school science (Grade 8 Science)
+## Seeded middle-school science (Grade 7 and Grade 8 Science)
 
 `Grade8ScienceSeeder` (`course:seed-grade-8-science`, slug `g8sci`, site
 slug `/courses/grade-8-science`, demo accounts `g8sci@example.com` /
@@ -799,6 +799,18 @@ come from U.S. government sources (NASA, NOAA, NIH, CDC, FDA, USDA, CPSC,
 NPS) and the Smithsonian; investigation data is invented and labelled as a
 class's own. Sound in air is 340 m/s throughout (NOAA's figure), Earth's
 tilt 23.4°, and the footers carry the NGSS trademark notice.
+
+`Grade7ScienceSeeder` (`course:seed-grade-7-science`, slug `g7sci`, site
+slug `/courses/grade-7-science`, demo accounts `g7sci@example.com` /
+`g7sci-student@example.com`, grade level `grade-7`) is the same kind of
+course in OpenSciEd's Grade 7 order (units 7.1–7.6): chemical reactions and
+matter, chemical reactions and energy (with the MS-ETS1 design standards),
+how the body uses food, photosynthesis and matter cycling, ecosystems and
+biodiversity, and Earth's resources and human impact. Molecule pictures
+carry a key and the same atoms on both sides of a reaction; cold packs are
+dissolving (a physical change), hand warmers a reaction; bodies and food
+are treated neutrally; climate facts are given as NASA and NOAA state them.
+It leads into Grade 8 Science.
 
 ## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
