@@ -778,6 +778,28 @@ Math. Fraction answers that are not whole numbers are multiple choice; no π,
 and negative numbers only from Unit 7 (no signed arithmetic, which is
 Grade 7).
 
+## Seeded middle-school science (Grade 8 Science)
+
+`Grade8ScienceSeeder` (`course:seed-grade-8-science`, slug `g8sci`, site
+slug `/courses/grade-8-science`, demo accounts `g8sci@example.com` /
+`g8sci-student@example.com`, subject `science`, grade level `grade-8`) is
+Grade 5 Science's kind of course at middle-school sizes (quizzes 12–18
+items, unit checks 18–25, guides of at least 600 words, two pictures per
+test) over NGSS middle-school performance expectations (`MS-PS2-2`,
+`MS-PS4-1`, `MS-ESS1-1`, `MS-LS3-2`, `MS-ETS1-1`...). Its six units follow
+the **sequence and standards** of OpenSciEd Middle School Grade 8 (units
+8.1–8.6, CC BY 4.0): contact forces and collisions, sound waves, forces at
+a distance, Earth in space, genetics, and natural selection and common
+ancestry, over 31 weeks. Only the sequence is taken: every article,
+investigation, picture and item is original writing (markers `24 Hour
+Classroom`, `CC BY 4.0`), no OpenSciEd text or media is copied, and every
+footer says OpenSciEd did not review or endorse the course. OpenSciEd's
+elementary and high-school units are non-commercial: never use them. Facts
+come from U.S. government sources (NASA, NOAA, NIH, CDC, FDA, USDA, CPSC,
+NPS) and the Smithsonian; investigation data is invented and labelled as a
+class's own. Sound in air is 340 m/s throughout (NOAA's figure), Earth's
+tilt 23.4°, and the footers carry the NGSS trademark notice.
+
 ## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
 `Grade3ReadingSeeder` (`course:seed-grade-3-reading`, slug `g3read`, site
