@@ -778,7 +778,7 @@ Math. Fraction answers that are not whole numbers are multiple choice; no π,
 and negative numbers only from Unit 7 (no signed arithmetic, which is
 Grade 7).
 
-## Seeded middle-school science (Grade 7 and Grade 8 Science)
+## Seeded middle-school science (Grade 6, Grade 7 and Grade 8 Science)
 
 `Grade8ScienceSeeder` (`course:seed-grade-8-science`, slug `g8sci`, site
 slug `/courses/grade-8-science`, demo accounts `g8sci@example.com` /
@@ -811,6 +811,19 @@ carry a key and the same atoms on both sides of a reaction; cold packs are
 dissolving (a physical change), hand warmers a reaction; bodies and food
 are treated neutrally; climate facts are given as NASA and NOAA state them.
 It leads into Grade 8 Science.
+
+`Grade6ScienceSeeder` (`course:seed-grade-6-science`, slug `g6sci`, site
+slug `/courses/grade-6-science`, demo accounts `g6sci@example.com` /
+`g6sci-student@example.com`, grade level `grade-6`) completes the set in
+OpenSciEd's Grade 6 order (units 6.1–6.6): light and how we see, thermal
+energy, weather, climate and the water cycle, plate tectonics and the rock
+cycle, natural hazards, and cells and body systems. Temperature and thermal
+energy stay distinct and "cold" never flows; light is about 300,000 km/s;
+Earth-history numbers follow the USGS time scale; hazard safety advice is
+quoted as USGS (ShakeAlert, "Drop, Cover, and Hold On"), NWS ("Turn Around
+Don't Drown") and Ready.gov give it, and ShakeAlert is never called a
+prediction; bodies are treated neutrally with no organ-system count. It
+leads into Grade 7 Science.
 
 ## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
