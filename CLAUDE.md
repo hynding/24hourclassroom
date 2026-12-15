@@ -47,8 +47,23 @@ directions. Add a case to one, add it to the other.
 
 **Theming.** The site owner picks layout (`rail`, the default: a left side
 panel; or `stacked`, a top header), palette
-(`noon|evening|slate|afternoon`), and typeset (`editorial|modern`) at
-`/admin/site-theme`. Stored in a single-row `site_settings` table beside the
+(`noon|evening|slate|afternoon` plus the grade-band looks below), and typeset
+(`editorial|modern|storybook|adventure|studio`) at `/admin/site-theme`.
+
+**Looks.** Every palette is also a *look* (`LOOKS` in `@24hc/shared`,
+`Palette::band()`/`typeset()`/`label()` in PHP, mirrored by
+`TaxonomyMirrorTest`): the palette with the typeset and grade band it was
+drawn for. K–2 Crayon Box and Night Sky (Storybook: Andika + Fredoka), 3–5
+Field Trip and Coral Reef (Adventure: Lexend + Baloo 2), 6–8 Graph Paper and
+Arcade (Studio: Atkinson Hyperlegible Next + Space Grotesk), 9–12 Noon,
+Study Hall, Slate, Afternoon, Evening. Fonts are OFL Latin subsets in
+`assets/fonts`. A look's palette file may also set a frame and **motif**
+(`--frame-background`, `--motif*`: a CSS-gradient pattern painted on
+`app-layout`'s `.shell`) and a **panel** (`--panel-*`, `--radius`): the page
+sits on a solid panel over the motif, and `theme-files.spec.ts` fails a
+motif without a solid panel, because a pattern behind text would undo the
+contrast checks. The a11y audit runs Noon, Evening, Crayon and Arcade by
+default, each with its look's typeset. Stored in a single-row `site_settings` table beside the
 site name, tagline, registration switch and announcement banner (edited at
 `/admin/site`, which also holds the per-teacher material file cap — kept out
 of the public config), all served as one config by `GET /api/site` (throttle-only —

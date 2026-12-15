@@ -88,6 +88,27 @@ test('the theme enums (Layout, Palette, Typeset) mirror the shared TypeScript ar
     }
 });
 
+test('every palette is a look whose band and typeset mirror LOOKS in the shared package', function () {
+    $shared = file_get_contents(base_path('../../packages/shared/src/index.ts'));
+
+    expect(preg_match('/export const LOOKS:.*?\];/s', $shared, $m))->toBe(1, 'LOOKS const array not found in packages/shared');
+    preg_match_all("/\\{ value: '([^']+)', label: '([^']+)', band: '([^']+)', typeset: '([^']+)'/", $m[0], $rows, PREG_SET_ORDER);
+
+    $ts = [];
+    foreach ($rows as [, $value, $label, $band, $typeset]) {
+        $ts[$value] = [$label, $band, $typeset];
+    }
+
+    $php = [];
+    foreach (\App\Enums\Palette::cases() as $p) {
+        $php[$p->value] = [$p->label(), $p->band(), $p->typeset()->value];
+    }
+
+    ksort($ts);
+    ksort($php);
+    expect($ts)->toBe($php);
+});
+
 use App\Enums\QuestionType;
 use App\Enums\Visibility;
 
