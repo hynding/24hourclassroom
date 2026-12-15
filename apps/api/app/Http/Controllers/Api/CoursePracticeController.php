@@ -36,6 +36,7 @@ class CoursePracticeController extends Controller
                 'id' => $course->id,
                 'title' => $course->title,
                 'path' => Slugs::coursePath($course),
+                'look' => $course->look?->value,
                 'author' => ['id' => $course->author->id, 'name' => $course->author->name],
             ],
             'progress' => StudyProgress::forTest($request->user(), $test),

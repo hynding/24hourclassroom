@@ -1,5 +1,5 @@
 import type { ApiClient } from '@24hc/api-client';
-import type { LibraryFilters, TestInput } from '@24hc/shared';
+import type { LibraryFilters, Palette, TestInput } from '@24hc/shared';
 import { apiClient } from './profile-store';
 
 /**
@@ -26,6 +26,8 @@ export class TestsStore {
   testGradebook(testId: number) { return this.client.testGradebook(testId); }
   myAssignments() { return this.client.myAssignments(); }
   studentAssignments(studentId: number) { return this.client.studentAssignments(studentId); }
+  getStudentLook(studentId: number) { return this.client.getStudentLook(studentId); }
+  setStudentLook(studentId: number, look: Palette | null) { return this.client.setStudentLook(studentId, look); }
   myAttempts() { return this.client.myAttempts(); }
   startAttempt(testId: number) { return this.client.startAttempt(testId); }
   getAttempt(id: number) { return this.client.getAttempt(id); }

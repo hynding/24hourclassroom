@@ -98,6 +98,15 @@ enum Role: string
         return in_array($this, [self::Guardian], true);
     }
 
+    /**
+     * May choose a look (App\Support\Looks) for a connected student, which
+     * the student sees until they pick their own.
+     */
+    public function setsLooksForStudents(): bool
+    {
+        return in_array($this, [self::Guardian], true);
+    }
+
     /** May receive a material share from a connected author. */
     public function receivesShares(): bool
     {

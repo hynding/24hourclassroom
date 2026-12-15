@@ -54,6 +54,8 @@ export const AGE_SCREEN_ROLES: Role[] = ['student', 'assistant'];
 
 /** Mirrors `Role::joinsClasses()`: joins a class with its code. Classes belong to AUTHOR_ROLES. */
 export const CLASS_MEMBER_ROLES: Role[] = ['student'];
+/** May choose a look for a connected student (Role::setsLooksForStudents). */
+export const LOOK_SETTER_ROLES: Role[] = ['guardian'];
 
 /** Absent or unknown roles answer false. */
 export function hasRole(list: readonly Role[], role: Role | null | undefined): boolean {
@@ -72,6 +74,23 @@ export interface User {
   role: Role;
   /** Their own look (a Palette value); null or absent follows the site. */
   look?: Palette | null;
+  /** A look someone else set for them, shown while they have none of their own. */
+  assigned_look?: AssignedLook | null;
+}
+
+/** GET /api/user `assigned_look`: a guardian's pick, else their latest class's. */
+export interface AssignedLook {
+  look: Palette;
+  from: 'guardian' | 'class';
+  /** The guardian's name or the class's name. */
+  name: string;
+}
+
+/** GET|PUT /api/students/{id}/look, for a connected guardian. */
+export interface StudentLook {
+  look: Palette | null;
+  chosen_by_you: boolean;
+  student_has_own: boolean;
 }
 
 export type Subject =
@@ -350,6 +369,8 @@ export interface ClassSummary {
   id: number;
   name: string;
   grade_level: GradeLevel | null;
+  /** The look its students see until they pick their own; null follows the site. */
+  look: Palette | null;
 }
 
 /** `GET /api/classes` for an author: the classes they teach. */
@@ -400,6 +421,7 @@ export interface ClassInput {
   name: string;
   grade_level: GradeLevel | null;
   join_open?: boolean;
+  look?: Palette | null;
 }
 
 /** `POST /api/classes/{id}/assignments`: tests newly assigned, students given new work. */
@@ -623,6 +645,8 @@ export interface CourseView extends CourseSummary {
   my_branch_id: number | null;
   /** Thumbs up and down on the course discussion's approved comments. */
   comment_reactions: boolean;
+  /** The look its pages show visitors with no look of their own; null follows the site. */
+  look: Palette | null;
   items: CourseItem[];
   /** Where the course lives: `/courses/<slug>`, `/teachers/<handle>/<slug>` or `/courses/<id>`. */
   path: string;
@@ -682,6 +706,8 @@ export interface CourseInput {
   grade_level: GradeLevel;
   /** Left out, the course keeps its setting. */
   comment_reactions?: boolean;
+  /** Left out, the course keeps its look; null follows the site. */
+  look?: Palette | null;
   items: CourseItemInput[];
 }
 
@@ -698,7 +724,8 @@ export interface CourseCandidates {
  */
 export interface PracticeTest extends Test {
   /** `path`: the course's canonical address (see CourseView.path). */
-  course: { id: number; title: string; path: string; author: TestAuthor };
+  /** `look`: the course's look, shown on its pages to visitors with none of their own. */
+  course: { id: number; title: string; path: string; look: Palette | null; author: TestAuthor };
   /** The viewer's own runs; null when nothing is kept for them. */
   progress: PracticeProgress | null;
 }

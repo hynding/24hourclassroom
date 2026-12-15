@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Classroom extends Model
 {
-    protected $fillable = ['name', 'grade_level', 'join_open'];
+    protected $fillable = ['name', 'grade_level', 'join_open', 'look'];
 
     protected $hidden = ['join_code'];
 
@@ -26,6 +26,7 @@ class Classroom extends Model
         return [
             'grade_level' => GradeLevel::class,
             'join_open' => 'boolean',
+            'look' => \App\Enums\Palette::class,
         ];
     }
 

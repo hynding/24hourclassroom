@@ -8,6 +8,7 @@ import { adoptCanonicalPath, navigate } from '../../services/navigate';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { courseItemTitle } from '../../services/course-format';
 import { practiceMeta, setPageMeta } from '../../services/page-meta';
+import { setLooks } from '../../services/theme-store';
 import { newSeed, optionOrder } from '../../services/option-order';
 import { QuestionInput } from '../../services/question-input';
 import { isYoungGrade, questionSpeech, readingPrefs, stopSpeaking, subscribeReading } from '../../services/read-aloud';
@@ -52,6 +53,7 @@ export class PageCoursePractice {
   }
 
   disconnectedCallback() {
+    setLooks({ page: null });
     this.unsubscribeReading?.();
     stopSpeaking();
   }
@@ -65,6 +67,7 @@ export class PageCoursePractice {
       this.test = await coursesStore.getPracticeTest(this.courseId, this.testId);
       adoptCanonicalPath(`${this.test.course.path}/tests/${this.testId}`, `/courses/${this.courseId}/tests/${this.testId}`);
       setPageMeta(practiceMeta(this.test));
+      setLooks({ page: this.test.course.look ?? null });
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         this.notFound = true;

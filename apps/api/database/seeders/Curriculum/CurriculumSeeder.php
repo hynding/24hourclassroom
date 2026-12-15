@@ -9,7 +9,9 @@ use App\Enums\SlugStatus;
 use App\Enums\Visibility;
 use App\Models\Assignment;
 use App\Models\Connection;
+use App\Enums\GradeLevel;
 use App\Models\Course as CourseRow;
+use App\Support\Looks;
 use App\Models\Figure;
 use App\Models\Material;
 use App\Models\SiteSetting;
@@ -711,6 +713,11 @@ abstract class CurriculumSeeder extends Seeder
             $course->subject = $config['subject'];
             $course->grade_level = $config['grade_level'];
             $course->visibility ??= Visibility::Private;
+            // A new course starts in its grade band's look; the owner's later
+            // choice (including none) is kept on a re-run.
+            if (! $course->exists) {
+                $course->look = Looks::forGrade(GradeLevel::tryFrom((string) $config['grade_level']));
+            }
             $course->save();
 
             CourseWriter::syncItems($course, $items);
