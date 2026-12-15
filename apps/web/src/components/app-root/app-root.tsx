@@ -107,7 +107,7 @@ export class AppRoot {
    */
   private applyUserLooks(user: User | null) {
     if (user) {
-      setLooks({ own: user.look ?? null });
+      setLooks({ own: user.look ?? null, assigned: user.assigned_look?.look ?? null });
     }
   }
 

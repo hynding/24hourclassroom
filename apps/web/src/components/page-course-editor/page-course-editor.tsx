@@ -1,6 +1,6 @@
 import { Component, h, Prop, State } from '@stencil/core';
 import { ApiError } from '@24hc/api-client';
-import { CourseCandidates, CourseInput, CourseItemKind, CourseView, GRADE_LEVELS, GradeLevel, SUBJECTS, SlugState, Subject, Visibility } from '@24hc/shared';
+import { CourseCandidates, CourseInput, CourseItemKind, CourseView, GRADE_LEVELS, GradeLevel, SUBJECTS, SlugState, Subject, Visibility, Palette } from '@24hc/shared';
 import { coursesStore } from '../../services/courses-store';
 import { navigate } from '../../services/navigate';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
@@ -28,6 +28,8 @@ export class PageCourseEditor {
   @Prop() courseId?: number;
 
   @State() title = '';
+  /** The look the course's pages show visitors with none of their own. */
+  @State() look: Palette | null = null;
   @State() description = '';
   @State() subject: Subject | '' = '';
   @State() grade: GradeLevel | '' = '';
@@ -84,6 +86,7 @@ export class PageCourseEditor {
     this.grade = course.grade_level;
     this.isPublic = course.visibility === 'public';
     this.commentReactions = course.comment_reactions;
+    this.look = course.look ?? null;
     this.slugState = course.slug ?? null;
     this.slug = course.slug?.slug ?? '';
     this.siteSlug = course.site_slug ?? null;
@@ -108,6 +111,7 @@ export class PageCourseEditor {
       subject: this.subject as Subject,
       grade_level: this.grade as GradeLevel,
       comment_reactions: this.commentReactions,
+      look: this.look,
       items: this.items.map((item) => ({ kind: item.kind, id: item.id, section: item.section.trim() || null })),
     };
   }
@@ -302,6 +306,13 @@ export class PageCourseEditor {
             Allow thumbs up and down on approved comments
           </label>
           {this.fieldError('comment_reactions')}
+          <look-select
+            value={this.look}
+            label="Look"
+            hint="What visitors see on this course's pages, unless they picked their own look."
+            onLookChange={(e) => (this.look = e.detail)}
+          ></look-select>
+          {this.fieldError('look')}
 
           <h2>Contents</h2>
           <p class="notice">

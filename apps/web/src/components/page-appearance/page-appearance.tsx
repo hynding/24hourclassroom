@@ -62,6 +62,19 @@ export class PageAppearance {
     }
   }
 
+  /** Why the look on screen is not the site's while they have none of their own. */
+  private chosenForYou(source: string): string {
+    const assigned = this.user?.assigned_look;
+    if (source === 'assigned' && assigned) {
+      const who = assigned.from === 'guardian' ? assigned.name : `your class ${assigned.name}`;
+      return `You are seeing a look chosen for you by ${who}. Picking your own replaces it, for you only.`;
+    }
+    if (source === 'page') {
+      return "This page shows its course's look. Picking your own look replaces it everywhere.";
+    }
+    return 'You are seeing a look chosen for you. Picking your own replaces it, for you only.';
+  }
+
   private siteLookLabel(): string {
     const palette = siteStore.config.theme.palette;
     return PALETTES.find((p) => p.value === palette)?.label ?? 'Noon';
@@ -98,9 +111,7 @@ export class PageAppearance {
           {this.user ? 'on every device where you sign in.' : 'in this browser.'} Read aloud and big buttons
           work the same in every look.
         </p>
-        {this.own === null && source !== 'site' && (
-          <p class="notice">You are seeing a look chosen for you. Picking your own replaces it for you.</p>
-        )}
+        {this.own === null && source !== 'site' && <p class="notice">{this.chosenForYou(source)}</p>}
         <form onSubmit={(e) => e.preventDefault()}>
           <fieldset>
             <legend>Default</legend>

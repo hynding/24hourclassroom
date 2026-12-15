@@ -126,6 +126,8 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
     Route::delete('tests/{test}/assignments/{assignment}', [AssignmentController::class, 'destroy']);
     Route::get('assignments', MyAssignmentsController::class);
     Route::get('students/{user}/assignments', StudentAssignmentsController::class);
+    Route::get('students/{user}/look', [LookController::class, 'showForStudent']);
+    Route::put('students/{user}/look', [LookController::class, 'updateForStudent']);
 
     // Classes (App\Support\Classrooms): a teacher's roster with a join code
     // and tests assigned to the whole class.

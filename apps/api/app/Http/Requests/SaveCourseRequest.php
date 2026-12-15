@@ -47,6 +47,8 @@ class SaveCourseRequest extends FormRequest
             // Thumbs up and down on approved comments. Optional so an older
             // client's save leaves the setting as it was.
             'comment_reactions' => ['sometimes', 'boolean'],
+            // The look visitors see on the course's pages, unless they have their own.
+            'look' => ['sometimes', 'nullable', \Illuminate\Validation\Rule::enum(\App\Enums\Palette::class)],
             'items' => ['present', 'array', 'max:'.self::MAX_ITEMS],
             'items.*' => ['array'],
             'items.*.kind' => ['required', Rule::in(['test', 'material'])],

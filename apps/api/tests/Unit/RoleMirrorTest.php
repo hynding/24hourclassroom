@@ -51,7 +51,8 @@ test('the capability lists mirror the enum allowlists', function () {
         ->and(tsStringArray($shared, 'STUDENT_ANSWER_VIEWER_ROLES'))->toBe($filter(fn (Role $r) => $r->seesConnectedStudentAnswers()))
         ->and(tsStringArray($shared, 'STUDY_PROGRESS_ROLES'))->toBe($filter(fn (Role $r) => $r->tracksStudyProgress()))
         ->and(tsStringArray($shared, 'AGE_SCREEN_ROLES'))->toBe($filter(fn (Role $r) => $r->screensAge()))
-        ->and(tsStringArray($shared, 'CLASS_MEMBER_ROLES'))->toBe($filter(fn (Role $r) => $r->joinsClasses()));
+        ->and(tsStringArray($shared, 'CLASS_MEMBER_ROLES'))->toBe($filter(fn (Role $r) => $r->joinsClasses()))
+        ->and(tsStringArray($shared, 'LOOK_SETTER_ROLES'))->toBe($filter(fn (Role $r) => $r->setsLooksForStudents()));
 });
 
 test('the comment role lists mirror the enum allowlists', function () {

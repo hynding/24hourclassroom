@@ -57,6 +57,7 @@ import type {
   TestView,
   User,
   Palette,
+  StudentLook,
 } from '@24hc/shared';
 
 export interface ApiClientOptions {
@@ -376,6 +377,15 @@ export class ApiClient {
   }
 
   /** A connected student's assignments, for a tutor, assistant or guardian. */
+  /** A connected guardian's choice of look for a student. */
+  async getStudentLook(studentId: number): Promise<StudentLook> {
+    return this.get<StudentLook>(`/api/students/${studentId}/look`);
+  }
+
+  async setStudentLook(studentId: number, look: Palette | null): Promise<StudentLook> {
+    return this.put<StudentLook>(`/api/students/${studentId}/look`, { look });
+  }
+
   async studentAssignments(studentId: number): Promise<StudentAssignments> {
     return this.get<StudentAssignments>(`/api/students/${studentId}/assignments`);
   }

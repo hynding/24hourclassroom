@@ -76,7 +76,23 @@ course's look), then the site. `setLooks()` changes layers; `applyTheme()`
 still takes the owner's theme and returns it, and `24hc.theme.v1` always
 holds what is on screen, so the boot script paints it before load. Own and
 assigned are remembered in `24hc.look.v1` and cleared on log out (school
-computers are shared). Stored in a single-row `site_settings` table beside the
+computers are shared).
+
+**Looks set for others** (`App\Support\Looks`). A parent or guardian
+(`Role::setsLooksForStudents()`, `LOOK_SETTER_ROLES`) with an accepted
+connection to an active student chooses one on `page-student`
+(`GET|PUT /api/students/{id}/look`, every refusal one 404;
+`users.guardian_look` + `guardian_look_by`, hidden, and it lapses with the
+connection). A teacher gives a class a look (`classrooms.look`, the class
+settings). `/api/user` sends `assigned_look` (`Looks::assignedFor`: the
+guardian's, else the most recently joined class with one whose teacher is
+active), the `assigned` layer. A course's look (`courses.look`, course
+editor; `CourseView.look`, practice `course.look`) is the `page` layer on
+`page-course` and `page-course-practice` only. Seeded courses start in their
+band's look (`Looks::forGrade`: K–2 Crayon Box, 3–5 Field Trip, 6–8 Graph
+Paper) when the course row is created; a re-run keeps the owner's choice.
+Nobody can lock a look: the learner's own pick always wins. Choices use
+`look-select`. Stored in a single-row `site_settings` table beside the
 site name, tagline, registration switch and announcement banner (edited at
 `/admin/site`, which also holds the per-teacher material file cap — kept out
 of the public config), all served as one config by `GET /api/site` (throttle-only —

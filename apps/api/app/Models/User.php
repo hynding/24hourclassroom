@@ -40,6 +40,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'google_id',
         'deactivated_at',
         'connect_code',
+        'guardian_look',
+        'guardian_look_by',
     ];
 
     /**
@@ -54,6 +56,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'role' => Role::class,
             'look' => \App\Enums\Palette::class,
+            'guardian_look' => \App\Enums\Palette::class,
             'deactivated_at' => 'datetime',
         ];
     }

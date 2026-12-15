@@ -191,7 +191,7 @@ test('a student sees their classes and teacher, never the roster or code', funct
     joinAs(aStudent(), $class);
 
     $row = $this->actingAs($ada)->getJson('/api/classes')->assertOk()->assertJsonCount(1, 'data')->json('data.0');
-    expect(array_keys($row))->toEqualCanonicalizing(['id', 'name', 'grade_level', 'teacher', 'joined_at'])
+    expect(array_keys($row))->toEqualCanonicalizing(['id', 'name', 'grade_level', 'look', 'teacher', 'joined_at'])
         ->and($row['teacher'])->toBe(['id' => $teacher->id, 'name' => 'Ms K']);
 });
 
