@@ -33,7 +33,7 @@ exports.respond = (route, who, theme) => {
   const p = u.pathname;
   const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   if (p === '/sanctum/csrf-cookie') return route.fulfill({ status: 204 });
-  if (p === '/api/site') return json({ theme: { layout: theme.layout, palette: theme.palette, typeset: 'editorial' }, identity: { name: '24 Hour Classroom', tagline: 'Free courses and practice tests.' }, registration: { open: true, message: null }, banner: { enabled: false, text: null } });
+  if (p === '/api/site') return json({ theme: { layout: theme.layout, palette: theme.palette, typeset: theme.typeset || 'editorial' }, identity: { name: '24 Hour Classroom', tagline: 'Free courses and practice tests.' }, registration: { open: true, message: null }, banner: { enabled: false, text: null } });
   if (p === '/api/user') return who === 'guest' ? json({ message: 'Unauthenticated.' }, 401) : json(who === 'teacher' ? { ...student, id: 1, name: 'Ms K', role: 'teacher' } : student);
   if (p === '/api/tests/9') return json({ ...test, is_author: who === 'teacher', assignment: null, open_attempt_id: null, questions: test.questions.map(({ answer, explanation, option_explanations, ...q }) => who === 'teacher' ? { ...q, answer, explanation, option_explanations } : q) });
   if (p === '/api/tests' && who === 'teacher') return json(paged([{ ...test, questions: undefined, assignment_count: 2 }]));

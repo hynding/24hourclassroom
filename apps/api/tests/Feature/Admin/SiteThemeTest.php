@@ -38,7 +38,10 @@ test('an admin sees the current theme and every option', function () {
             ->where('theme.layout', 'rail')
             ->has('options.layouts', count(Layout::cases()))
             ->has('options.palettes', count(Palette::cases()))
-            ->has('options.typesets', count(Typeset::cases())));
+            ->has('options.typesets', count(Typeset::cases()))
+            ->has('options.looks', count(Palette::cases()))
+            ->where('options.looks.4', ['value' => 'crayon', 'label' => 'Crayon Box', 'band' => 'k-2', 'typeset' => 'storybook'])
+            ->where('options.palettes.5', ['value' => 'night-sky', 'label' => 'Night Sky']));
 });
 
 test('every valid combination sticks', function () {

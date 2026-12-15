@@ -29,9 +29,17 @@ const PAGES = [
 ];
 const list = (name, fallback) => (process.env[name] || fallback).split(',').filter(Boolean);
 const only = list('PAGES', '');
-// Two palettes by default (light and dark): theme-files.spec.ts already holds
-// every palette's text tokens to 4.5:1. PALETTES=noon,evening,slate,afternoon for all.
-const PALETTES = list('PALETTES', 'noon,evening');
+// Four looks by default: the plain light and dark palettes and two of the
+// grade-band looks that draw a motif behind a panel (one light, one dark).
+// theme-files.spec.ts already holds every palette's text tokens to 4.5:1.
+// PALETTES=noon,evening,slate,afternoon,crayon,night-sky,field-trip,coral-reef,
+// graph-paper,arcade,study-hall for all. Each runs with its look's typeset.
+const PALETTES = list('PALETTES', 'noon,evening,crayon,arcade');
+const TYPESET = {
+  noon: 'editorial', evening: 'editorial', 'study-hall': 'editorial', slate: 'modern', afternoon: 'modern',
+  crayon: 'storybook', 'night-sky': 'storybook', 'field-trip': 'adventure', 'coral-reef': 'adventure',
+  'graph-paper': 'studio', arcade: 'studio',
+};
 const LAYOUTS = list('LAYOUTS', 'rail,stacked');
 const WIDTHS = list('WIDTHS', '1280,390').map(Number);
 
@@ -68,7 +76,7 @@ const server = http.createServer((req, res) => {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route('http://localhost:8000/**', (route) => fixtures.respond(route, who, { palette, layout }));
+    await page.route('http://localhost:8000/**', (route) => fixtures.respond(route, who, { palette, layout, typeset: TYPESET[palette] || 'editorial' }));
     await page.goto(`http://localhost:${PORT}${url}`);
     // Pages fetch after mount; wait for the network to settle, then a beat for the render.
     await page.waitForLoadState('networkidle');

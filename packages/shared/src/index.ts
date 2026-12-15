@@ -829,8 +829,19 @@ export interface GenerationInput {
 }
 
 export type Layout = 'stacked' | 'rail';
-export type Palette = 'noon' | 'evening' | 'slate' | 'afternoon';
-export type Typeset = 'editorial' | 'modern';
+export type Palette =
+  | 'noon'
+  | 'evening'
+  | 'slate'
+  | 'afternoon'
+  | 'crayon'
+  | 'night-sky'
+  | 'field-trip'
+  | 'coral-reef'
+  | 'graph-paper'
+  | 'arcade'
+  | 'study-hall';
+export type Typeset = 'editorial' | 'modern' | 'storybook' | 'adventure' | 'studio';
 
 /**
  * `scheme` and `surface` are NOT tokens. They exist so the SPA's inline boot
@@ -852,11 +863,59 @@ export const PALETTES: PaletteOption[] = [
   { value: 'evening', label: 'Evening', scheme: 'dark', surface: '#15191e' },
   { value: 'slate', label: 'Slate', scheme: 'light', surface: '#ffffff' },
   { value: 'afternoon', label: 'Afternoon', scheme: 'light', surface: '#f6f9f4' },
+  { value: 'crayon', label: 'Crayon Box', scheme: 'light', surface: '#fffaf0' },
+  { value: 'night-sky', label: 'Night Sky', scheme: 'dark', surface: '#141a33' },
+  { value: 'field-trip', label: 'Field Trip', scheme: 'light', surface: '#fbf6ea' },
+  { value: 'coral-reef', label: 'Coral Reef', scheme: 'light', surface: '#f4fbfb' },
+  { value: 'graph-paper', label: 'Graph Paper', scheme: 'light', surface: '#ffffff' },
+  { value: 'arcade', label: 'Arcade', scheme: 'dark', surface: '#12101c' },
+  { value: 'study-hall', label: 'Study Hall', scheme: 'light', surface: '#fffdf7' },
 ];
 
 export const TYPESETS: TaxonomyOption<Typeset>[] = [
   { value: 'editorial', label: 'Editorial' },
   { value: 'modern', label: 'Modern' },
+  { value: 'storybook', label: 'Storybook' },
+  { value: 'adventure', label: 'Adventure' },
+  { value: 'studio', label: 'Studio' },
+];
+
+/** The grade bands a look is suggested for (a look can be used anywhere). */
+export type LookBand = 'k-2' | '3-5' | '6-8' | '9-12';
+
+export const LOOK_BANDS: TaxonomyOption<LookBand>[] = [
+  { value: 'k-2', label: 'Kindergarten to Grade 2' },
+  { value: '3-5', label: 'Grades 3 to 5' },
+  { value: '6-8', label: 'Grades 6 to 8' },
+  { value: '9-12', label: 'High school and AP' },
+];
+
+/**
+ * A look is a named palette + typeset pair, grouped by the grade band it
+ * suits. Its value is its palette's (one look per palette), so a stored
+ * palette always names its look. Mirrors `App\Enums\Palette::look*()`;
+ * TaxonomyMirrorTest checks both directions.
+ */
+export interface LookOption {
+  value: Palette;
+  label: string;
+  band: LookBand;
+  typeset: Typeset;
+  description: string;
+}
+
+export const LOOKS: LookOption[] = [
+  { value: 'crayon', label: 'Crayon Box', band: 'k-2', typeset: 'storybook', description: 'Cream paper, crayon colours and confetti dots.' },
+  { value: 'night-sky', label: 'Night Sky', band: 'k-2', typeset: 'storybook', description: 'A dark sky full of stars.' },
+  { value: 'field-trip', label: 'Field Trip', band: '3-5', typeset: 'adventure', description: 'Trail maps and parchment.' },
+  { value: 'coral-reef', label: 'Coral Reef', band: '3-5', typeset: 'adventure', description: 'Sea-glass blues and bubbles.' },
+  { value: 'graph-paper', label: 'Graph Paper', band: '6-8', typeset: 'studio', description: 'A notebook grid in ink blue.' },
+  { value: 'arcade', label: 'Arcade', band: '6-8', typeset: 'studio', description: 'Neon on a dark grid.' },
+  { value: 'noon', label: 'Noon', band: '9-12', typeset: 'editorial', description: 'Warm, quiet and bookish.' },
+  { value: 'study-hall', label: 'Study Hall', band: '9-12', typeset: 'editorial', description: 'Ruled lines and oxblood ink.' },
+  { value: 'slate', label: 'Slate', band: '9-12', typeset: 'modern', description: 'Crisp and clean.' },
+  { value: 'afternoon', label: 'Afternoon', band: '9-12', typeset: 'modern', description: 'Soft greens.' },
+  { value: 'evening', label: 'Evening', band: '9-12', typeset: 'editorial', description: 'Dark and calm.' },
 ];
 
 export interface SiteTheme {
