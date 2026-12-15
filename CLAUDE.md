@@ -63,7 +63,20 @@ Study Hall, Slate, Afternoon, Evening. Fonts are OFL Latin subsets in
 sits on a solid panel over the motif, and `theme-files.spec.ts` fails a
 motif without a solid panel, because a pattern behind text would undo the
 contrast checks. The a11y audit runs Noon, Evening, Crayon and Arcade by
-default, each with its look's typeset. Stored in a single-row `site_settings` table beside the
+default, each with its look's typeset.
+
+**Your own look.** Anyone picks a look at `/appearance` (`page-appearance`,
+in every visitor's menu); choosing repaints at once, so the page is the
+preview. A signed-in person's pick is `users.look` (`PUT /api/profile/look`,
+`auth` + `active` but not `verified`: it only changes what they see; `null`
+follows the site) and comes back on `/api/user`; a guest's stays in the
+browser. `theme-store` paints the site theme under **look layers**, strongest
+first: `own`, `assigned` (set for the person by someone else), `page` (a
+course's look), then the site. `setLooks()` changes layers; `applyTheme()`
+still takes the owner's theme and returns it, and `24hc.theme.v1` always
+holds what is on screen, so the boot script paints it before load. Own and
+assigned are remembered in `24hc.look.v1` and cleared on log out (school
+computers are shared). Stored in a single-row `site_settings` table beside the
 site name, tagline, registration switch and announcement banner (edited at
 `/admin/site`, which also holds the per-teacher material file cap — kept out
 of the public config), all served as one config by `GET /api/site` (throttle-only —
@@ -133,7 +146,7 @@ Enforced by specs in `src/global/`. These fail CI, not review:
 - `theme-store` has no module-scope side effects; `applyTheme` always writes
   both attributes.
 - **Accessibility** (`apps/web/a11y/`, CI job `a11y`): axe-core, WCAG 2.1 A/AA
-  plus best practice, over 35 pages as guest, student and teacher, light and
+  plus best practice, over 37 pages as guest, student and teacher, light and
   dark palette, both layouts, desktop and phone width, through every shadow
   root; the API is mocked by `a11y/fixtures.cjs` (extend it when a page needs
   a new endpoint). Any violation fails, bar the skip link's `region`. Every

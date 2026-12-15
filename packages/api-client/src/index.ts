@@ -56,6 +56,7 @@ import type {
   TestSummary,
   TestView,
   User,
+  Palette,
 } from '@24hc/shared';
 
 export interface ApiClientOptions {
@@ -216,6 +217,11 @@ export class ApiClient {
   /** Asks for a handle (pending until an admin approves it); null withdraws a pending request. */
   async requestHandle(handle: string | null): Promise<HandleState> {
     return this.put<HandleState>('/api/profile/handle', { handle });
+  }
+
+  /** Sets or clears (null) the signed-in person's own look. */
+  async updateLook(look: Palette | null): Promise<{ look: Palette | null }> {
+    return this.put<{ look: Palette | null }>('/api/profile/look', { look });
   }
 
   async getProfile(): Promise<Profile> {

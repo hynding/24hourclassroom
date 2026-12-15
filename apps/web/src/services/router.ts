@@ -127,7 +127,7 @@ function courseRoute(path: string): ResolvedRoute | null {
 
 /** Public even logged out, so exempt from the verification gate. */
 function isPublic(path: string): boolean {
-  if (path === '/teachers' || path.startsWith(TEACHER_PREFIX) || path === '/library' || path === '/library/tests' || path === '/library/materials' || path === '/library/courses') {
+  if (path === '/appearance' || path === '/teachers' || path.startsWith(TEACHER_PREFIX) || path === '/library' || path === '/library/tests' || path === '/library/materials' || path === '/library/courses') {
     return true;
   }
   // '/tests/new', '/tests/generate' and '/materials/new' parse through their
@@ -186,6 +186,9 @@ export function resolveRoute(path: string): ResolvedRoute {
   }
   if (path === '/integrations') {
     return { tag: 'page-integrations' };
+  }
+  if (path === '/appearance') {
+    return { tag: 'page-appearance' };
   }
   if (path === '/grading') {
     return { tag: 'page-grading' };

@@ -3,7 +3,18 @@ import { join } from 'path';
 
 // Imported FIRST so the "no side effects on import" test is meaningful: the
 // module must not have touched the document by the time we look.
-import { THEME_CACHE_KEY, applyTheme, cachedTheme, normalizeTheme, releaseInlineCanvas } from './theme-store';
+import {
+  LOOK_CACHE_KEY,
+  THEME_CACHE_KEY,
+  applyTheme,
+  cachedLooks,
+  cachedTheme,
+  currentLook,
+  normalizeTheme,
+  releaseInlineCanvas,
+  resetLooks,
+  setLooks,
+} from './theme-store';
 
 const html = () => document.documentElement;
 
@@ -22,6 +33,7 @@ it('has no side effects on import', () => {
 
 describe('theme-store', () => {
   beforeEach(() => {
+    resetLooks();
     window.localStorage.clear();
     delete html().dataset.palette;
     delete html().dataset.typeset;
@@ -129,6 +141,64 @@ describe('theme-store', () => {
       } finally {
         window.localStorage.setItem = original;
       }
+    });
+  });
+
+  describe('look layers', () => {
+    const site = { layout: 'stacked', palette: 'slate', typeset: 'modern' } as const;
+
+    it('paints the site theme while no look is set', () => {
+      applyTheme(site);
+      expect(html().dataset.palette).toBe('slate');
+      expect(html().dataset.typeset).toBe('modern');
+      expect(currentLook()).toEqual({ look: 'slate', source: 'site' });
+    });
+
+    it("paints a person's own look with its own typeset, keeping the site's layout", () => {
+      applyTheme(site);
+      setLooks({ own: 'crayon' });
+
+      expect(html().dataset.palette).toBe('crayon');
+      expect(html().dataset.typeset).toBe('storybook');
+      // The boot script paints the look actually shown on the next load.
+      expect(JSON.parse(window.localStorage.getItem(THEME_CACHE_KEY)!)).toEqual({
+        layout: 'stacked', palette: 'crayon', typeset: 'storybook', scheme: 'light', surface: '#fffaf0',
+      });
+    });
+
+    it('ranks own over assigned over page over the site', () => {
+      applyTheme(site);
+      setLooks({ page: 'graph-paper' });
+      expect(currentLook()).toEqual({ look: 'graph-paper', source: 'page' });
+      setLooks({ assigned: 'field-trip' });
+      expect(currentLook()).toEqual({ look: 'field-trip', source: 'assigned' });
+      setLooks({ own: 'night-sky' });
+      expect(currentLook()).toEqual({ look: 'night-sky', source: 'own' });
+      expect(html().dataset.palette).toBe('night-sky');
+      setLooks({ own: null, assigned: null, page: null });
+      expect(html().dataset.palette).toBe('slate');
+    });
+
+    it('paints nothing before the site theme arrives, then paints with the layers', () => {
+      setLooks({ own: 'arcade' });
+      expect(html().dataset.palette).toBeUndefined();
+      applyTheme(site);
+      expect(html().dataset.palette).toBe('arcade');
+      expect(html().dataset.typeset).toBe('studio');
+    });
+
+    it('remembers own and assigned (never the page look) and drops unknown values', () => {
+      setLooks({ own: 'coral-reef', assigned: 'neon' as never, page: 'crayon' });
+      expect(JSON.parse(window.localStorage.getItem(LOOK_CACHE_KEY)!)).toEqual({ own: 'coral-reef', assigned: null });
+      expect(cachedLooks()).toEqual({ own: 'coral-reef', assigned: null });
+
+      window.localStorage.setItem(LOOK_CACHE_KEY, '{"own":"bogus"');
+      expect(cachedLooks()).toEqual({ own: null, assigned: null });
+    });
+
+    it('applyTheme still returns the site theme, not the look on screen', () => {
+      setLooks({ own: 'crayon' });
+      expect(applyTheme(site)).toEqual(site);
     });
   });
 

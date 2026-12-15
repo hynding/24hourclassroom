@@ -26,6 +26,7 @@ const PAGES = [
   ['teacher', '/tests'], ['teacher', '/tests/9'], ['teacher', '/tests/new'], ['teacher', '/materials'],
   ['teacher', '/materials/new'], ['teacher', '/courses'], ['teacher', '/courses/new'], ['teacher', '/integrations'],
   ['teacher', '/grading'], ['teacher', '/classes'], ['teacher', '/classes/4'], ['student', '/classes'],
+  ['guest', '/appearance'], ['student', '/appearance'],
 ];
 const list = (name, fallback) => (process.env[name] || fallback).split(',').filter(Boolean);
 const only = list('PAGES', '');

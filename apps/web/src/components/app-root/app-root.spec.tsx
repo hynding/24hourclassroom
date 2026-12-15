@@ -10,10 +10,13 @@ const navigate = jest.fn();
 const authLoad = jest.fn();
 let currentUser: any = null;
 const takeReturnPath = jest.fn();
+const setLooks = jest.fn();
 
 jest.mock('../../services/theme-store', () => ({
   cachedTheme: (...a: unknown[]) => cachedTheme(...a),
   releaseInlineCanvas: (...a: unknown[]) => releaseInlineCanvas(...a),
+  cachedLooks: () => ({ own: null, assigned: null }),
+  setLooks: (...a: unknown[]) => setLooks(...a),
 }));
 // A getter over a test-local variable: the factory object is captured once,
 // so a plain property could not be re-pointed from a test.

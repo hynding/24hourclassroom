@@ -9,7 +9,8 @@ import type { ResolvedRoute } from '../../services/router';
 import { applyHead, resetPageMeta } from '../../services/page-meta';
 import { siteStore } from '../../services/site-store';
 import { slugStore } from '../../services/slug-store';
-import { cachedTheme, releaseInlineCanvas } from '../../services/theme-store';
+import { cachedLooks, cachedTheme, releaseInlineCanvas, setLooks } from '../../services/theme-store';
+import type { User } from '@24hc/shared';
 
 @Component({ tag: 'app-root', shadow: true })
 export class AppRoot {
@@ -70,6 +71,8 @@ export class AppRoot {
     // Synchronous: the cache is what makes a return visit right on the first
     // frame. Palette/typeset were already applied by the inline boot script.
     this.layout = cachedTheme().layout;
+    // The looks last shown in this browser, until the account says otherwise.
+    setLooks(cachedLooks());
     resetPageMeta(this.path);
     this.resolveVanity(this.path);
     trackPageView();
@@ -85,12 +88,27 @@ export class AppRoot {
       // A failed fetch never reaches applyTheme, so nothing else would hand
       // the boot script's inline canvas back to the stylesheet.
       .catch(() => releaseInlineCanvas());
+    this.unsubscribeAuth = authStore.subscribe((user) => this.applyUserLooks(user));
     await authStore.load();
     this.applyGuards();
   }
 
   disconnectedCallback() {
     window.removeEventListener('popstate', this.onPopState);
+    this.unsubscribeAuth();
+  }
+
+  private unsubscribeAuth: () => void = () => undefined;
+
+  /**
+   * A signed-in person's look is the one on their account; a guest keeps the
+   * one picked in this browser. Logging out clears it (app-header), because
+   * a school computer passes from child to child.
+   */
+  private applyUserLooks(user: User | null) {
+    if (user) {
+      setLooks({ own: user.look ?? null });
+    }
   }
 
   // No @State snapshot here, deliberately: the only job is a side effect.
@@ -194,6 +212,8 @@ export class AppRoot {
         return <page-class classId={route.classId}></page-class>;
       case 'page-grading':
         return <page-grading></page-grading>;
+      case 'page-appearance':
+        return <page-appearance></page-appearance>;
       case 'page-integrations':
         return <page-integrations></page-integrations>;
       case 'page-test-generate':

@@ -53,6 +53,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
+            'look' => \App\Enums\Palette::class,
             'deactivated_at' => 'datetime',
         ];
     }
