@@ -29,6 +29,7 @@ use Database\Seeders\KindergartenMathSeeder;
 use Database\Seeders\Grade2MathSeeder;
 use Database\Seeders\Grade4MathSeeder;
 use Database\Seeders\Grade5MathSeeder;
+use Database\Seeders\Grade6MathSeeder;
 use Database\Seeders\Grade7MathSeeder;
 use Database\Seeders\Grade8MathSeeder;
 use Database\Seeders\PrecalculusSeeder;
@@ -63,6 +64,7 @@ dataset('seeded courses', [
     // Elementary: topic codes are CCSS Grade 3 standards (labels, lint sizes and standards tags in course.yaml).
     'Grade 3 Math' => [Grade3MathSeeder::class, ['units' => 8, 'topics' => ['3.MD.B.3', '3.MD.C.7', '3.NBT.A.2', '3.OA.C.7', '3.NF.A.3', '3.MD.A.1', '3.MD.D.8', '3.G.A.1'], 'email' => 'g3math@example.com', 'student' => 'g3math-student@example.com']],
     'Grade 5 Math' => [Grade5MathSeeder::class, ['units' => 8, 'topics' => ['5.MD.C.3', '5.NF.B.3', '5.NF.B.7', '5.NBT.B.6', '5.NBT.A.3', '5.NF.A.1', '5.G.A.1', '5.OA.B.3'], 'email' => 'g5math@example.com', 'student' => 'g5math-student@example.com']],
+    'Grade 6 Math' => [Grade6MathSeeder::class, ['units' => 8, 'topics' => ['6.G.A.1', '6.RP.A.1', '6.RP.A.2', '6.NS.A.1', '6.NS.B.3', '6.EE.B.7', '6.NS.C.5', '6.SP.A.1'], 'email' => 'g6math@example.com', 'student' => 'g6math-student@example.com']],
     'Grade 7 Math' => [Grade7MathSeeder::class, ['units' => 8, 'topics' => ['7.G.A.1', '7.RP.A.2', '7.G.B.4', '7.RP.A.3', '7.NS.A.1', '7.EE.B.4', '7.G.B.5', '7.SP.C.5'], 'email' => 'g7math@example.com', 'student' => 'g7math-student@example.com']],
     'Grade 8 Math' => [Grade8MathSeeder::class, ['units' => 8, 'topics' => ['8.G.A.1', '8.G.A.4', '8.EE.B.5', '8.EE.C.7', '8.F.A.1', '8.SP.A.1', '8.EE.A.1', '8.G.B.6'], 'email' => 'g8math@example.com', 'student' => 'g8math-student@example.com']],
     'Kindergarten Math' => [KindergartenMathSeeder::class, ['units' => 8, 'topics' => ['K.CC.B.4', 'K.CC.C.7', 'K.G.A.2', 'K.OA.A.2', 'K.OA.A.4', 'K.NBT.A.1', 'K.MD.A.2', 'K.OA.A.5'], 'email' => 'kmath@example.com', 'student' => 'kmath-student@example.com']],
@@ -101,6 +103,6 @@ test('the course fits the default per-teacher file cap', function (string $seede
 })->with('seeded courses');
 
 test('no two seeded courses share a slug', function () {
-    $slugs = array_map(fn ($seeder) => (new Course($seeder::defaultDir()))->slug, [ApBiologySeeder::class, ApUsHistorySeeder::class, Algebra1Seeder::class, GeometrySeeder::class, Algebra2Seeder::class, ChemistrySeeder::class, ApChemistrySeeder::class, ApWorldHistorySeeder::class, PrecalculusSeeder::class, TrigonometrySeeder::class, ApCalculusAbSeeder::class, ApCalculusBcSeeder::class, ApStatisticsSeeder::class, ApPhysics1Seeder::class, ApPsychologySeeder::class, ApLiteratureSeeder::class, ApEnglishLanguageSeeder::class, KindergartenMathSeeder::class, Grade1MathSeeder::class, Grade2MathSeeder::class, Grade3MathSeeder::class, Grade4MathSeeder::class, Grade5MathSeeder::class, Grade3ReadingSeeder::class, Grade3ScienceSeeder::class, Grade4ReadingSeeder::class, Grade4ScienceSeeder::class, Grade5ReadingSeeder::class, Grade5ScienceSeeder::class, Grade7MathSeeder::class, Grade8MathSeeder::class]);
+    $slugs = array_map(fn ($seeder) => (new Course($seeder::defaultDir()))->slug, [ApBiologySeeder::class, ApUsHistorySeeder::class, Algebra1Seeder::class, GeometrySeeder::class, Algebra2Seeder::class, ChemistrySeeder::class, ApChemistrySeeder::class, ApWorldHistorySeeder::class, PrecalculusSeeder::class, TrigonometrySeeder::class, ApCalculusAbSeeder::class, ApCalculusBcSeeder::class, ApStatisticsSeeder::class, ApPhysics1Seeder::class, ApPsychologySeeder::class, ApLiteratureSeeder::class, ApEnglishLanguageSeeder::class, KindergartenMathSeeder::class, Grade1MathSeeder::class, Grade2MathSeeder::class, Grade3MathSeeder::class, Grade4MathSeeder::class, Grade5MathSeeder::class, Grade3ReadingSeeder::class, Grade3ScienceSeeder::class, Grade4ReadingSeeder::class, Grade4ScienceSeeder::class, Grade5ReadingSeeder::class, Grade5ScienceSeeder::class, Grade6MathSeeder::class, Grade7MathSeeder::class, Grade8MathSeeder::class]);
     expect(array_unique($slugs))->toHaveCount(count($slugs));
 });

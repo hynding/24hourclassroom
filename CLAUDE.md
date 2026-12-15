@@ -745,7 +745,7 @@ one answer position at 50%), numeric answers 0–20. Adding and taking away
 within 10, counting groups of at most 20, flat and solid shapes, comparing
 length, weight and capacity; no signs < >, money, clocks or rulers.
 
-## Seeded middle-school courses (Grade 7 and Grade 8 Math)
+## Seeded middle-school courses (Grade 6, Grade 7 and Grade 8 Math)
 
 `Grade8MathSeeder` (`course:seed-grade-8-math`, slug `g8math`, site slug
 `/courses/grade-8-math`, demo accounts `g8math@example.com` /
@@ -769,6 +769,14 @@ both the ASCII and Unicode forms.
 course over IM Grade 7's eight units and CCSS Grade 7 codes, leading into
 Grade 8 Math. Percent answers are typed without the % sign, money to the
 cent (tolerance 0.001), and strict inequalities are written in words.
+
+`Grade6MathSeeder` (`course:seed-grade-6-math`, slug `g6math`, site slug
+`/courses/grade-6-math`, demo accounts `g6math@example.com` /
+`g6math-student@example.com`, grade level `grade-6`) completes the IM 6–8
+set over Grade 6's eight units and CCSS Grade 6 codes, leading into Grade 7
+Math. Fraction answers that are not whole numbers are multiple choice; no π,
+and negative numbers only from Unit 7 (no signed arithmetic, which is
+Grade 7).
 
 ## Seeded elementary reading and science (Grade 3–5 Reading, Grade 3–5 Science)
 
