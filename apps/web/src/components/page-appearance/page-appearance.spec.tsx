@@ -40,12 +40,12 @@ describe('page-appearance', () => {
 
   it('offers the site look and every look, grouped by grade band with a legend each', async () => {
     const page = await render();
-    const legends = [...page.root!.shadowRoot!.querySelectorAll('legend')].map((l) => l.textContent);
+    const legends = Array.from(page.root!.shadowRoot!.querySelectorAll('legend')).map((l) => l.textContent);
     expect(legends).toEqual(['Default', 'Kindergarten to Grade 2', 'Grades 3 to 5', 'Grades 6 to 8', 'High school and AP']);
     for (const look of LOOKS) expect(radio(page, look.value)).not.toBeNull();
     expect(radio(page, 'site').checked).toBe(true);
     // Every radio is labelled.
-    for (const input of page.root!.shadowRoot!.querySelectorAll('input')) {
+    for (const input of Array.from(page.root!.shadowRoot!.querySelectorAll('input'))) {
       expect(page.root!.shadowRoot!.querySelector(`label[htmlFor="${input.id}"], label[for="${input.id}"]`)).not.toBeNull();
     }
   });
