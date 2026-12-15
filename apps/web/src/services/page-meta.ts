@@ -41,6 +41,7 @@ const LISTING_TITLES: Record<string, string> = {
   '/library/tests': 'Practice tests',
   '/library/materials': 'Study materials',
   '/teachers': 'Teachers',
+  '/appearance': 'Appearance',
 };
 
 export function resetPageMeta(path: string): void {

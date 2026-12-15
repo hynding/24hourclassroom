@@ -58,11 +58,16 @@ use App\Http\Controllers\Api\TestCommentsController;
 use App\Http\Controllers\Api\TestController;
 use App\Http\Controllers\Api\TestCopyController;
 use App\Http\Controllers\Api\TestPublishController;
+use App\Http\Controllers\Api\LookController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(['auth:sanctum', 'session-only', 'active'])->get('/user', UserController::class);
+
+// Not behind `verified`: a look only changes what its owner sees.
+Route::middleware(['auth:sanctum', 'session-only', 'active', 'throttle:60,1'])
+    ->put('/profile/look', [LookController::class, 'updateOwn']);
 
 Route::prefix('auth')->group(function () {
     Route::post('register', RegisterController::class)->middleware('throttle:6,1');

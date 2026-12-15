@@ -2,6 +2,7 @@ import { Component, Element, h, Listen, Prop, State, Watch } from '@stencil/core
 import { AUTHOR_ROLES, CLASS_MEMBER_ROLES, CONNECTED_GRADER_ROLES, REGISTRATION_ROLES, SHARE_RECIPIENT_ROLES, hasRole } from '@24hc/shared';
 import type { SiteConfig, User } from '@24hc/shared';
 import { authStore } from '../../services/auth-store';
+import { setLooks } from '../../services/theme-store';
 import { profileStore } from '../../services/profile-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { navigate } from '../../services/navigate';
@@ -183,6 +184,8 @@ export class AppHeader {
     event.preventDefault();
     this.open = false;
     await authStore.logout();
+    // Shared school computers: the next person starts from the site's look.
+    setLooks({ own: null, assigned: null });
     navigate('/');
   };
 
@@ -289,6 +292,7 @@ export class AppHeader {
           {user && this.item('/notifications', 'Notifications', 'notifications',
             this.unread > 0 && <span class="badge" data-testid="unread-badge">{this.unread}</span>)}
           {user && this.item('/profile', 'My profile', 'profile')}
+          {this.item('/appearance', 'Appearance', 'appearance')}
         </nav>
         <div class="account">
           {user

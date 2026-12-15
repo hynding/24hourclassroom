@@ -70,6 +70,8 @@ export interface User {
   email: string;
   email_verified_at: string | null;
   role: Role;
+  /** Their own look (a Palette value); null or absent follows the site. */
+  look?: Palette | null;
 }
 
 export type Subject =
