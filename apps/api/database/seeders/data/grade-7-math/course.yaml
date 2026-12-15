@@ -1,0 +1,138 @@
+# The Grade 7 Math course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 7 Math
+prefix: Grade 7 Math
+slug: g7math
+# The course's site-wide address, /courses/grade-7-math (App\Support\Slugs).
+site_slug: grade-7-math
+description: >
+  A full school year of seventh-grade math, one week at a time: a study guide
+  written for students and the grown-ups who help them, a flashcard deck and a
+  quiz with pictures every week, a summary and a unit check at the end of each
+  of the eight units (scale drawings; proportional relationships; measuring
+  circles; proportional relationships and percentages; rational number
+  arithmetic; expressions, equations and inequalities; angles, triangles and
+  prisms; and probability and sampling), and a year review guide with an
+  end-of-year check. It leads into Grade 8 Math.
+  Every test and material is tagged with the Common Core State Standards for
+  Grade 7 it teaches. Adapted from IM 6–8 Math by Illustrative Mathematics
+  (CC BY 4.0), rewritten in our own words with original examples, pictures,
+  questions and cards. Free to copy, adapt and share under CC BY 4.0,
+  crediting 24 Hour Classroom.
+teacher: { name: "Grade 7 Math Teacher", email: g7math@example.com }
+student: { name: "Grade 7 Math Student", email: g7math-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: math
+grade_level: grade-7
+# Topic codes are Common Core State Standards for Grade 7, so the seeder tags
+# every test and material with the codes it teaches (App\Support\Standards).
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Middle-school sizes, between Grade 5 and Algebra 1 (see Curriculum\ContentLint).
+lint:
+  cards: [15, 25]
+  quiz_items: [12, 18]
+  type_mix: { multiple_choice: 5, numeric: 2, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 2
+  unit_exam_items: [18, 25]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 1
+  unit_exam_set_size: 2
+  guide_min_words: 500
+  figures_per_test: 2
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the ideas and methods to know, how the end-of-year check is laid out, and a two-week practice plan that leads into Grade 8 Math.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["Illustrative Mathematics", "CC BY 4.0"]
+attribution: |
+  Adapted from IM 6–8 Math by Illustrative Mathematics (originally developed
+  by Open Up Resources, © 2017–2019, licensed under CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/), following its Grade 7 units
+  and order, rewritten in our own words with original examples, pictures,
+  questions and flashcards. The Illustrative Mathematics name and logo are not
+  covered by that licence and are not used here as branding. Standards codes
+  are the Common Core State Standards for Mathematics (© 2010 National
+  Governors Association Center for Best Practices and Council of Chief State
+  School Officers); their wording here is paraphrased.
+  © 2026 24 Hour Classroom, licensed under CC BY 4.0.
+# Eight units in IM 6–8 Math Grade 7's order (its optional Unit 9 becomes the
+# year review). Topic codes are CCSS Grade 7 standards with paraphrased titles;
+# a standard may recur in later units.
+units:
+  - number: 1
+    slug: unit-01-scale-drawings
+    title: Scale Drawings
+    weeks: [1, 2, 3]
+    topics:
+      "7.G.A.1": Solve problems with scale drawings, including finding lengths and areas and redrawing at a different scale
+  - number: 2
+    slug: unit-02-introducing-proportional-relationships
+    title: Introducing Proportional Relationships
+    weeks: [4, 5, 6, 7]
+    topics:
+      "7.RP.A.2": Recognize and represent proportional relationships in tables, graphs, equations and words
+      "7.RP.A.1": Find unit rates, including rates made of fractions
+  - number: 3
+    slug: unit-03-measuring-circles
+    title: Measuring Circles
+    weeks: [8, 9]
+    topics:
+      "7.G.B.4": Know and use the formulas for the circumference and area of a circle
+  - number: 4
+    slug: unit-04-proportional-relationships-and-percentages
+    title: Proportional Relationships and Percentages
+    weeks: [10, 11, 12, 13]
+    topics:
+      "7.RP.A.1": Find unit rates, including rates made of fractions
+      "7.RP.A.3": Solve multistep ratio and percent problems such as tax, tips, discounts, interest and percent error
+      "7.EE.B.3": Solve multistep problems with positive and negative rational numbers and check them by estimating
+  - number: 5
+    slug: unit-05-rational-number-arithmetic
+    title: Rational Number Arithmetic
+    weeks: [14, 15, 16, 17, 18]
+    topics:
+      "7.NS.A.1": Add and subtract rational numbers and show them on a number line
+      "7.NS.A.2": Multiply and divide rational numbers
+      "7.NS.A.3": Solve real-world problems with the four operations on rational numbers
+      "7.EE.B.4": Write and solve equations of the forms px + q = r and p(x + q) = r, and inequalities
+  - number: 6
+    slug: unit-06-expressions-equations-and-inequalities
+    title: Expressions, Equations, and Inequalities
+    weeks: [19, 20, 21, 22, 23]
+    topics:
+      "7.EE.B.4": Write and solve equations of the forms px + q = r and p(x + q) = r, and inequalities
+      "7.EE.B.3": Solve multistep problems with positive and negative rational numbers and check them by estimating
+      "7.EE.A.1": Add, subtract, factor and expand linear expressions using the properties of operations
+      "7.EE.A.2": Rewrite an expression in a different form to show how the quantities in it are related
+  - number: 7
+    slug: unit-07-angles-triangles-and-prisms
+    title: Angles, Triangles, and Prisms
+    weeks: [24, 25, 26, 27]
+    topics:
+      "7.G.B.5": Use supplementary, complementary, vertical and adjacent angles to find unknown angles
+      "7.G.A.2": Draw shapes with given conditions and decide when side and angle conditions make one triangle, more than one or none
+      "7.G.A.3": Describe the cross sections made by slicing prisms and pyramids
+      "7.G.B.6": Solve problems with area, volume and surface area of polygons, cubes and right prisms
+  - number: 8
+    slug: unit-08-probability-and-sampling
+    title: Probability and Sampling
+    weeks: [28, 29, 30, 31]
+    topics:
+      "7.SP.C.5": Understand probability as a number from 0 to 1 that tells how likely an event is
+      "7.SP.C.6": Estimate a probability from the results of repeating a chance process
+      "7.SP.C.7": Build probability models and compare them with what really happens
+      "7.SP.C.8": Find probabilities of compound events with lists, tables, tree diagrams and simulations
+      "7.SP.B.3": Compare two groups by how far apart their centers are measured in units of variability
+      "7.SP.B.4": Use measures of center and variability from random samples to compare two populations
+      "7.SP.A.1": Understand that a random sample tends to represent its population
+      "7.SP.A.2": Use data from random samples to draw inferences about a population
