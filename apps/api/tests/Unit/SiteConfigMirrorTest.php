@@ -42,11 +42,11 @@ test('DEFAULT_SITE mirrors a fresh row, group by group', function () {
     $block = substr($shared, $start[0][1]);
     $config = SiteSetting::current()->config();
 
-    expect(array_keys($config))->toBe(['theme', 'identity', 'registration', 'banner']);
+    expect(array_keys($config))->toBe(['theme', 'identity', 'registration', 'banner', 'contact']);
     // `theme: DEFAULT_THEME` is a reference, covered by the test above.
     expect($block)->toContain('theme: DEFAULT_THEME');
 
-    foreach (['identity', 'registration', 'banner'] as $group) {
+    foreach (['identity', 'registration', 'banner', 'contact'] as $group) {
         expect(preg_match("/{$group}:\s*\{([^}]*)\}/", $block, $m))->toBe(1, "{$group} not found in DEFAULT_SITE");
         expect(tsPairs($m[1]))->toBe($config[$group], $group);
     }

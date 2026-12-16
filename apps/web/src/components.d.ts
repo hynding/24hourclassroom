@@ -5,9 +5,13 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { CommentTargetType, Layout, QuestionInput } from "@24hc/shared";
+import { CommentTargetType, Layout, Palette, QuestionInput } from "@24hc/shared";
+import { Audience, Band } from "./services/visitor-store";
+import { Shelf } from "./services/site-pages";
 import { Flashcard } from "./services/flashcards";
-export { CommentTargetType, Layout, QuestionInput } from "@24hc/shared";
+export { CommentTargetType, Layout, Palette, QuestionInput } from "@24hc/shared";
+export { Audience, Band } from "./services/visitor-store";
+export { Shelf } from "./services/site-pages";
 export { Flashcard } from "./services/flashcards";
 export namespace Components {
     /**
@@ -61,6 +65,23 @@ export namespace Components {
     }
     interface AppRoot {
     }
+    interface AudienceGuide {
+        "audience": Audience;
+        /**
+          * A student's grade band, when known: young readers get fewer words.
+         */
+        "band"?: Band;
+        /**
+          * Leave out the steps (the home page lists courses right after).
+          * @default false
+         */
+        "brief": boolean;
+        /**
+          * Heading level of the guide's own headings.
+          * @default 2
+         */
+        "level": 2 | 3;
+    }
     /**
      * The discussion under a test, a question, a material or a course. The API
      * decides everything -- who may post, edit, delete, and whose name this
@@ -88,6 +109,28 @@ export namespace Components {
         "hint"?: string;
         "targetId": number;
         "targetType": CommentTargetType;
+    }
+    /**
+     * Every public course on shelves by grade band, each a plain link at its
+     * canonical address: what a newcomer most wants, and the internal links a
+     * search engine follows from the home page. One request for the whole
+     * catalog (GET /api/library/catalog), shared by every shelf on the page.
+     */
+    interface CourseCatalog {
+        /**
+          * Heading level of each shelf's title.
+          * @default 2
+         */
+        "level": 2 | 3;
+        /**
+          * Only this shelf (a grade band); every shelf when unset.
+         */
+        "shelf"?: Shelf;
+        /**
+          * Bigger cards and fewer words, for young readers.
+          * @default false
+         */
+        "young": boolean;
     }
     /**
      * Plays a parsed `.flashcards.md` deck: one card at a time, front first,
@@ -119,8 +162,60 @@ export namespace Components {
          */
         "speak": boolean;
     }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface LookSelect {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        "hint"?: string;
+        /**
+          * @default 'Look'
+         */
+        "label": string;
+        /**
+          * What "no look" means here, e.g. "The site's look".
+          * @default "The site's look"
+         */
+        "noneLabel": string;
+        /**
+          * @default null
+         */
+        "value": Palette | null;
+    }
+    /**
+     * /about: what the site is, who it is for, where its courses come from and
+     * how it treats data, in plain words; the page search engines and
+     * curious parents read to decide whether to trust the rest. Carries the
+     * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+     */
+    interface PageAbout {
+    }
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface PageAppearance {
+    }
     interface PageAttempt {
         "attemptId"?: number;
+    }
+    /**
+     * /for-teachers, /for-students, /for-parents: what the site offers one
+     * audience (audience-guide), every public course by grade, and the way in.
+     * Landing pages for search, and where the home page sends a visitor who
+     * wants more than its summary.
+     */
+    interface PageAudience {
+        /**
+          * @default 'teacher'
+         */
+        "audience": Audience;
     }
     /**
      * /classes/:id, the owner's page for one class: its code, its roster and
@@ -184,6 +279,17 @@ export namespace Components {
     interface PageHome {
     }
     interface PageIntegrations {
+    }
+    /**
+     * /privacy and /terms. Every statement here describes what the code does
+     * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+     * Comments). Change the words when the behaviour changes, and the date.
+     */
+    interface PageLegal {
+        /**
+          * @default 'privacy'
+         */
+        "kind": 'privacy' | 'terms';
     }
     interface PageLibrary {
         /**
@@ -337,6 +443,10 @@ export interface FlashcardDeckCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLFlashcardDeckElement;
 }
+export interface LookSelectCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLLookSelectElement;
+}
 export interface TestQuestionEditorCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLTestQuestionEditorElement;
@@ -384,6 +494,12 @@ declare global {
         prototype: HTMLAppRootElement;
         new (): HTMLAppRootElement;
     };
+    interface HTMLAudienceGuideElement extends Components.AudienceGuide, HTMLStencilElement {
+    }
+    var HTMLAudienceGuideElement: {
+        prototype: HTMLAudienceGuideElement;
+        new (): HTMLAudienceGuideElement;
+    };
     /**
      * The discussion under a test, a question, a material or a course. The API
      * decides everything -- who may post, edit, delete, and whose name this
@@ -401,6 +517,18 @@ declare global {
     var HTMLCommentThreadElement: {
         prototype: HTMLCommentThreadElement;
         new (): HTMLCommentThreadElement;
+    };
+    /**
+     * Every public course on shelves by grade band, each a plain link at its
+     * canonical address: what a newcomer most wants, and the internal links a
+     * search engine follows from the home page. One request for the whole
+     * catalog (GET /api/library/catalog), shared by every shelf on the page.
+     */
+    interface HTMLCourseCatalogElement extends Components.CourseCatalog, HTMLStencilElement {
+    }
+    var HTMLCourseCatalogElement: {
+        prototype: HTMLCourseCatalogElement;
+        new (): HTMLCourseCatalogElement;
     };
     interface HTMLFlashcardDeckElementEventMap {
         "knownChange": string[];
@@ -427,11 +555,68 @@ declare global {
         prototype: HTMLFlashcardDeckElement;
         new (): HTMLFlashcardDeckElement;
     };
+    interface HTMLLookSelectElementEventMap {
+        "lookChange": Palette | null;
+    }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface HTMLLookSelectElement extends Components.LookSelect, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLLookSelectElementEventMap>(type: K, listener: (this: HTMLLookSelectElement, ev: LookSelectCustomEvent<HTMLLookSelectElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLLookSelectElementEventMap>(type: K, listener: (this: HTMLLookSelectElement, ev: LookSelectCustomEvent<HTMLLookSelectElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLLookSelectElement: {
+        prototype: HTMLLookSelectElement;
+        new (): HTMLLookSelectElement;
+    };
+    /**
+     * /about: what the site is, who it is for, where its courses come from and
+     * how it treats data, in plain words; the page search engines and
+     * curious parents read to decide whether to trust the rest. Carries the
+     * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+     */
+    interface HTMLPageAboutElement extends Components.PageAbout, HTMLStencilElement {
+    }
+    var HTMLPageAboutElement: {
+        prototype: HTMLPageAboutElement;
+        new (): HTMLPageAboutElement;
+    };
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface HTMLPageAppearanceElement extends Components.PageAppearance, HTMLStencilElement {
+    }
+    var HTMLPageAppearanceElement: {
+        prototype: HTMLPageAppearanceElement;
+        new (): HTMLPageAppearanceElement;
+    };
     interface HTMLPageAttemptElement extends Components.PageAttempt, HTMLStencilElement {
     }
     var HTMLPageAttemptElement: {
         prototype: HTMLPageAttemptElement;
         new (): HTMLPageAttemptElement;
+    };
+    /**
+     * /for-teachers, /for-students, /for-parents: what the site offers one
+     * audience (audience-guide), every public course by grade, and the way in.
+     * Landing pages for search, and where the home page sends a visitor who
+     * wants more than its summary.
+     */
+    interface HTMLPageAudienceElement extends Components.PageAudience, HTMLStencilElement {
+    }
+    var HTMLPageAudienceElement: {
+        prototype: HTMLPageAudienceElement;
+        new (): HTMLPageAudienceElement;
     };
     /**
      * /classes/:id, the owner's page for one class: its code, its roster and
@@ -534,6 +719,17 @@ declare global {
     var HTMLPageIntegrationsElement: {
         prototype: HTMLPageIntegrationsElement;
         new (): HTMLPageIntegrationsElement;
+    };
+    /**
+     * /privacy and /terms. Every statement here describes what the code does
+     * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+     * Comments). Change the words when the behaviour changes, and the date.
+     */
+    interface HTMLPageLegalElement extends Components.PageLegal, HTMLStencilElement {
+    }
+    var HTMLPageLegalElement: {
+        prototype: HTMLPageLegalElement;
+        new (): HTMLPageLegalElement;
     };
     interface HTMLPageLibraryElement extends Components.PageLibrary, HTMLStencilElement {
     }
@@ -757,9 +953,15 @@ declare global {
         "app-header": HTMLAppHeaderElement;
         "app-layout": HTMLAppLayoutElement;
         "app-root": HTMLAppRootElement;
+        "audience-guide": HTMLAudienceGuideElement;
         "comment-thread": HTMLCommentThreadElement;
+        "course-catalog": HTMLCourseCatalogElement;
         "flashcard-deck": HTMLFlashcardDeckElement;
+        "look-select": HTMLLookSelectElement;
+        "page-about": HTMLPageAboutElement;
+        "page-appearance": HTMLPageAppearanceElement;
         "page-attempt": HTMLPageAttemptElement;
+        "page-audience": HTMLPageAudienceElement;
         "page-class": HTMLPageClassElement;
         "page-classes": HTMLPageClassesElement;
         "page-connections": HTMLPageConnectionsElement;
@@ -772,6 +974,7 @@ declare global {
         "page-grading": HTMLPageGradingElement;
         "page-home": HTMLPageHomeElement;
         "page-integrations": HTMLPageIntegrationsElement;
+        "page-legal": HTMLPageLegalElement;
         "page-library": HTMLPageLibraryElement;
         "page-library-index": HTMLPageLibraryIndexElement;
         "page-login": HTMLPageLoginElement;
@@ -852,6 +1055,23 @@ declare namespace LocalJSX {
     }
     interface AppRoot {
     }
+    interface AudienceGuide {
+        "audience": Audience;
+        /**
+          * A student's grade band, when known: young readers get fewer words.
+         */
+        "band"?: Band;
+        /**
+          * Leave out the steps (the home page lists courses right after).
+          * @default false
+         */
+        "brief"?: boolean;
+        /**
+          * Heading level of the guide's own headings.
+          * @default 2
+         */
+        "level"?: 2 | 3;
+    }
     /**
      * The discussion under a test, a question, a material or a course. The API
      * decides everything -- who may post, edit, delete, and whose name this
@@ -879,6 +1099,28 @@ declare namespace LocalJSX {
         "hint"?: string;
         "targetId": number;
         "targetType": CommentTargetType;
+    }
+    /**
+     * Every public course on shelves by grade band, each a plain link at its
+     * canonical address: what a newcomer most wants, and the internal links a
+     * search engine follows from the home page. One request for the whole
+     * catalog (GET /api/library/catalog), shared by every shelf on the page.
+     */
+    interface CourseCatalog {
+        /**
+          * Heading level of each shelf's title.
+          * @default 2
+         */
+        "level"?: 2 | 3;
+        /**
+          * Only this shelf (a grade band); every shelf when unset.
+         */
+        "shelf"?: Shelf;
+        /**
+          * Bigger cards and fewer words, for young readers.
+          * @default false
+         */
+        "young"?: boolean;
     }
     /**
      * Plays a parsed `.flashcards.md` deck: one card at a time, front first,
@@ -914,8 +1156,61 @@ declare namespace LocalJSX {
          */
         "speak"?: boolean;
     }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface LookSelect {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "hint"?: string;
+        /**
+          * @default 'Look'
+         */
+        "label"?: string;
+        /**
+          * What "no look" means here, e.g. "The site's look".
+          * @default "The site's look"
+         */
+        "noneLabel"?: string;
+        "onLookChange"?: (event: LookSelectCustomEvent<Palette | null>) => void;
+        /**
+          * @default null
+         */
+        "value"?: Palette | null;
+    }
+    /**
+     * /about: what the site is, who it is for, where its courses come from and
+     * how it treats data, in plain words; the page search engines and
+     * curious parents read to decide whether to trust the rest. Carries the
+     * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+     */
+    interface PageAbout {
+    }
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface PageAppearance {
+    }
     interface PageAttempt {
         "attemptId"?: number;
+    }
+    /**
+     * /for-teachers, /for-students, /for-parents: what the site offers one
+     * audience (audience-guide), every public course by grade, and the way in.
+     * Landing pages for search, and where the home page sends a visitor who
+     * wants more than its summary.
+     */
+    interface PageAudience {
+        /**
+          * @default 'teacher'
+         */
+        "audience"?: Audience;
     }
     /**
      * /classes/:id, the owner's page for one class: its code, its roster and
@@ -979,6 +1274,17 @@ declare namespace LocalJSX {
     interface PageHome {
     }
     interface PageIntegrations {
+    }
+    /**
+     * /privacy and /terms. Every statement here describes what the code does
+     * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+     * Comments). Change the words when the behaviour changes, and the date.
+     */
+    interface PageLegal {
+        /**
+          * @default 'privacy'
+         */
+        "kind"?: 'privacy' | 'terms';
     }
     interface PageLibrary {
         /**
@@ -1144,6 +1450,12 @@ declare namespace LocalJSX {
         "layout": Layout;
         "bare": boolean;
     }
+    interface AudienceGuideAttributes {
+        "audience": Audience;
+        "band": Band;
+        "level": 2 | 3;
+        "brief": boolean;
+    }
     interface CommentThreadAttributes {
         "targetType": CommentTargetType;
         "targetId": number;
@@ -1151,12 +1463,27 @@ declare namespace LocalJSX {
         "heading": string;
         "hint": string;
     }
+    interface CourseCatalogAttributes {
+        "shelf": Shelf;
+        "level": 2 | 3;
+        "young": boolean;
+    }
     interface FlashcardDeckAttributes {
         "flipped": boolean;
         "speak": boolean;
     }
+    interface LookSelectAttributes {
+        "value": Palette | null;
+        "label": string;
+        "noneLabel": string;
+        "hint": string;
+        "disabled": boolean;
+    }
     interface PageAttemptAttributes {
         "attemptId": number;
+    }
+    interface PageAudienceAttributes {
+        "audience": Audience;
     }
     interface PageClassAttributes {
         "classId": number;
@@ -1173,6 +1500,9 @@ declare namespace LocalJSX {
     }
     interface PageGenerationAttributes {
         "generationId": number;
+    }
+    interface PageLegalAttributes {
+        "kind": 'privacy' | 'terms';
     }
     interface PageLibraryAttributes {
         "kind": 'tests' | 'materials' | 'courses';
@@ -1231,9 +1561,15 @@ declare namespace LocalJSX {
         "app-header": Omit<AppHeader, keyof AppHeaderAttributes> & { [K in keyof AppHeader & keyof AppHeaderAttributes]?: AppHeader[K] } & { [K in keyof AppHeader & keyof AppHeaderAttributes as `attr:${K}`]?: AppHeaderAttributes[K] } & { [K in keyof AppHeader & keyof AppHeaderAttributes as `prop:${K}`]?: AppHeader[K] };
         "app-layout": Omit<AppLayout, keyof AppLayoutAttributes> & { [K in keyof AppLayout & keyof AppLayoutAttributes]?: AppLayout[K] } & { [K in keyof AppLayout & keyof AppLayoutAttributes as `attr:${K}`]?: AppLayoutAttributes[K] } & { [K in keyof AppLayout & keyof AppLayoutAttributes as `prop:${K}`]?: AppLayout[K] };
         "app-root": AppRoot;
+        "audience-guide": Omit<AudienceGuide, keyof AudienceGuideAttributes> & { [K in keyof AudienceGuide & keyof AudienceGuideAttributes]?: AudienceGuide[K] } & { [K in keyof AudienceGuide & keyof AudienceGuideAttributes as `attr:${K}`]?: AudienceGuideAttributes[K] } & { [K in keyof AudienceGuide & keyof AudienceGuideAttributes as `prop:${K}`]?: AudienceGuide[K] } & OneOf<"audience", AudienceGuide["audience"], AudienceGuideAttributes["audience"]>;
         "comment-thread": Omit<CommentThread, keyof CommentThreadAttributes> & { [K in keyof CommentThread & keyof CommentThreadAttributes]?: CommentThread[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `attr:${K}`]?: CommentThreadAttributes[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `prop:${K}`]?: CommentThread[K] } & OneOf<"targetType", CommentThread["targetType"], CommentThreadAttributes["targetType"]> & OneOf<"targetId", CommentThread["targetId"], CommentThreadAttributes["targetId"]>;
+        "course-catalog": Omit<CourseCatalog, keyof CourseCatalogAttributes> & { [K in keyof CourseCatalog & keyof CourseCatalogAttributes]?: CourseCatalog[K] } & { [K in keyof CourseCatalog & keyof CourseCatalogAttributes as `attr:${K}`]?: CourseCatalogAttributes[K] } & { [K in keyof CourseCatalog & keyof CourseCatalogAttributes as `prop:${K}`]?: CourseCatalog[K] };
         "flashcard-deck": Omit<FlashcardDeck, keyof FlashcardDeckAttributes> & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes]?: FlashcardDeck[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `attr:${K}`]?: FlashcardDeckAttributes[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `prop:${K}`]?: FlashcardDeck[K] };
+        "look-select": Omit<LookSelect, keyof LookSelectAttributes> & { [K in keyof LookSelect & keyof LookSelectAttributes]?: LookSelect[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `attr:${K}`]?: LookSelectAttributes[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `prop:${K}`]?: LookSelect[K] };
+        "page-about": PageAbout;
+        "page-appearance": PageAppearance;
         "page-attempt": Omit<PageAttempt, keyof PageAttemptAttributes> & { [K in keyof PageAttempt & keyof PageAttemptAttributes]?: PageAttempt[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `attr:${K}`]?: PageAttemptAttributes[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `prop:${K}`]?: PageAttempt[K] };
+        "page-audience": Omit<PageAudience, keyof PageAudienceAttributes> & { [K in keyof PageAudience & keyof PageAudienceAttributes]?: PageAudience[K] } & { [K in keyof PageAudience & keyof PageAudienceAttributes as `attr:${K}`]?: PageAudienceAttributes[K] } & { [K in keyof PageAudience & keyof PageAudienceAttributes as `prop:${K}`]?: PageAudience[K] };
         "page-class": Omit<PageClass, keyof PageClassAttributes> & { [K in keyof PageClass & keyof PageClassAttributes]?: PageClass[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `attr:${K}`]?: PageClassAttributes[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `prop:${K}`]?: PageClass[K] };
         "page-classes": PageClasses;
         "page-connections": PageConnections;
@@ -1246,6 +1582,7 @@ declare namespace LocalJSX {
         "page-grading": PageGrading;
         "page-home": PageHome;
         "page-integrations": PageIntegrations;
+        "page-legal": Omit<PageLegal, keyof PageLegalAttributes> & { [K in keyof PageLegal & keyof PageLegalAttributes]?: PageLegal[K] } & { [K in keyof PageLegal & keyof PageLegalAttributes as `attr:${K}`]?: PageLegalAttributes[K] } & { [K in keyof PageLegal & keyof PageLegalAttributes as `prop:${K}`]?: PageLegal[K] };
         "page-library": Omit<PageLibrary, keyof PageLibraryAttributes> & { [K in keyof PageLibrary & keyof PageLibraryAttributes]?: PageLibrary[K] } & { [K in keyof PageLibrary & keyof PageLibraryAttributes as `attr:${K}`]?: PageLibraryAttributes[K] } & { [K in keyof PageLibrary & keyof PageLibraryAttributes as `prop:${K}`]?: PageLibrary[K] };
         "page-library-index": PageLibraryIndex;
         "page-login": PageLogin;
@@ -1297,6 +1634,7 @@ declare module "@stencil/core" {
              */
             "app-layout": LocalJSX.IntrinsicElements["app-layout"] & JSXBase.HTMLAttributes<HTMLAppLayoutElement>;
             "app-root": LocalJSX.IntrinsicElements["app-root"] & JSXBase.HTMLAttributes<HTMLAppRootElement>;
+            "audience-guide": LocalJSX.IntrinsicElements["audience-guide"] & JSXBase.HTMLAttributes<HTMLAudienceGuideElement>;
             /**
              * The discussion under a test, a question, a material or a course. The API
              * decides everything -- who may post, edit, delete, and whose name this
@@ -1311,6 +1649,13 @@ declare module "@stencil/core" {
              */
             "comment-thread": LocalJSX.IntrinsicElements["comment-thread"] & JSXBase.HTMLAttributes<HTMLCommentThreadElement>;
             /**
+             * Every public course on shelves by grade band, each a plain link at its
+             * canonical address: what a newcomer most wants, and the internal links a
+             * search engine follows from the home page. One request for the whole
+             * catalog (GET /api/library/catalog), shared by every shelf on the page.
+             */
+            "course-catalog": LocalJSX.IntrinsicElements["course-catalog"] & JSXBase.HTMLAttributes<HTMLCourseCatalogElement>;
+            /**
              * Plays a parsed `.flashcards.md` deck: one card at a time, front first,
              * flip to the back, step or shuffle.
              * With `known` set (a signed-in learner whose progress is kept), each card
@@ -1319,7 +1664,33 @@ declare module "@stencil/core" {
              * for the page to save. Without it nothing is remembered.
              */
             "flashcard-deck": LocalJSX.IntrinsicElements["flashcard-deck"] & JSXBase.HTMLAttributes<HTMLFlashcardDeckElement>;
+            /**
+             * A labelled choice of look, grouped by grade band, with "none" first.
+             * Used wherever someone chooses a look for others: a course, a class, a
+             * guardian's student. The chosen look is never forced: a viewer's own wins.
+             */
+            "look-select": LocalJSX.IntrinsicElements["look-select"] & JSXBase.HTMLAttributes<HTMLLookSelectElement>;
+            /**
+             * /about: what the site is, who it is for, where its courses come from and
+             * how it treats data, in plain words; the page search engines and
+             * curious parents read to decide whether to trust the rest. Carries the
+             * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+             */
+            "page-about": LocalJSX.IntrinsicElements["page-about"] & JSXBase.HTMLAttributes<HTMLPageAboutElement>;
+            /**
+             * Anyone picks their own look here. Choosing one repaints the whole page
+             * at once, so the page itself is the preview. A signed-in person's pick is
+             * saved to their account; a guest's stays in this browser.
+             */
+            "page-appearance": LocalJSX.IntrinsicElements["page-appearance"] & JSXBase.HTMLAttributes<HTMLPageAppearanceElement>;
             "page-attempt": LocalJSX.IntrinsicElements["page-attempt"] & JSXBase.HTMLAttributes<HTMLPageAttemptElement>;
+            /**
+             * /for-teachers, /for-students, /for-parents: what the site offers one
+             * audience (audience-guide), every public course by grade, and the way in.
+             * Landing pages for search, and where the home page sends a visitor who
+             * wants more than its summary.
+             */
+            "page-audience": LocalJSX.IntrinsicElements["page-audience"] & JSXBase.HTMLAttributes<HTMLPageAudienceElement>;
             /**
              * /classes/:id, the owner's page for one class: its code, its roster and
              * what is assigned to it. Everyone else gets "not found" (the API's 404).
@@ -1362,6 +1733,12 @@ declare module "@stencil/core" {
             "page-grading": LocalJSX.IntrinsicElements["page-grading"] & JSXBase.HTMLAttributes<HTMLPageGradingElement>;
             "page-home": LocalJSX.IntrinsicElements["page-home"] & JSXBase.HTMLAttributes<HTMLPageHomeElement>;
             "page-integrations": LocalJSX.IntrinsicElements["page-integrations"] & JSXBase.HTMLAttributes<HTMLPageIntegrationsElement>;
+            /**
+             * /privacy and /terms. Every statement here describes what the code does
+             * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+             * Comments). Change the words when the behaviour changes, and the date.
+             */
+            "page-legal": LocalJSX.IntrinsicElements["page-legal"] & JSXBase.HTMLAttributes<HTMLPageLegalElement>;
             "page-library": LocalJSX.IntrinsicElements["page-library"] & JSXBase.HTMLAttributes<HTMLPageLibraryElement>;
             /**
              * /library: an index of the library's shelves, one card each.

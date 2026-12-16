@@ -33,7 +33,7 @@ exports.respond = (route, who, theme) => {
   const p = u.pathname;
   const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   if (p === '/sanctum/csrf-cookie') return route.fulfill({ status: 204 });
-  if (p === '/api/site') return json({ theme: { layout: theme.layout, palette: theme.palette, typeset: theme.typeset || 'editorial' }, identity: { name: '24 Hour Classroom', tagline: 'Free courses and practice tests.' }, registration: { open: true, message: null }, banner: { enabled: false, text: null } });
+  if (p === '/api/site') return json({ theme: { layout: theme.layout, palette: theme.palette, typeset: theme.typeset || 'editorial' }, identity: { name: '24 Hour Classroom', tagline: 'Free courses and practice tests.' }, registration: { open: true, message: null }, banner: { enabled: false, text: null }, contact: { email: 'hello@example.org' } });
   if (p === '/api/user') return who === 'guest' ? json({ message: 'Unauthenticated.' }, 401) : json(who === 'teacher' ? { ...student, id: 1, name: 'Ms K', role: 'teacher' } : student);
   if (p === '/api/tests/9') return json({ ...test, is_author: who === 'teacher', assignment: null, open_attempt_id: null, questions: test.questions.map(({ answer, explanation, option_explanations, ...q }) => who === 'teacher' ? { ...q, answer, explanation, option_explanations } : q) });
   if (p === '/api/tests' && who === 'teacher') return json(paged([{ ...test, questions: undefined, assignment_count: 2 }]));
@@ -71,6 +71,11 @@ exports.respond = (route, who, theme) => {
   if (p === '/api/integrations') return json({ mcp_tokens: [{ id: 1, name: 'Claude Code', last_used_at: null, created_at: day(-3) }], anthropic: { configured: false, hint: null, verified_at: null } });
   if (p.startsWith('/api/library/materials') || p === '/api/materials/shared') return json(paged([material]));
   if (p === '/api/profile') return json({ id: 9, name: 'Ada', email: 'ada@example.com', role: who === 'teacher' ? 'teacher' : 'student', avatar_url: null, profile: { bio: null, school: null, specialties: null, subjects: [], grade_levels: [] } });
+  if (p === '/api/library/catalog') return json({ data: [
+    { id: 3, title: 'AP Biology', subject: 'science', grade_level: '9-12', path: '/courses/3', test_count: 38, material_count: 35 },
+    { id: 5, title: 'Kindergarten Math', subject: 'math', grade_level: 'kindergarten', path: '/courses/kindergarten-math', test_count: 40, material_count: 33 },
+    { id: 6, title: 'Grade 4 Reading', subject: 'english-language-arts', grade_level: 'grade-4', path: '/courses/6', test_count: 40, material_count: 33 },
+  ] });
   if (p.startsWith('/api/library/courses')) return json(paged([{ id: 3, title: 'AP Biology', subject: 'science', grade_level: '9-12', visibility: 'public', published_at: '2026-09-01', test_count: 38, material_count: 35, author }]));
   if (p.startsWith('/api/library')) return json(paged([{ ...test, questions: undefined }]));
   if (p.startsWith('/api/teachers')) return json(paged([{ id: 1, name: 'Ms K', role: 'teacher', avatar_url: null, profile: { bio: 'Biology teacher.', school: 'Lincoln High', specialties: null, subjects: ['science'], grade_levels: ['9-12'] }, follower_count: 3 }]));

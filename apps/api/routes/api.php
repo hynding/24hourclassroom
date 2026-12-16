@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ConnectionController;
 use App\Http\Controllers\Api\CourseBranchController;
 use App\Http\Controllers\Api\CourseCandidatesController;
+use App\Http\Controllers\Api\CourseCatalogController;
 use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\CourseLibraryController;
 use App\Http\Controllers\Api\CoursePracticeController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Api\GradebookController;
 use App\Http\Controllers\Api\GradingQueueController;
 use App\Http\Controllers\Api\IntegrationsController;
 use App\Http\Controllers\Api\LibraryController;
+use App\Http\Controllers\Api\LookController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\MaterialDoneController;
 use App\Http\Controllers\Api\MaterialFileController;
@@ -58,8 +60,8 @@ use App\Http\Controllers\Api\TestCommentsController;
 use App\Http\Controllers\Api\TestController;
 use App\Http\Controllers\Api\TestCopyController;
 use App\Http\Controllers\Api\TestPublishController;
-use App\Http\Controllers\Api\LookController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\VisitorCountController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
@@ -250,6 +252,10 @@ Route::middleware(['throttle:60,1', 'active'])->group(function () {
 // whose password changed, correct on any route.
 Route::middleware('throttle:60,1')->get('site', SiteController::class);
 
+// Every public course, unpaginated, for the home page's course list. Nothing
+// viewer-dependent, so no `active` (like `site`).
+Route::middleware('throttle:60,1')->get('library/catalog', CourseCatalogController::class);
+
 // Every page a guest can open, as SPA URLs; the SPA's robots.txt names it.
 // No `active`: it carries nothing viewer-dependent.
 Route::middleware('throttle:60,1')->get('sitemap.xml', SitemapController::class);
@@ -268,6 +274,9 @@ Route::middleware('throttle:page-image')->get('page-image', PageImageController:
 // Not stateful: the SPA sends it without cookies, and Sanctum's SPA pipeline
 // would demand a CSRF token and write a session row (IP, user agent) per view.
 Route::middleware('throttle:analytics')->post('analytics/view', PageViewController::class)
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
+// The home page's "who's visiting?" answer, one anonymous daily count; same rules.
+Route::middleware('throttle:analytics')->post('analytics/visitor', VisitorCountController::class)
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
 
 // The file stream: `signed:relative` and its own limiter, deliberately with

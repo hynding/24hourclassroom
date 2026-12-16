@@ -87,3 +87,94 @@
   color: var(--color-ink-muted);
   font-size: var(--text-sm);
 }
+/* The guest's page: hero, "Who's visiting?", then sections for the answer. */
+.guest > section,
+.guest > header {
+  margin-bottom: calc(var(--space-6) * 1.5);
+  max-width: 64rem;
+}
+.hero {
+  max-width: 44rem;
+}
+.kicker {
+  margin: 0 0 var(--space-1);
+  color: var(--color-ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: var(--text-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* Links dressed as the shared buttons: app.css gives padding and radius to
+ * <button> only. */
+.actions a {
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4);
+  text-decoration: none;
+}
+.who {
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+}
+.who h2 {
+  margin-top: 0;
+}
+.who.answered p {
+  margin: 0;
+}
+.hint,
+.question {
+  color: var(--color-ink-muted);
+}
+.question {
+  flex-basis: 100%;
+  margin: var(--space-3) 0 0;
+  font-weight: 600;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.choices button {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.choices button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+/* A text-styled button: "Change" beside the answer. */
+.link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.faq {
+  max-width: 44rem;
+}
+.faq h3 {
+  font-size: var(--text-base);
+  margin: var(--space-4) 0 var(--space-1);
+}
+/* Young readers: bigger words and targets on the parts they use. */
+.young .choices button {
+  min-height: 3.5rem;
+  font-size: var(--text-lg);
+}
+.young h2 {
+  font-size: var(--text-2xl);
+}
+.more {
+  margin-top: var(--space-3);
+}

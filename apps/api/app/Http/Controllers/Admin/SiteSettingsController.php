@@ -28,6 +28,7 @@ class SiteSettingsController extends Controller
                 'banner_enabled' => $row->banner_enabled,
                 'banner_text' => $row->banner_text,
                 'max_materials_per_teacher' => $row->max_materials_per_teacher,
+                'contact_email' => $row->contact_email,
             ],
             // What a blank file cap falls back to, so the form can say so.
             'defaults' => [
@@ -52,9 +53,12 @@ class SiteSettingsController extends Controller
             // Blank (null) = the server default. Lowering it below what a
             // teacher already holds keeps their files; it only stops new ones.
             'max_materials_per_teacher' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            // Public: named on the About, Privacy and Terms pages. Blank = none.
+            'contact_email' => ['nullable', 'string', 'email', 'max:191'],
         ], attributes: [
             // The admin reads "files per teacher" on the form, not the column.
             'max_materials_per_teacher' => 'files per teacher',
+            'contact_email' => 'contact email',
         ]);
 
         SiteSetting::current()->update($validated);

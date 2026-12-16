@@ -72,6 +72,9 @@ export class PageAppearance {
     if (source === 'page') {
       return "This page shows its course's look. Picking your own look replaces it everywhere.";
     }
+    if (source === 'visitor') {
+      return 'This look goes with the grade you picked on the home page. Picking your own replaces it.';
+    }
     return 'You are seeing a look chosen for you. Picking your own replaces it, for you only.';
   }
 

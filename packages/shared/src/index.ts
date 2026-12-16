@@ -581,6 +581,37 @@ export interface MaterialUpdate {
  * library). The counts are of what the VIEWER can see: on the shelf every
  * item, in the library only the public ones.
  */
+/**
+ * One public course in GET /api/library/catalog: every course a guest can
+ * open, unpaginated, at its canonical address (the home page's course list).
+ */
+export interface CatalogCourse {
+  id: number;
+  title: string;
+  subject: Subject;
+  grade_level: GradeLevel;
+  path: string;
+  test_count: number;
+  material_count: number;
+}
+
+/**
+ * What a visitor tells the home page about themselves. Kept in their own
+ * browser only; the API is sent one anonymous count per answer. Mirrors
+ * App\Enums\VisitorType.
+ */
+export type VisitorType = 'teacher' | 'student-k-2' | 'student-3-5' | 'student-6-8' | 'student-9-12' | 'parent' | 'browsing';
+
+export const VISITOR_TYPES: TaxonomyOption<VisitorType>[] = [
+  { value: 'teacher', label: 'Teacher or tutor' },
+  { value: 'student-k-2', label: 'Student, grades K-2' },
+  { value: 'student-3-5', label: 'Student, grades 3-5' },
+  { value: 'student-6-8', label: 'Student, grades 6-8' },
+  { value: 'student-9-12', label: 'Student, grades 9-12' },
+  { value: 'parent', label: 'Parent or guardian' },
+  { value: 'browsing', label: 'Just looking' },
+];
+
 export interface CourseSummary {
   id: number;
   title: string;
@@ -972,11 +1003,17 @@ export interface SiteBanner {
   text: string | null;
 }
 
+export interface SiteContact {
+  /** A public address for questions about the site and privacy; set at /admin/site. */
+  email: string | null;
+}
+
 export interface SiteConfig {
   theme: SiteTheme;
   identity: SiteIdentity;
   registration: SiteRegistration;
   banner: SiteBanner;
+  contact: SiteContact;
 }
 
 /**
@@ -991,6 +1028,7 @@ export const DEFAULT_SITE: SiteConfig = {
   identity: { name: '24 Hour Classroom', tagline: 'A place for teachers to connect with other teachers and students — creating and sharing lesson plans, homework, study materials, practice tests, and reports.' },
   registration: { open: true, message: null },
   banner: { enabled: false, text: null },
+  contact: { email: null },
 };
 
 export interface Profile {

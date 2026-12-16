@@ -179,6 +179,20 @@ describe('theme-store', () => {
       expect(html().dataset.palette).toBe('slate');
     });
 
+    it("puts a guest's home-page answer under every other layer, above the site", () => {
+      applyTheme(site);
+      setLooks({ visitor: 'field-trip' });
+      expect(currentLook()).toEqual({ look: 'field-trip', source: 'visitor' });
+      expect(html().dataset.typeset).toBe('adventure');
+      setLooks({ page: 'graph-paper' });
+      expect(currentLook()).toEqual({ look: 'graph-paper', source: 'page' });
+      setLooks({ page: null, visitor: null });
+      expect(html().dataset.palette).toBe('slate');
+      // It lives in the visitor store, not the look cache.
+      setLooks({ visitor: 'crayon' });
+      expect(JSON.parse(window.localStorage.getItem(LOOK_CACHE_KEY)!)).toEqual({ own: null, assigned: null });
+    });
+
     it('paints nothing before the site theme arrives, then paints with the layers', () => {
       setLooks({ own: 'arcade' });
       expect(html().dataset.palette).toBeUndefined();

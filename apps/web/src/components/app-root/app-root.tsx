@@ -10,6 +10,7 @@ import { applyHead, resetPageMeta } from '../../services/page-meta';
 import { siteStore } from '../../services/site-store';
 import { slugStore } from '../../services/slug-store';
 import { cachedLooks, cachedTheme, releaseInlineCanvas, setLooks } from '../../services/theme-store';
+import { lookFor, storedVisitor } from '../../services/visitor-store';
 import type { User } from '@24hc/shared';
 
 @Component({ tag: 'app-root', shadow: true })
@@ -72,7 +73,7 @@ export class AppRoot {
     // frame. Palette/typeset were already applied by the inline boot script.
     this.layout = cachedTheme().layout;
     // The looks last shown in this browser, until the account says otherwise.
-    setLooks(cachedLooks());
+    setLooks({ ...cachedLooks(), visitor: lookFor(storedVisitor()) });
     resetPageMeta(this.path);
     this.resolveVanity(this.path);
     trackPageView();
@@ -107,7 +108,18 @@ export class AppRoot {
    */
   private applyUserLooks(user: User | null) {
     if (user) {
-      setLooks({ own: user.look ?? null, assigned: user.assigned_look?.look ?? null });
+      // A home-page answer is a guest's: an account says who they are.
+      setLooks({ own: user.look ?? null, assigned: user.assigned_look?.look ?? null, visitor: null });
+    } else {
+      setLooks({ visitor: lookFor(storedVisitor()) });
+    }
+  }
+
+  /** The home page's "Who's visiting?" answer changed: repaint a guest in its look. */
+  @Listen('visitor:changed', { target: 'window' })
+  onVisitorChanged() {
+    if (!authStore.currentUser) {
+      setLooks({ visitor: lookFor(storedVisitor()) });
     }
   }
 
@@ -168,6 +180,12 @@ export class AppRoot {
 
   private renderPage(route: ResolvedRoute) {
     switch (route.tag) {
+      case 'page-about':
+        return <page-about></page-about>;
+      case 'page-audience':
+        return <page-audience audience={route.audience}></page-audience>;
+      case 'page-legal':
+        return <page-legal kind={route.legal}></page-legal>;
       case 'page-teachers':
         return <page-teachers></page-teachers>;
       case 'page-teacher-profile':
