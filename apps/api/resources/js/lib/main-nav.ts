@@ -1,5 +1,18 @@
 import { type NavItem } from '@/types';
-import { BarChart3, BookOpen, FileText, FolderOpen, LayoutGrid, Link, MessageSquare, Palette, Settings, Sparkles, Users } from 'lucide-react';
+import {
+    BarChart3,
+    BookOpen,
+    DatabaseZap,
+    FileText,
+    FolderOpen,
+    LayoutGrid,
+    Link,
+    MessageSquare,
+    Palette,
+    Settings,
+    Sparkles,
+    Users,
+} from 'lucide-react';
 
 /**
  * The admin-only links are role-gated, not just visually hidden: an
@@ -19,6 +32,7 @@ export function mainNavItems(role: string | undefined): NavItem[] {
                   { title: 'Tests', href: '/admin/tests', icon: FileText },
                   { title: 'Materials', href: '/admin/materials', icon: FolderOpen },
                   { title: 'Courses', href: '/admin/courses', icon: BookOpen },
+                  { title: 'Seeded courses', href: '/admin/seeded-courses', icon: DatabaseZap },
                   { title: 'Comments', href: '/admin/comments', icon: MessageSquare },
                   { title: 'Addresses', href: '/admin/slugs', icon: Link },
                   { title: 'Analytics', href: '/admin/analytics', icon: BarChart3 },

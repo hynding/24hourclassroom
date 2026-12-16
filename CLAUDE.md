@@ -192,7 +192,7 @@ the command warns you which one is still closed.
 
 The admin UI is Inertia on the **API host** (`/admin/users`,
 `/admin/users/{user}`, `/admin/site-theme`, `/admin/site`, `/admin/tests`,
-`/admin/materials`, `/admin/courses`, `/admin/comments`, `/admin/slugs`, `/admin/analytics`, `/admin/generations`), not the Stencil SPA. Log in there,
+`/admin/materials`, `/admin/courses`, `/admin/seeded-courses`, `/admin/comments`, `/admin/slugs`, `/admin/analytics`, `/admin/generations`), not the Stencil SPA. Log in there,
 not on the SPA host.
 
 Middleware order in `bootstrap/app.php` is load-bearing: `EnsureUserIsAdmin` is
@@ -542,6 +542,21 @@ php artisan course:seed-chemistry --teacher=you@example.com --no-student --force
 php artisan course:seed-ap-chemistry --teacher=you@example.com --no-student --force
 php artisan course:seed-ap-world-history --teacher=you@example.com --no-student --force
 ```
+
+**Seeding from the admin UI.** `/admin/seeded-courses`
+(`CourseSeedAdminController`) lists every registered `course:seed-*` command
+(`App\Support\CourseSeeds`, titles and slugs from each `course.yaml`) and
+seeds one for a named teacher without a shell: it records a
+`course_seed_runs` row and `CourseSeedLauncher` starts the same command with
+`--no-student --force --run=<id>` as a detached CLI process (`exec` +
+`nohup … &`, output in `storage/logs/course-seeds/run-<id>.log`), so the
+request returns at once and CLI PHP has no time limit. The command moves its
+row to running, then succeeded or failed; the page polls every 30 seconds.
+One seed at a time site-wide (a cache lock around check-then-create);
+`CourseSeeds::sweep()` fails a run that never started (2 min), whose pid is
+gone, or that ran over 3 h. The CLI binary is `SEED_PHP_BINARY`, else
+`PHP_BINDIR/php`, else `/usr/local/phpXY/bin/php` (web PHP's `PHP_BINARY` is
+the CGI/FPM binary); without `exec` the page shows the shell commands instead.
 
 `--teacher` must name an existing, verified, active teacher; the command never
 creates, verifies or re-passwords an account you name, and checks the owner's
