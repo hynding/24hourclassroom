@@ -26,6 +26,6 @@ class TestCopyController extends Controller
 
         $copy = DB::transaction(fn () => TestCopier::copy($test, $request->user()));
 
-        return response()->json(TestPayload::for($copy->fresh(), withAnswers: true), 201);
+        return response()->json(TestPayload::for($copy->fresh(), withAnswers: true, withParams: true), 201);
     }
 }

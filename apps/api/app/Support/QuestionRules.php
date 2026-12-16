@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\QuestionType;
 use App\Support\Math\Equivalence;
 use App\Support\Math\MathExpr;
+use App\Support\Math\Params;
 use Illuminate\Validation\Rule;
 
 final class QuestionRules
@@ -63,6 +64,7 @@ final class QuestionRules
             'questions.*.partial_credit' => ['nullable', 'boolean'],
             'questions.*.auto_grade' => ['nullable', 'boolean'],
             'questions.*.explanation' => ['nullable', 'string', 'max:'.self::EXPLANATION_MAX],
+            'questions.*.params' => ['nullable', 'array'],
         ];
     }
 
@@ -75,6 +77,30 @@ final class QuestionRules
         $type = QuestionType::tryFrom((string) ($q['type'] ?? ''));
         if ($type === null) {
             return null; // Rule::enum already reported it.
+        }
+
+        // Randomized numbers: the params must hold, and the question must be
+        // valid as drawn (a numeric formula, an expression key, accepted
+        // blanks), checked on a few draws.
+        if (! empty($q['params'])) {
+            if ($error = Params::error($q['params'])) {
+                return $error;
+            }
+            $value = is_array($q['answer'] ?? null) ? ($q['answer']['value'] ?? null) : null;
+            if ($type === QuestionType::Numeric && is_string($value)
+                && ($error = Params::formulaError('the answer', $value, Params::names($q['params'])))) {
+                return $error;
+            }
+            $fixed = $q;
+            unset($fixed['params']);
+            foreach (['sample-1', 'sample-2', 'sample-3', 'sample-4', 'sample-5'] as $seed) {
+                $values = Params::draw($q['params'], $seed);
+                if ($error = self::shapeError(Params::fillFields($fixed, $values))) {
+                    return 'With '.self::describe($values).': '.$error;
+                }
+            }
+
+            return null;
         }
 
         $options = $q['options'] ?? null;
@@ -168,6 +194,12 @@ final class QuestionRules
                 && count($answer) === count(array_unique(array_map('trim', $answer)))
             ) ? null : sprintf('The answer must be a list of 1 to %d distinct accepted strings.', self::BLANK_ANSWERS_MAX),
         };
+    }
+
+    /** "a = 3, b = -2", for an error about one draw. */
+    private static function describe(array $values): string
+    {
+        return implode(', ', array_map(fn ($k, $v) => $k.' = '.Params::format((float) $v), array_keys($values), $values));
     }
 
     /** Variable names an expression answer may declare: one letter (never e, Euler's number) or a Greek name. */

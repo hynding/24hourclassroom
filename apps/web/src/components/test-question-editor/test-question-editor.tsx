@@ -1,13 +1,22 @@
 import { Component, Event, EventEmitter, h, Prop, State } from '@stencil/core';
-import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, QUESTION_TYPES, QuestionInput, QuestionType } from '@24hc/shared';
+import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, ParamVar, QUESTION_TYPES, QuestionInput, QuestionParams, QuestionSample, QuestionType } from '@24hc/shared';
 import { blankQuestion } from '../../services/question-shapes';
 import { testsStore } from '../../services/tests-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { assertNever } from '../../services/assert-never';
 import { hasMath, unclosedMath } from '../../services/math';
-import { textWithMath } from '../../services/rich-text';
+import { answerView, textWithMath } from '../../services/rich-text';
+import { keyFor } from '../../services/question-format';
 
 const MAX_ACCEPTED_ANSWERS = 10;
+
+/** Letters offered for new random values, in order (no e: Euler's number; no x or y: usually the unknowns). */
+const PARAM_LETTERS = 'abcdfghkmnpqrstuvwz'.split('');
+
+/** "1, -1, 2" as numbers; anything that is not a number is dropped. */
+function parseChoices(text: string): number[] {
+  return text.split(/[,\s]+/).filter(Boolean).map(Number).filter((n) => Number.isFinite(n));
+}
 
 @Component({ tag: 'test-question-editor', styleUrl: 'test-question-editor.css', shadow: true })
 export class TestQuestionEditor {
@@ -21,6 +30,9 @@ export class TestQuestionEditor {
 
   @State() uploading = false;
   @State() figureError = '';
+  @State() samples: QuestionSample[] | null = null;
+  @State() previewError = '';
+  @State() previewing = false;
 
   @Event() questionChange: EventEmitter<QuestionInput>;
   @Event() questionRemove: EventEmitter<void>;
@@ -297,6 +309,199 @@ export class TestQuestionEditor {
     );
   }
 
+  private get params(): QuestionParams | null {
+    return this.question.params ?? null;
+  }
+
+  /** Replace the randomized-number settings; an empty list of values turns them off. */
+  setParams(next: QuestionParams | null) {
+    this.samples = null;
+    if (!next || Object.keys(next.vars).length === 0) {
+      const { params, ...rest } = this.question;
+      this.emit(rest);
+      return;
+    }
+    const clean: QuestionParams = { vars: next.vars };
+    if (next.let && Object.keys(next.let).length) clean.let = next.let;
+    if (next.when && next.when.length) clean.when = next.when;
+    this.emit({ ...this.question, params: clean });
+  }
+
+  private usedNames(): string[] {
+    const p = this.params;
+    return p ? [...Object.keys(p.vars), ...Object.keys(p.let ?? {})] : [];
+  }
+
+  addVar() {
+    const name = PARAM_LETTERS.find((l) => !this.usedNames().includes(l));
+    if (!name) return;
+    const p = this.params ?? { vars: {} };
+    this.setParams({ ...p, vars: { ...p.vars, [name]: { min: 1, max: 9 } } });
+  }
+
+  /** Rename keeping the order (object key order is the draw order). */
+  private renamed<T>(record: Record<string, T>, from: string, to: string): Record<string, T> {
+    return Object.fromEntries(Object.entries(record).map(([k, v]) => [k === from ? to : k, v]));
+  }
+
+  renameVar(from: string, to: string) {
+    const p = this.params;
+    if (!p || !/^[a-df-zA-Z]$/.test(to) || (to !== from && this.usedNames().includes(to))) return;
+    this.setParams({ ...p, vars: this.renamed(p.vars, from, to) });
+  }
+
+  setVar(name: string, spec: ParamVar) {
+    const p = this.params;
+    if (p) this.setParams({ ...p, vars: { ...p.vars, [name]: spec } });
+  }
+
+  removeVar(name: string) {
+    const p = this.params;
+    if (!p) return;
+    const { [name]: _gone, ...vars } = p.vars;
+    this.setParams({ ...p, vars });
+  }
+
+  addLet() {
+    const p = this.params;
+    const name = PARAM_LETTERS.find((l) => !this.usedNames().includes(l));
+    if (p && name) this.setParams({ ...p, let: { ...(p.let ?? {}), [name]: '' } });
+  }
+
+  renameLet(from: string, to: string) {
+    const p = this.params;
+    if (!p?.let || !/^[a-df-zA-Z]$/.test(to) || (to !== from && this.usedNames().includes(to))) return;
+    this.setParams({ ...p, let: this.renamed(p.let, from, to) });
+  }
+
+  setLet(name: string, formula: string) {
+    const p = this.params;
+    if (p) this.setParams({ ...p, let: { ...(p.let ?? {}), [name]: formula } });
+  }
+
+  removeLet(name: string) {
+    const p = this.params;
+    if (!p?.let) return;
+    const { [name]: _gone, ...rest } = p.let;
+    this.setParams({ ...p, let: rest });
+  }
+
+  setWhen(text: string) {
+    const p = this.params;
+    if (p) this.setParams({ ...p, when: text.split('\n').map((l) => l.trim()).filter(Boolean) });
+  }
+
+  async preview() {
+    this.previewing = true;
+    this.previewError = '';
+    try {
+      this.samples = (await testsStore.previewQuestion(this.question)).samples;
+    } catch (e) {
+      if (recoverFromExpiredSession(e)) return;
+      const errors = (e as { errors?: Record<string, string[]> }).errors;
+      this.previewError = errors ? Object.values(errors)[0]?.[0] ?? 'This question cannot be drawn yet.' : 'The preview could not be loaded.';
+      this.samples = null;
+    } finally {
+      this.previewing = false;
+    }
+  }
+
+  private renderVar(name: string, spec: ParamVar) {
+    const isList = 'choices' in spec;
+    return (
+      <div class="param-row">
+        <label class="param-name">
+          Name
+          <input type="text" maxlength={1} value={name} onChange={(e) => this.renameVar(name, (e.target as HTMLInputElement).value.trim())} />
+        </label>
+        <label>
+          Drawn from
+          <select onInput={(e) => this.setVar(name, (e.target as HTMLSelectElement).value === 'list' ? { choices: [1, -1] } : { min: 1, max: 9 })}>
+            <option value="range" selected={!isList}>a range</option>
+            <option value="list" selected={isList}>a list</option>
+          </select>
+        </label>
+        {'choices' in spec ? (
+          <label class="param-choices">
+            Numbers to choose from
+            <input type="text" value={spec.choices.join(', ')} onChange={(e) => this.setVar(name, { choices: parseChoices((e.target as HTMLInputElement).value) })} />
+          </label>
+        ) : (
+          [
+            <label>
+              Lowest
+              <input type="number" step="any" value={spec.min} onChange={(e) => this.setVar(name, { ...spec, min: Number((e.target as HTMLInputElement).value) })} />
+            </label>,
+            <label>
+              Highest
+              <input type="number" step="any" value={spec.max} onChange={(e) => this.setVar(name, { ...spec, max: Number((e.target as HTMLInputElement).value) })} />
+            </label>,
+            <label>
+              Step
+              <input type="number" step="any" min="0" value={spec.step ?? 1} onChange={(e) => {
+                const step = Number((e.target as HTMLInputElement).value);
+                const { step: _old, ...rest } = spec;
+                this.setVar(name, step === 1 || !step ? rest : { ...rest, step });
+              }} />
+            </label>,
+          ]
+        )}
+        <button type="button" class="btn" onClick={() => this.removeVar(name)} aria-label={`Remove random value ${name}`}>Remove</button>
+      </div>
+    );
+  }
+
+  private renderParams() {
+    const p = this.params;
+    return (
+      <details class="params" open={!!p}>
+        <summary>Random numbers{p ? ` (${Object.keys(p.vars).join(', ')})` : ''}</summary>
+        <p class="hint">
+          Each student, practice run and print version gets its own numbers. Write {'{a}'} in the question for a value and {'{+a}'} for a
+          signed term (x {'{+b}'} reads x + 3 or x − 3). A number answer may be a formula such as a*b; a math expression answer may use {'{a}'} too.
+        </p>
+        {p && Object.entries(p.vars).map(([name, spec]) => this.renderVar(name, spec))}
+        <button type="button" class="btn" onClick={() => this.addVar()}>Add a random value</button>
+        {p && (
+          <div class="param-more">
+            <p class="hint">Worked-out values use the ones above: c = a*b.</p>
+            {Object.entries(p.let ?? {}).map(([name, formula]) => (
+              <div class="param-row">
+                <label class="param-name">
+                  Name
+                  <input type="text" maxlength={1} value={name} onChange={(e) => this.renameLet(name, (e.target as HTMLInputElement).value.trim())} />
+                </label>
+                <label class="param-formula">
+                  Formula
+                  <input type="text" value={formula} onChange={(e) => this.setLet(name, (e.target as HTMLInputElement).value)} />
+                </label>
+                <button type="button" class="btn" onClick={() => this.removeLet(name)} aria-label={`Remove worked-out value ${name}`}>Remove</button>
+              </div>
+            ))}
+            <button type="button" class="btn" onClick={() => this.addLet()}>Add a worked-out value</button>
+            <label>
+              Conditions every draw meets, one per line (a != b, c {'>'} 0)
+              <textarea rows={2} value={(p.when ?? []).join('\n')} onChange={(e) => this.setWhen((e.target as HTMLTextAreaElement).value)}></textarea>
+            </label>
+            <button type="button" class="btn" disabled={this.previewing} onClick={() => void this.preview()}>Show sample draws</button>
+            {this.previewError && <p class="error">{this.previewError}</p>}
+            {this.samples && (
+              <ol class="samples">
+                {this.samples.map((s) => (
+                  <li>
+                    <p class="hint">{Object.entries(s.values).map(([k, v]) => `${k} = ${v}`).join(', ')}</p>
+                    <rich-text text={s.prompt}></rich-text>
+                    <p>Answer: {answerView(this.question.type, keyFor({ ...this.question, options: s.options, answer: s.answer } as any, s.answer))}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+      </details>
+    );
+  }
+
   private renderBlanks() {
     const q = this.question;
     const accepted = this.accepted();
@@ -343,13 +548,28 @@ export class TestQuestionEditor {
           </label>
         );
       case 'numeric': {
-        const a = q.answer as { value: number; tolerance?: number };
+        const a = q.answer as { value: number | string; tolerance?: number };
         return (
           <div class="numeric">
-            <label>
-              Value
-              <input type="number" step="any" value={a.value} onInput={(e) => this.set('answer', { ...a, value: Number((e.target as HTMLInputElement).value) })} />
-            </label>
+            {q.params ? (
+              <label>
+                Value or formula
+                <input
+                  type="text"
+                  class="formula"
+                  value={String(a.value ?? '')}
+                  onInput={(e) => {
+                    const raw = (e.target as HTMLInputElement).value.trim();
+                    this.set('answer', { ...a, value: raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw });
+                  }}
+                />
+              </label>
+            ) : (
+              <label>
+                Value
+                <input type="number" step="any" value={a.value} onInput={(e) => this.set('answer', { ...a, value: Number((e.target as HTMLInputElement).value) })} />
+              </label>
+            )}
             <label>
               Tolerance (±)
               <input type="number" step="any" min="0" value={a.tolerance ?? 0} onInput={(e) => this.set('answer', { ...a, tolerance: Number((e.target as HTMLInputElement).value) })} />
@@ -429,6 +649,7 @@ export class TestQuestionEditor {
         {this.renderMathPreview()}
         {this.renderFigureField()}
         {this.renderAnswer()}
+        {this.renderParams()}
         <label>
           Points
           <input type="number" min={longAnswer ? 4 : 1} max={longAnswer ? 10 : 100} value={q.points ?? 1} onInput={(e) => this.set('points', Number((e.target as HTMLInputElement).value))} />

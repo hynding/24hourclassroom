@@ -1,5 +1,5 @@
 import type { ApiClient } from '@24hc/api-client';
-import type { LibraryFilters, Palette, TestInput } from '@24hc/shared';
+import type { LibraryFilters, Palette, TestInput, QuestionInput } from '@24hc/shared';
 import { apiClient } from './profile-store';
 
 /**
@@ -12,7 +12,7 @@ export class TestsStore {
 
   listTests(page?: number) { return this.client.listTests(page); }
   createTest(data: TestInput) { return this.client.createTest(data); }
-  getTest(id: number) { return this.client.getTest(id); }
+  getTest(...args: Parameters<ApiClient['getTest']>) { return this.client.getTest(...args); }
   updateTest(id: number, data: TestInput) { return this.client.updateTest(id, data); }
   deleteTest(id: number) { return this.client.deleteTest(id); }
   publishTest(id: number) { return this.client.publishTest(id); }
@@ -37,6 +37,7 @@ export class TestsStore {
   gradeAnswer(attemptId: number, answerId: number, awarded: number) { return this.client.gradeAnswer(attemptId, answerId, awarded); }
   library(filters: LibraryFilters = {}) { return this.client.library(filters); }
   uploadFigure(file: File) { return this.client.uploadFigure(file); }
+  previewQuestion(question: QuestionInput) { return this.client.previewQuestion(question); }
 }
 
 export const testsStore = new TestsStore(apiClient);

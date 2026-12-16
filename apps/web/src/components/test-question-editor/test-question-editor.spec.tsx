@@ -176,4 +176,29 @@ describe('test-question-editor: stimulus, rationales and the new types', () => {
     cmp.setExpression({ kind: 'list', latex: null });
     expect(emitted[1].answer).toEqual({ kind: 'list', value: '(x+3)(x-3)' });
   });
+  it('adds, renames and removes random values, and switches a number answer to a formula', async () => {
+    const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
+    const cmp = page.rootInstance as TestQuestionEditor;
+    cmp.question = { type: 'numeric', prompt: '{a} times {b}', answer: { value: 0, tolerance: 0 }, points: 1 };
+    await page.waitForChanges();
+    const emitted: any[] = [];
+    page.root.addEventListener('questionChange', (e: CustomEvent) => { emitted.push(e.detail); cmp.question = e.detail; });
+
+    cmp.addVar();
+    cmp.addVar();
+    expect(cmp.question.params).toEqual({ vars: { a: { min: 1, max: 9 }, b: { min: 1, max: 9 } } });
+    cmp.setVar('b', { choices: [2, 3] });
+    cmp.renameVar('b', 'n');
+    cmp.renameVar('n', 'a'); // taken: ignored
+    cmp.addLet();
+    cmp.setLet('b', 'a*n');
+    cmp.setWhen('a != n\n\n');
+    expect(cmp.question.params).toEqual({ vars: { a: { min: 1, max: 9 }, n: { choices: [2, 3] } }, let: { b: 'a*n' }, when: ['a != n'] });
+    await page.waitForChanges();
+    expect(page.root.shadowRoot.querySelector('input.formula')).not.toBeNull();
+
+    cmp.removeVar('a');
+    cmp.removeVar('n');
+    expect(cmp.question.params).toBeUndefined();
+  });
 });

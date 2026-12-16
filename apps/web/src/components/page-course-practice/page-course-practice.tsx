@@ -43,7 +43,10 @@ export class PageCoursePractice {
   @State() loadError = false;
   @State() busy = false;
   @State() error = '';
-  /** One shuffle of the options per practice run (option-order.ts). */
+  /**
+   * One run: its shuffle of the options (option-order.ts) and its randomized
+   * numbers, which the server draws from this seed and grades by it.
+   */
   private seed = newSeed();
   /** Bumped when a reading switch or the speaking state changes, to re-render. */
   @State() readingTick = 0;
@@ -65,7 +68,7 @@ export class PageCoursePractice {
       return;
     }
     try {
-      this.test = await coursesStore.getPracticeTest(this.courseId, this.testId);
+      this.test = await coursesStore.getPracticeTest(this.courseId, this.testId, this.seed);
       adoptCanonicalPath(`${this.test.course.path}/tests/${this.testId}`, `/courses/${this.courseId}/tests/${this.testId}`);
       setPageMeta(practiceMeta(this.test));
       setLooks({ page: this.test.course.look ?? null });
@@ -90,7 +93,7 @@ export class PageCoursePractice {
     this.busy = true;
     this.error = '';
     try {
-      this.result = await coursesStore.checkPractice(this.test.course.id, this.test.id, this.responses);
+      this.result = await coursesStore.checkPractice(this.test.course.id, this.test.id, this.responses, this.seed);
       if (this.result.progress) {
         this.test = { ...this.test, progress: this.result.progress };
       }
@@ -107,7 +110,17 @@ export class PageCoursePractice {
     }
   }
 
-  retry() {
+  /** A new run: new option order and, where the test has them, new numbers. */
+  async retry() {
+    const seed = newSeed();
+    try {
+      const next = await coursesStore.getPracticeTest(this.test.course.id, this.test.id, seed);
+      this.seed = seed;
+      this.test = { ...next, progress: next.progress ?? this.test.progress };
+    } catch (e) {
+      // Keep the current numbers: the run can still be taken again as it is.
+      recoverFromExpiredSession(e);
+    }
     this.responses = {};
     this.revealed = {};
     this.result = null;

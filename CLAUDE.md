@@ -1164,6 +1164,33 @@ A `numeric` answer box is a text input (`numericResponse`): a plain number
 is sent as a number, and anything else (`3/4`, `2 1/2`, `1,000`) as text
 that `AttemptGrader::numberFrom` reads.
 
+## Randomized numbers
+
+Any question may carry `params` (`questions.params`, `App\Support\Math\Params`,
+`QuestionParams` in `@24hc/shared`): `{vars: {a: {min, max, step?} |
+{choices: [...]}}, let?: {c: "a*b"}, when?: ["a != b"]}`, one-letter names
+(never e). Text fields write `{a}` for a value and `{+a}` for a signed term
+("+ 3" / "- 3"); only declared names are replaced, and braces stay where
+LaTeX needs them (`\frac{a}{b}`, `x^{n}`). A numeric answer's `value` may
+be a formula over the names, an expression answer and fill-in accepted
+answers may use `{a}`. `QuestionRules::shapeError` checks the params (200
+seeded draws must each meet `when` within 100 tries) and the question as
+drawn on five samples.
+
+**Only the server draws**, with xorshift32 from a seed, so a draw is the
+same on reload and on every PHP build: an attempt uses
+`attempt-<id>-q<question>` (`AttemptGrader::seed`; grading keeps the values
+in `answers.drawn` and the drawn key in `graded_answer`, so the review keeps
+its numbers after the author edits), a practice run the seed its page picks
+(`?seed=` on show, `seed` on check; "Try again" draws a new run), a print
+version `view-<test>-<A..Z>` (`GET /api/tests/{id}?version=B`; the print
+page offers A–D and starts at A), and any other non-author view
+`view-<test>`. Only the author's own view carries `params` and the text as
+written (`QuestionPayload` `withParams`); `{a}` never reaches a student.
+The editor's "Random numbers" section edits them and asks
+`POST /api/questions/preview` (authors only, writes nothing) for three
+sample draws.
+
 ## Shuffled options
 
 Wherever a student answers, multiple-choice and select-all options are shown

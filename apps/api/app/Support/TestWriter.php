@@ -51,6 +51,7 @@ final class TestWriter
                 'partial_credit' => $type === QuestionType::MultiSelect ? (bool) ($q['partial_credit'] ?? false) : false,
                 'auto_grade' => $type === QuestionType::FillBlank ? (bool) ($q['auto_grade'] ?? true) : true,
                 'explanation' => $q['explanation'] ?? null,
+                'params' => ! empty($q['params']) ? $q['params'] : null,
             ];
 
             // A repeated id must not collapse two submitted rows into one: the

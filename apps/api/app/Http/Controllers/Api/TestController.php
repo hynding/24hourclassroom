@@ -41,7 +41,18 @@ class TestController extends Controller
         $viewer = $request->user();
         TestAccess::assertViewer($viewer, $test);
 
-        $payload = TestPayload::for($test, TestAccess::canSeeAnswers($viewer, $test));
+        // The author sees randomized questions as written, unless asking for
+        // a print version (`?version=B`: the same draw every time); anyone
+        // else sees one fixed draw.
+        $version = $request->query('version');
+        $version = is_string($version) && preg_match('/^[A-Z]$/', $version) ? $version : null;
+        $author = TestAccess::canAuthor($viewer, $test);
+        $payload = TestPayload::for(
+            $test,
+            TestAccess::canSeeAnswers($viewer, $test),
+            seed: ($author && $version === null) ? null : 'view-'.$test->id.($version ? "-{$version}" : ''),
+            withParams: $author && $version === null,
+        );
         $assignment = $viewer ? $test->assignments()->where('student_id', $viewer->id)->first() : null;
 
         return response()->json($payload + [
@@ -72,7 +83,7 @@ class TestController extends Controller
             return $test;
         });
 
-        return response()->json(TestPayload::for($test->fresh(), withAnswers: true), 201);
+        return response()->json(TestPayload::for($test->fresh(), withAnswers: true, withParams: true), 201);
     }
 
     public function update(SaveTestRequest $request, Test $test): JsonResponse
@@ -86,7 +97,7 @@ class TestController extends Controller
             TestWriter::syncQuestions($test, $data['questions']);
         });
 
-        return response()->json(TestPayload::for($test->fresh(), withAnswers: true));
+        return response()->json(TestPayload::for($test->fresh(), withAnswers: true, withParams: true));
     }
 
     public function destroy(Request $request, Test $test): Response

@@ -8,6 +8,7 @@ use App\Models\Question;
 use App\Support\Math\Equivalence;
 use App\Support\Math\MathExpr;
 use App\Support\Math\MathParseError;
+use App\Support\Math\Params;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -150,6 +151,12 @@ final class AttemptGrader
         return is_finite($value) ? $value : null;
     }
 
+    /** The seed of an attempt's randomized numbers for one question. */
+    public static function seed(int $attemptId, int $questionId): string
+    {
+        return "attempt-{$attemptId}-q{$questionId}";
+    }
+
     /** Submit-time pass. */
     public function grade(Attempt $attempt): void
     {
@@ -182,9 +189,14 @@ final class AttemptGrader
             foreach ($questions as $q) {
                 $max += $q->points;
                 $row = $rows->get($q->id) ?? $attempt->answers()->create(['question_id' => $q->id, 'response' => null]);
+                // Randomized numbers: grade against this attempt's own draw
+                // and keep it, so the review shows the numbers the student had.
+                $drawn = is_array($q->params) && $q->params !== [] ? Params::draw($q->params, self::seed($attempt->id, $q->id)) : null;
+                $asked = Params::withValues($q, $drawn);
                 $row->forceFill([
-                    'awarded' => self::score($q, $row->response),
-                    'graded_answer' => ['answer' => $q->answer, 'points' => $q->points],
+                    'awarded' => self::score($asked, $row->response),
+                    'graded_answer' => ['answer' => $asked->answer, 'points' => $q->points],
+                    'drawn' => $drawn,
                 ])->save();
             }
 

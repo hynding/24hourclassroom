@@ -266,6 +266,31 @@ export interface Question {
   answer?: unknown;
   explanation?: string | null;
   option_explanations?: (string | null)[] | null;
+  /** Randomized numbers; sent to the test's author only (everyone else gets a draw). */
+  params?: QuestionParams | null;
+}
+
+/** One random value: a range (with an optional step) or a list to pick from. */
+export type ParamVar = { min: number; max: number; step?: number } | { choices: number[] };
+
+/**
+ * Randomized numbers (App\Support\Math\Params): one-letter names, written
+ * `{a}` (or `{+a}` for a signed term) in the question's text. `let` works
+ * values out from earlier ones; `when` lists conditions every draw meets.
+ */
+export interface QuestionParams {
+  vars: Record<string, ParamVar>;
+  let?: Record<string, string>;
+  when?: string[];
+}
+
+/** One preview draw from `POST /api/questions/preview`. */
+export interface QuestionSample {
+  values: Record<string, string>;
+  prompt: string;
+  stimulus: string | null;
+  options: string[] | null;
+  answer: unknown;
 }
 
 export interface QuestionFigure {
@@ -290,6 +315,7 @@ export interface QuestionInput {
   partial_credit?: boolean;
   auto_grade?: boolean;
   explanation?: string | null;
+  params?: QuestionParams | null;
 }
 
 export interface TestSummary {
