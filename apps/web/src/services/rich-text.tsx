@@ -266,5 +266,5 @@ export function mathLabel(text: string): string | undefined {
  * short answer is never read as LaTeX.
  */
 export function answerView(type: string, text: string): VNode | string {
-  return type === 'expression' ? textWithMath(text) : text;
+  return type === 'expression' || type === 'proof_order' || type === 'proof_table' ? textWithMath(text) : text;
 }

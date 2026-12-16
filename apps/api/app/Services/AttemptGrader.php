@@ -33,6 +33,8 @@ final class AttemptGrader
             QuestionType::Numeric => self::scoreNumeric($q, $response),
             QuestionType::FillBlank => $q->auto_grade ? self::scoreFillBlank($q, $response) : null,
             QuestionType::Expression => Equivalence::matches((array) $q->answer, $response) ? $points : 0.0,
+            QuestionType::ProofOrder => self::scoreProofOrder($q, $response),
+            QuestionType::ProofTable => null,
             QuestionType::ShortAnswer, QuestionType::LongAnswer => null,
         };
     }
@@ -153,6 +155,43 @@ final class AttemptGrader
         $value = MathExpr::evaluate($tree, []);
 
         return is_finite($value) ? $value : null;
+    }
+
+    /**
+     * Proof blocks: right when the response holds exactly the proof's blocks
+     * and each comes after every block it needs. With partial credit, each
+     * mistake (a distractor used, a needed block missing, a block placed
+     * before one it needs) costs an equal share.
+     */
+    private static function scoreProofOrder(Question $q, mixed $response): float
+    {
+        $points = (float) $q->points;
+        if (! is_array($response) || ! array_is_list($response) || count($response) !== count(array_unique($response, SORT_REGULAR))
+            || array_filter($response, fn ($i) => ! is_int($i)) !== []) {
+            return 0.0;
+        }
+        $after = [];
+        foreach ((array) $q->answer as $row) {
+            $after[(int) $row['block']] = array_map('intval', $row['after'] ?? []);
+        }
+        $position = array_flip($response);
+        $mistakes = count(array_diff($response, array_keys($after))) + count(array_diff(array_keys($after), $response));
+        foreach ($after as $block => $deps) {
+            if (! isset($position[$block])) {
+                continue;
+            }
+            foreach ($deps as $d) {
+                if (! isset($position[$d]) || $position[$d] > $position[$block]) {
+                    $mistakes++;
+                    break;
+                }
+            }
+        }
+        if ($mistakes === 0) {
+            return $points;
+        }
+
+        return $q->partial_credit ? round($points * max(0.0, 1 - $mistakes / count($after)), 2) : 0.0;
     }
 
     /** The seed of an attempt's randomized numbers for one question. */

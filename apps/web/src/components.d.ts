@@ -5,9 +5,9 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { CommentTargetType, Layout, MathResponse, Palette, QuestionInput } from "@24hc/shared";
+import { CommentTargetType, Layout, MathResponse, Palette, ProofRow, QuestionInput } from "@24hc/shared";
 import { Flashcard } from "./services/flashcards";
-export { CommentTargetType, Layout, MathResponse, Palette, QuestionInput } from "@24hc/shared";
+export { CommentTargetType, Layout, MathResponse, Palette, ProofRow, QuestionInput } from "@24hc/shared";
 export { Flashcard } from "./services/flashcards";
 export namespace Components {
     /**
@@ -325,6 +325,56 @@ export namespace Components {
     interface ProfileHandle {
     }
     /**
+     * Proof blocks: the student builds a proof from a bank of statements, some
+     * of them distractors. Buttons, not dragging, move every block (add, up,
+     * down, remove), so a keyboard or switch user builds it the same way; a
+     * status line says what each move did. Emits the chosen block indices in
+     * order (authored indices: the bank's shuffle is only presentational).
+     */
+    interface ProofBuilder {
+        /**
+          * @default []
+         */
+        "blocks": string[];
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * The bank's display order (option-order.ts).
+          * @default []
+         */
+        "order": number[];
+        /**
+          * @default []
+         */
+        "value": number[];
+    }
+    /**
+     * A two-column proof: rows of a statement and its reason. Reasons can be
+     * picked from the question's reason bank (a datalist, so typing still
+     * works) or written out. Graded by hand.
+     */
+    interface ProofTableInput {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * A per-question id, so two tables on a page keep their own reason lists.
+          * @default 'proof'
+         */
+        "name": string;
+        /**
+          * @default []
+         */
+        "reasons": string[];
+        /**
+          * @default null
+         */
+        "value": ProofRow[] | null;
+    }
+    /**
      * A speaker button that reads `text` aloud on the device
      * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
      * nothing in a browser that cannot speak. `label` is what a screen reader
@@ -436,6 +486,14 @@ export interface LookSelectCustomEvent<T> extends CustomEvent<T> {
 export interface MathInputCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLMathInputElement;
+}
+export interface ProofBuilderCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLProofBuilderElement;
+}
+export interface ProofTableInputCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLProofTableInputElement;
 }
 export interface TestQuestionEditorCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -855,6 +913,52 @@ declare global {
         prototype: HTMLProfileHandleElement;
         new (): HTMLProfileHandleElement;
     };
+    interface HTMLProofBuilderElementEventMap {
+        "proofChange": number[];
+    }
+    /**
+     * Proof blocks: the student builds a proof from a bank of statements, some
+     * of them distractors. Buttons, not dragging, move every block (add, up,
+     * down, remove), so a keyboard or switch user builds it the same way; a
+     * status line says what each move did. Emits the chosen block indices in
+     * order (authored indices: the bank's shuffle is only presentational).
+     */
+    interface HTMLProofBuilderElement extends Components.ProofBuilder, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLProofBuilderElementEventMap>(type: K, listener: (this: HTMLProofBuilderElement, ev: ProofBuilderCustomEvent<HTMLProofBuilderElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLProofBuilderElementEventMap>(type: K, listener: (this: HTMLProofBuilderElement, ev: ProofBuilderCustomEvent<HTMLProofBuilderElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLProofBuilderElement: {
+        prototype: HTMLProofBuilderElement;
+        new (): HTMLProofBuilderElement;
+    };
+    interface HTMLProofTableInputElementEventMap {
+        "proofChange": ProofRow[];
+    }
+    /**
+     * A two-column proof: rows of a statement and its reason. Reasons can be
+     * picked from the question's reason bank (a datalist, so typing still
+     * works) or written out. Graded by hand.
+     */
+    interface HTMLProofTableInputElement extends Components.ProofTableInput, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLProofTableInputElementEventMap>(type: K, listener: (this: HTMLProofTableInputElement, ev: ProofTableInputCustomEvent<HTMLProofTableInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLProofTableInputElementEventMap>(type: K, listener: (this: HTMLProofTableInputElement, ev: ProofTableInputCustomEvent<HTMLProofTableInputElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLProofTableInputElement: {
+        prototype: HTMLProofTableInputElement;
+        new (): HTMLProofTableInputElement;
+    };
     /**
      * A speaker button that reads `text` aloud on the device
      * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
@@ -986,6 +1090,8 @@ declare global {
         "page-tests": HTMLPageTestsElement;
         "page-verify-email": HTMLPageVerifyEmailElement;
         "profile-handle": HTMLProfileHandleElement;
+        "proof-builder": HTMLProofBuilderElement;
+        "proof-table-input": HTMLProofTableInputElement;
         "read-aloud-button": HTMLReadAloudButtonElement;
         "reading-tools": HTMLReadingToolsElement;
         "rich-text": HTMLRichTextElement;
@@ -1313,6 +1419,58 @@ declare namespace LocalJSX {
     interface ProfileHandle {
     }
     /**
+     * Proof blocks: the student builds a proof from a bank of statements, some
+     * of them distractors. Buttons, not dragging, move every block (add, up,
+     * down, remove), so a keyboard or switch user builds it the same way; a
+     * status line says what each move did. Emits the chosen block indices in
+     * order (authored indices: the bank's shuffle is only presentational).
+     */
+    interface ProofBuilder {
+        /**
+          * @default []
+         */
+        "blocks"?: string[];
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "onProofChange"?: (event: ProofBuilderCustomEvent<number[]>) => void;
+        /**
+          * The bank's display order (option-order.ts).
+          * @default []
+         */
+        "order"?: number[];
+        /**
+          * @default []
+         */
+        "value"?: number[];
+    }
+    /**
+     * A two-column proof: rows of a statement and its reason. Reasons can be
+     * picked from the question's reason bank (a datalist, so typing still
+     * works) or written out. Graded by hand.
+     */
+    interface ProofTableInput {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * A per-question id, so two tables on a page keep their own reason lists.
+          * @default 'proof'
+         */
+        "name"?: string;
+        "onProofChange"?: (event: ProofTableInputCustomEvent<ProofRow[]>) => void;
+        /**
+          * @default []
+         */
+        "reasons"?: string[];
+        /**
+          * @default null
+         */
+        "value"?: ProofRow[] | null;
+    }
+    /**
      * A speaker button that reads `text` aloud on the device
      * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
      * nothing in a browser that cannot speak. `label` is what a screen reader
@@ -1505,6 +1663,13 @@ declare namespace LocalJSX {
     interface PageTestResultsAttributes {
         "testId": number;
     }
+    interface ProofBuilderAttributes {
+        "disabled": boolean;
+    }
+    interface ProofTableInputAttributes {
+        "disabled": boolean;
+        "name": string;
+    }
     interface ReadAloudButtonAttributes {
         "text": string;
         "label": string;
@@ -1578,6 +1743,8 @@ declare namespace LocalJSX {
         "page-tests": PageTests;
         "page-verify-email": PageVerifyEmail;
         "profile-handle": ProfileHandle;
+        "proof-builder": Omit<ProofBuilder, keyof ProofBuilderAttributes> & { [K in keyof ProofBuilder & keyof ProofBuilderAttributes]?: ProofBuilder[K] } & { [K in keyof ProofBuilder & keyof ProofBuilderAttributes as `attr:${K}`]?: ProofBuilderAttributes[K] } & { [K in keyof ProofBuilder & keyof ProofBuilderAttributes as `prop:${K}`]?: ProofBuilder[K] };
+        "proof-table-input": Omit<ProofTableInput, keyof ProofTableInputAttributes> & { [K in keyof ProofTableInput & keyof ProofTableInputAttributes]?: ProofTableInput[K] } & { [K in keyof ProofTableInput & keyof ProofTableInputAttributes as `attr:${K}`]?: ProofTableInputAttributes[K] } & { [K in keyof ProofTableInput & keyof ProofTableInputAttributes as `prop:${K}`]?: ProofTableInput[K] };
         "read-aloud-button": Omit<ReadAloudButton, keyof ReadAloudButtonAttributes> & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes]?: ReadAloudButton[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `attr:${K}`]?: ReadAloudButtonAttributes[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `prop:${K}`]?: ReadAloudButton[K] };
         "reading-tools": Omit<ReadingTools, keyof ReadingToolsAttributes> & { [K in keyof ReadingTools & keyof ReadingToolsAttributes]?: ReadingTools[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `attr:${K}`]?: ReadingToolsAttributes[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `prop:${K}`]?: ReadingTools[K] };
         "rich-text": Omit<RichText, keyof RichTextAttributes> & { [K in keyof RichText & keyof RichTextAttributes]?: RichText[K] } & { [K in keyof RichText & keyof RichTextAttributes as `attr:${K}`]?: RichTextAttributes[K] } & { [K in keyof RichText & keyof RichTextAttributes as `prop:${K}`]?: RichText[K] };
@@ -1730,6 +1897,20 @@ declare module "@stencil/core" {
              * name, so anyone else sees nothing. Lives on page-profile.
              */
             "profile-handle": LocalJSX.IntrinsicElements["profile-handle"] & JSXBase.HTMLAttributes<HTMLProfileHandleElement>;
+            /**
+             * Proof blocks: the student builds a proof from a bank of statements, some
+             * of them distractors. Buttons, not dragging, move every block (add, up,
+             * down, remove), so a keyboard or switch user builds it the same way; a
+             * status line says what each move did. Emits the chosen block indices in
+             * order (authored indices: the bank's shuffle is only presentational).
+             */
+            "proof-builder": LocalJSX.IntrinsicElements["proof-builder"] & JSXBase.HTMLAttributes<HTMLProofBuilderElement>;
+            /**
+             * A two-column proof: rows of a statement and its reason. Reasons can be
+             * picked from the question's reason bank (a datalist, so typing still
+             * works) or written out. Graded by hand.
+             */
+            "proof-table-input": LocalJSX.IntrinsicElements["proof-table-input"] & JSXBase.HTMLAttributes<HTMLProofTableInputElement>;
             /**
              * A speaker button that reads `text` aloud on the device
              * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws

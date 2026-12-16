@@ -176,6 +176,41 @@ describe('test-question-editor: stimulus, rationales and the new types', () => {
     cmp.setExpression({ kind: 'list', latex: null });
     expect(emitted[1].answer).toEqual({ kind: 'list', value: '(x+3)(x-3)' });
   });
+  it('edits proof blocks: in or out of the proof, what each comes after, and removing a block renumbers the rules', async () => {
+    const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
+    const cmp = page.rootInstance as TestQuestionEditor;
+    cmp.question = { type: 'proof_order', prompt: 'Prove it', options: ['Given', 'Step', 'Wrong', 'Done'], answer: [{ block: 0, after: [] }, { block: 1, after: [0] }], points: 4 } as any;
+    await page.waitForChanges();
+    expect(page.root.shadowRoot.querySelectorAll('.block-rule input.after').length).toBe(2);
+    const emitted: any[] = [];
+    page.root.addEventListener('questionChange', (e: CustomEvent) => emitted.push(e.detail));
+
+    cmp.setInProof(3, true);
+    expect(emitted[0].answer).toEqual([{ block: 0, after: [] }, { block: 1, after: [0] }, { block: 3, after: [1] }]);
+    cmp.setProofAfter(3, '1, 2, 3, 9');
+    expect(emitted[1].answer[2]).toEqual({ block: 3, after: [0, 1] });
+    cmp.removeProofBlock(2);
+    expect(emitted[2].options).toEqual(['Given', 'Step', 'Done']);
+    expect(emitted[2].answer).toEqual([{ block: 0, after: [] }, { block: 1, after: [0] }, { block: 2, after: [0, 1] }]);
+    cmp.setInProof(0, false);
+    expect(emitted[3].answer).toEqual([{ block: 1, after: [] }, { block: 2, after: [1] }]);
+  });
+
+  it('edits a two-column proof\'s reason bank and model rows', async () => {
+    const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
+    const cmp = page.rootInstance as TestQuestionEditor;
+    cmp.question = { type: 'proof_table', prompt: 'Prove it', options: ['Given', 'Reflexive property'], answer: [{ statement: 'AB = CD', reason: 'Given' }], points: 4 } as any;
+    await page.waitForChanges();
+    const emitted: any[] = [];
+    page.root.addEventListener('questionChange', (e: CustomEvent) => emitted.push(e.detail));
+    cmp.addProofRow();
+    cmp.setProofRow(1, { statement: 'BC = BC', reason: 'Reflexive property' });
+    expect(emitted[1].answer).toEqual([{ statement: 'AB = CD', reason: 'Given' }, { statement: 'BC = BC', reason: 'Reflexive property' }]);
+    cmp.removeReason(0);
+    expect(emitted[2].options).toEqual(['Reflexive property']);
+    expect(emitted[2].answer).toHaveLength(2);
+  });
+
   it('adds, renames and removes random values, and switches a number answer to a formula', async () => {
     const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
     const cmp = page.rootInstance as TestQuestionEditor;

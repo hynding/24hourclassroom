@@ -128,9 +128,20 @@ export class PageTest {
     return list.find((o) => o.value === value)?.label ?? value;
   }
 
-  /** The label beside a non-option answer; only two types word it differently. */
+  /** The label beside an answer that is not marked on the options. */
   private answerLabel(q: Question): string {
-    return q.type === 'fill_blank' ? 'Accepted answers' : q.type === 'long_answer' ? 'Model answer' : 'Correct answer';
+    switch (q.type) {
+      case 'fill_blank':
+        return 'Accepted answers';
+      case 'long_answer':
+        return 'Model answer';
+      case 'proof_order':
+        return 'A correct order';
+      case 'proof_table':
+        return 'Model proof';
+      default:
+        return 'Correct answer';
+    }
   }
 
   private renderQuestion(q: Question, index: number, questions: Question[]) {
@@ -151,7 +162,7 @@ export class PageTest {
             ))}
           </ol>
         )}
-        {hasAnswer && !q.options && <p class="answer">{this.answerLabel(q)}: {answerView(q.type, formatAnswer(q, q.answer))}</p>}
+        {hasAnswer && (!q.options || q.type === 'proof_order' || q.type === 'proof_table') && <p class="answer">{this.answerLabel(q)}: {answerView(q.type, formatAnswer(q, q.answer))}</p>}
         {hasAnswer && q.explanation && <div class="explanation"><rich-text text={q.explanation}></rich-text></div>}
         {this.showsComments && <comment-thread key={`q${q.id}-${this.test.comments_enabled}`} compact targetType="question" targetId={q.id}></comment-thread>}
       </li>

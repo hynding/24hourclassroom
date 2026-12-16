@@ -1,0 +1,43 @@
+:host {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+}
+th,
+td {
+  padding: var(--space-1);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  font-size: var(--text-sm);
+}
+td input {
+  width: 100%;
+  box-sizing: border-box;
+}
+:host > .btn {
+  justify-self: start;
+}
+.hint {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+@media (max-width: 767px) {
+  thead {
+    display: none;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin-bottom: var(--space-2);
+  }
+  td.num {
+    grid-row: span 3;
+  }
+}

@@ -108,6 +108,8 @@ test('hand grading is allowlisted by type: every case is either gradable or 422'
             \App\Enums\QuestionType::FillBlank => $factory->fillBlank(),
             \App\Enums\QuestionType::LongAnswer => $factory->longAnswer(),
             \App\Enums\QuestionType::Expression => $factory->expression(),
+            \App\Enums\QuestionType::ProofOrder => $factory->proofOrder(),
+            \App\Enums\QuestionType::ProofTable => $factory->proofTable(),
         };
         $questions[$type->value] = $factory->create(['position' => $i]);
     }

@@ -1,5 +1,5 @@
 import { Component, Event, EventEmitter, h, Prop, State } from '@stencil/core';
-import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, ParamVar, QUESTION_TYPES, QuestionInput, QuestionParams, QuestionSample, QuestionType, RubricRow } from '@24hc/shared';
+import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, ParamVar, ProofBlockRule, ProofRow, QUESTION_TYPES, QuestionInput, QuestionParams, QuestionSample, QuestionType, RubricRow } from '@24hc/shared';
 import { blankQuestion } from '../../services/question-shapes';
 import { testsStore } from '../../services/tests-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
@@ -9,6 +9,9 @@ import { answerView, textWithMath } from '../../services/rich-text';
 import { keyFor } from '../../services/question-format';
 
 const MAX_ACCEPTED_ANSWERS = 10;
+
+/** Proof blocks, reasons and rows (QuestionType::maxOptions, QuestionRules::PROOF_ROWS_MAX). */
+const MAX_PROOF_ITEMS = 20;
 
 /** Letters offered for new random values, in order (no e: Euler's number; no x or y: usually the unknowns). */
 const PARAM_LETTERS = 'abcdfghkmnpqrstuvwz'.split('');
@@ -585,6 +588,162 @@ export class TestQuestionEditor {
     );
   }
 
+  private proofRules(): ProofBlockRule[] {
+    return Array.isArray(this.question.answer) ? (this.question.answer as ProofBlockRule[]).filter((r) => r && typeof r === 'object') : [];
+  }
+
+  /** Put a block in the proof (after the last block in it) or take it out as a distractor. */
+  setInProof(i: number, inProof: boolean) {
+    const rules = this.proofRules();
+    if (inProof) {
+      const last = rules.length ? rules[rules.length - 1].block : null;
+      this.emit({ ...this.question, answer: [...rules, { block: i, after: last === null ? [] : [last] }] });
+    } else {
+      this.emit({ ...this.question, answer: rules.filter((r) => r.block !== i).map((r) => ({ ...r, after: r.after.filter((a) => a !== i) })) });
+    }
+  }
+
+  /** "1, 3" (block numbers as shown) → the blocks this one must come after. */
+  setProofAfter(i: number, raw: string) {
+    const inProof = new Set(this.proofRules().map((r) => r.block));
+    const after = Array.from(new Set(raw.split(/[,\s]+/).filter(Boolean).map((n) => Number(n) - 1)))
+      .filter((n) => Number.isInteger(n) && n !== i && inProof.has(n))
+      .sort((a, b) => a - b);
+    this.emit({ ...this.question, answer: this.proofRules().map((r) => (r.block === i ? { ...r, after } : r)) });
+  }
+
+  addProofBlock() {
+    const options = [...(this.question.options ?? []), ''];
+    const { option_explanations, ...rest } = this.question;
+    this.emit({ ...rest, options, ...this.rationalesFor(options.length, (r) => [...r, '']) });
+  }
+
+  removeProofBlock(i: number) {
+    const options = (this.question.options ?? []).filter((_, j) => j !== i);
+    const shift = (n: number) => (n > i ? n - 1 : n);
+    const answer = this.proofRules()
+      .filter((r) => r.block !== i)
+      .map((r) => ({ block: shift(r.block), after: r.after.filter((a) => a !== i).map(shift) }));
+    const { option_explanations, ...rest } = this.question;
+    this.emit({ ...rest, options, answer, ...this.rationalesFor(options.length, (r) => r.filter((_, j) => j !== i)) });
+  }
+
+  private renderProofOrder() {
+    const q = this.question;
+    const options = q.options ?? [];
+    const rules = this.proofRules();
+    const rationales = this.rationales();
+    return (
+      <fieldset class="proof-blocks">
+        <legend>Proof blocks</legend>
+        <p class="hint">
+          Write each statement with its reason. Tick the blocks that belong in the proof and, for each, the numbers of the blocks that must come
+          before it; any order that keeps those rules is marked right. Unticked blocks are distractors.
+        </p>
+        {options.map((opt, i) => {
+          const rule = rules.find((r) => r.block === i);
+          return (
+            <div class="option-row">
+              <div class="option">
+                <span class="block-number" aria-hidden="true">{i + 1}.</span>
+                <input type="text" value={opt} placeholder={`Block ${i + 1}`} aria-label={`Block ${i + 1}`} onInput={(e) => this.setOption(i, (e.target as HTMLInputElement).value)} />
+                <button type="button" class="btn" disabled={options.length <= 2} onClick={() => this.removeProofBlock(i)}>Remove</button>
+              </div>
+              <div class="block-rule">
+                <label class="inline">
+                  <input type="checkbox" checked={!!rule} onChange={(e) => this.setInProof(i, (e.target as HTMLInputElement).checked)} />
+                  In the proof
+                </label>
+                {rule && (
+                  <label class="inline">
+                    Comes after blocks
+                    <input
+                      type="text"
+                      class="after"
+                      value={rule.after.map((a) => a + 1).join(', ')}
+                      placeholder="none"
+                      onChange={(e) => this.setProofAfter(i, (e.target as HTMLInputElement).value)}
+                    />
+                  </label>
+                )}
+              </div>
+              <textarea
+                class="rationale"
+                rows={2}
+                value={rationales[i]}
+                placeholder={rule ? 'Why it belongs here (optional)' : 'Why it does not belong (optional)'}
+                aria-label={`Note on block ${i + 1}`}
+                onInput={(e) => this.setRationale(i, (e.target as HTMLTextAreaElement).value)}
+              ></textarea>
+            </div>
+          );
+        })}
+        <button type="button" class="btn" disabled={options.length >= MAX_PROOF_ITEMS} onClick={() => this.addProofBlock()}>Add block</button>
+        <label class="inline">
+          <input type="checkbox" checked={q.partial_credit ?? false} onChange={(e) => this.set('partial_credit', (e.target as HTMLInputElement).checked)} />
+          Partial credit
+        </label>
+      </fieldset>
+    );
+  }
+
+  private proofRows(): ProofRow[] {
+    return Array.isArray(this.question.answer) ? (this.question.answer as ProofRow[]).filter((r) => r && typeof r === 'object') : [];
+  }
+
+  setProofRow(i: number, patch: Partial<ProofRow>) {
+    const answer = this.proofRows().map((r, j) => (j === i ? { ...r, ...patch } : r));
+    this.emit({ ...this.question, answer });
+  }
+
+  addProofRow() {
+    this.emit({ ...this.question, answer: [...this.proofRows(), { statement: '', reason: '' }] });
+  }
+
+  removeProofRow(i: number) {
+    const answer = this.proofRows().filter((_, j) => j !== i);
+    this.emit({ ...this.question, answer: answer.length ? answer : [{ statement: '', reason: '' }] });
+  }
+
+  /** Reasons are options without rationales: removing one leaves the model proof's text alone. */
+  removeReason(i: number) {
+    const { option_explanations, ...rest } = this.question;
+    this.emit({ ...rest, options: (this.question.options ?? []).filter((_, j) => j !== i) });
+  }
+
+  private renderProofTable() {
+    const q = this.question;
+    const reasons = q.options ?? [];
+    const rows = this.proofRows();
+    return (
+      <div class="proof-table-editor">
+        <fieldset>
+          <legend>Reasons students can pick from</legend>
+          <p class="hint">Students may also type their own reason. You grade the proof by hand.</p>
+          {reasons.map((r, i) => (
+            <div class="option">
+              <input type="text" value={r} aria-label={`Reason ${i + 1}`} onInput={(e) => this.setOption(i, (e.target as HTMLInputElement).value)} />
+              <button type="button" class="btn" disabled={reasons.length <= 1} onClick={() => this.removeReason(i)}>Remove</button>
+            </div>
+          ))}
+          <button type="button" class="btn" disabled={reasons.length >= MAX_PROOF_ITEMS} onClick={() => this.set('options', [...reasons, ''])}>Add reason</button>
+        </fieldset>
+        <fieldset>
+          <legend>Model proof (shown to you when grading)</legend>
+          {rows.map((row, i) => (
+            <div class="proof-row">
+              <span class="block-number" aria-hidden="true">{i + 1}.</span>
+              <input type="text" value={row.statement} placeholder="Statement" aria-label={`Statement ${i + 1}`} onInput={(e) => this.setProofRow(i, { statement: (e.target as HTMLInputElement).value })} />
+              <input type="text" value={row.reason} placeholder="Reason" aria-label={`Reason for statement ${i + 1}`} onInput={(e) => this.setProofRow(i, { reason: (e.target as HTMLInputElement).value })} />
+              <button type="button" class="btn" disabled={rows.length <= 1} onClick={() => this.removeProofRow(i)}>Remove</button>
+            </div>
+          ))}
+          <button type="button" class="btn" disabled={rows.length >= MAX_PROOF_ITEMS} onClick={() => this.addProofRow()}>Add a row</button>
+        </fieldset>
+      </div>
+    );
+  }
+
   private renderAnswer() {
     const q = this.question;
     switch (q.type) {
@@ -642,6 +801,10 @@ export class TestQuestionEditor {
         return this.renderBlanks();
       case 'expression':
         return this.renderExpression();
+      case 'proof_order':
+        return this.renderProofOrder();
+      case 'proof_table':
+        return this.renderProofTable();
       case 'long_answer':
         return (
           <label>

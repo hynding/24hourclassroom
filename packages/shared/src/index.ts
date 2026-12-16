@@ -174,7 +174,9 @@ export type QuestionType =
   | 'numeric'
   | 'fill_blank'
   | 'long_answer'
-  | 'expression';
+  | 'expression'
+  | 'proof_order'
+  | 'proof_table';
 
 export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'multiple_choice', label: 'Multiple choice' },
@@ -185,13 +187,33 @@ export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'fill_blank', label: 'Fill in the blank' },
   { value: 'long_answer', label: 'Long answer' },
   { value: 'expression', label: 'Math expression' },
+  { value: 'proof_order', label: 'Proof blocks' },
+  { value: 'proof_table', label: 'Two-column proof' },
 ];
 
 /** The marker a `fill_blank` prompt must contain; the attempt view replaces it with an input. */
 export const BLANK_MARKER = '____';
 
 /** Types a teacher may grade by hand. Mirrors QuestionType::allowsManualGrade(). */
-export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer', 'expression'];
+export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table'];
+
+/** Types whose `options` are required (QuestionType::hasOptions). */
+export const OPTION_TYPES: QuestionType[] = ['multiple_choice', 'multi_select', 'proof_order', 'proof_table'];
+
+/**
+ * A proof_order answer row: a block (option index) that belongs in the proof
+ * and the blocks that must come before it. Blocks not listed are distractors.
+ */
+export interface ProofBlockRule {
+  block: number;
+  after: number[];
+}
+
+/** One row of a two-column proof: the model proof's, or a student's. */
+export interface ProofRow {
+  statement: string;
+  reason: string;
+}
 
 export interface TestAuthor {
   id: number;

@@ -28,6 +28,19 @@ final class ResponseRules
                 if (is_string($value) && mb_strlen($value) > self::MAX) {
                     $fail('A written response may be at most '.self::MAX.' characters.');
                 }
+                // A proof table: rows of {statement, reason}.
+                if (is_array($value) && array_is_list($value) && $value !== [] && is_array($value[0])) {
+                    if (count($value) > 20) {
+                        $fail('A proof may have at most 20 rows.');
+                    }
+                    foreach ($value as $row) {
+                        if (! is_array($row) || array_diff(array_keys($row), ['statement', 'reason']) !== []
+                            || array_filter($row, fn ($v) => ! is_string($v) && $v !== null || is_string($v) && mb_strlen($v) > 500) !== []) {
+                            $fail('Each proof row holds a statement and a reason of at most 500 characters.');
+                            break;
+                        }
+                    }
+                }
                 // The math keyboard's {ascii, latex}: both short strings.
                 if (is_array($value) && (array_key_exists('ascii', $value) || array_key_exists('latex', $value))) {
                     foreach (['ascii', 'latex'] as $key) {
