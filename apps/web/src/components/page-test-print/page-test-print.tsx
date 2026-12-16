@@ -78,6 +78,17 @@ export class PageTestPrint {
         return <div class="answer-line"></div>;
       case 'long_answer':
         return <div class="answer-block">{Array.from({ length: LONG_ANSWER_RULES }, () => <div class="rule"></div>)}</div>;
+      case 'proof_order':
+        return <p>Write the letters of the blocks your proof uses, in order: ______________________________</p>;
+      case 'proof_table': {
+        const rows = Math.max(4, (Array.isArray(q.answer) ? q.answer.length : 0) + 2);
+        return (
+          <table class="proof-table">
+            <thead><tr><th scope="col">Statement</th><th scope="col">Reason</th></tr></thead>
+            <tbody>{Array.from({ length: rows }, () => <tr><td></td><td></td></tr>)}</tbody>
+          </table>
+        );
+      }
       default:
         return assertNever(q.type, 'question type');
     }
@@ -120,7 +131,8 @@ export class PageTestPrint {
               {showsStimulus(t.questions, i) && <div class="stimulus"><rich-text text={q.stimulus}></rich-text></div>}
               <div class="prompt"><rich-text text={q.prompt}></rich-text> <span class="meta">({q.points} pt{q.points === 1 ? '' : 's'})</span></div>
               {renderFigure(q.figure)}
-              {q.options && (
+              {q.options && q.type === 'proof_table' && <p class="meta">Reasons you can use: {q.options.join('; ')}</p>}
+              {q.options && q.type !== 'proof_table' && (
                 <ol class="options">{q.options.map((opt) => <li>{textWithMath(opt)}</li>)}</ol>
               )}
               {q.work && <p class="meta">Show your work.</p>}

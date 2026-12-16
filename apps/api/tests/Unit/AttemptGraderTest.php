@@ -179,6 +179,8 @@ test('every question type is either auto-graded or hand-gradable, never silently
             \App\Enums\QuestionType::FillBlank => ['fillBlank'],
             \App\Enums\QuestionType::LongAnswer => ['longAnswer'],
             \App\Enums\QuestionType::Expression => ['expression'],
+            \App\Enums\QuestionType::ProofOrder => ['proofOrder'],
+            \App\Enums\QuestionType::ProofTable => ['proofTable'],
         };
         $cases[$type->value] = [$type, q(...$state)];
     }
@@ -188,7 +190,10 @@ test('every question type is either auto-graded or hand-gradable, never silently
         $score = AttemptGrader::score($question, ['nonsense']);
         if ($score === null) {
             expect($type->allowsManualGrade())->toBeTrue("{$label} scores null but cannot be hand-graded");
-            expect($type->hasOptions())->toBeFalse("{$label} has options yet is never auto-scored");
+            // A proof table's options are a reason bank, not choices to score.
+            if ($type !== \App\Enums\QuestionType::ProofTable) {
+                expect($type->hasOptions())->toBeFalse("{$label} has options yet is never auto-scored");
+            }
         } else {
             expect($score)->toBe(0.0, $label);
         }
@@ -204,4 +209,25 @@ test('blank normalization strips one trailing full stop and the whitespace aroun
     $fb = q('fillBlank', ['polar']);
     expect(AttemptGrader::score($fb, 'polar .'))->toBe(4.0)
         ->and(AttemptGrader::score($fb, 'polar...'))->toBe(0.0);
+});
+
+test('proof blocks: any order that respects the rules is right; distractors, gaps and misorders cost a share with partial credit', function () {
+    // Blocks: 0 Given, 1 Step one (after 0), 2 Step two (after 0), 3 Conclusion (after 1, 2), 4 Distractor.
+    $strict = q('proofOrder');
+    expect(AttemptGrader::score($strict, [0, 1, 2, 3]))->toBe(4.0)
+        ->and(AttemptGrader::score($strict, [0, 2, 1, 3]))->toBe(4.0) // the two steps in either order
+        ->and(AttemptGrader::score($strict, [0, 1, 3, 2]))->toBe(0.0)
+        ->and(AttemptGrader::score($strict, [0, 1, 2, 3, 4]))->toBe(0.0)
+        ->and(AttemptGrader::score($strict, [0, 0, 1]))->toBe(0.0)
+        ->and(AttemptGrader::score($strict, 'nonsense'))->toBe(0.0);
+
+    $partial = q('proofOrder', true);
+    expect(AttemptGrader::score($partial, [0, 1, 2, 3]))->toBe(4.0)
+        ->and(AttemptGrader::score($partial, [0, 1, 2, 3, 4]))->toBe(3.0) // one distractor: 1 of 4
+        ->and(AttemptGrader::score($partial, [0, 1, 3]))->toBe(2.0)       // block 2 missing, and 3 now lacks it
+        ->and(AttemptGrader::score($partial, [3, 2, 1, 0]))->toBe(1.0);   // 1, 2 and 3 each before what they need
+});
+
+test('a two-column proof is always graded by hand', function () {
+    expect(AttemptGrader::score(q('proofTable'), [['statement' => 'AM = MB', 'reason' => 'Given']]))->toBeNull();
 });

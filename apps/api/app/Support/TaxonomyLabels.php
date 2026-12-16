@@ -60,6 +60,8 @@ final class TaxonomyLabels
             ['value' => 'fill_blank', 'label' => 'Fill in the blank'],
             ['value' => 'long_answer', 'label' => 'Long answer'],
             ['value' => 'expression', 'label' => 'Math expression'],
+            ['value' => 'proof_order', 'label' => 'Proof blocks'],
+            ['value' => 'proof_table', 'label' => 'Two-column proof'],
         ];
     }
 }

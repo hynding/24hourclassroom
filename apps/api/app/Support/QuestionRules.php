@@ -59,9 +59,9 @@ final class QuestionRules
             'questions.*.stimulus' => ['nullable', 'string', 'max:'.self::STIMULUS_MAX],
             'questions.*.figure_id' => ['nullable', 'integer'],
             'questions.*.figure_alt' => ['nullable', 'required_with:questions.*.figure_id', 'string', 'max:'.self::FIGURE_ALT_MAX],
-            'questions.*.options' => ['nullable', 'array', 'min:2', 'max:8'],
+            'questions.*.options' => ['nullable', 'array', 'min:2', 'max:20'],
             'questions.*.options.*' => ['string', 'max:'.self::OPTION_MAX],
-            'questions.*.option_explanations' => ['nullable', 'array', 'max:8'],
+            'questions.*.option_explanations' => ['nullable', 'array', 'max:20'],
             'questions.*.option_explanations.*' => ['nullable', 'string', 'max:'.self::OPTION_EXPLANATION_MAX],
             'questions.*.answer' => ['present'],
             'questions.*.points' => ['nullable', 'integer', 'min:1', 'max:100'],
@@ -127,8 +127,8 @@ final class QuestionRules
         $rationales = $q['option_explanations'] ?? null;
 
         if ($type->hasOptions()) {
-            if (! is_array($options) || count($options) < 2 || count($options) > 8) {
-                return 'This question type needs between 2 and 8 options.';
+            if (! is_array($options) || count($options) < 2 || count($options) > $type->maxOptions()) {
+                return 'This question type needs between 2 and '.$type->maxOptions().' options.';
             }
             // TestWriter array_values() the options, so an associative object
             // ({"1":"a","0":"b"}) would be silently re-ordered and the answer
@@ -160,8 +160,8 @@ final class QuestionRules
             return 'This question type does not take option explanations.';
         }
 
-        if (($q['partial_credit'] ?? false) && $type !== QuestionType::MultiSelect) {
-            return 'Partial credit applies to select-all questions only.';
+        if (($q['partial_credit'] ?? false) && ! in_array($type, [QuestionType::MultiSelect, QuestionType::ProofOrder], true)) {
+            return 'Partial credit applies to select-all and proof-block questions only.';
         }
 
         if (array_key_exists('auto_grade', $q) && $q['auto_grade'] === false && $type !== QuestionType::FillBlank) {
@@ -204,6 +204,8 @@ final class QuestionRules
                 && (! array_key_exists('tolerance', $answer) || ($isNumber($answer['tolerance']) && $answer['tolerance'] >= 0))
             ) ? null : 'The answer must be {value, tolerance >= 0}.',
             QuestionType::Expression => self::expressionError($answer),
+            QuestionType::ProofOrder => self::proofOrderError($answer, $count),
+            QuestionType::ProofTable => self::proofTableError($answer),
             QuestionType::FillBlank => (
                 is_array($answer)
                 && $answer !== []
@@ -213,6 +215,77 @@ final class QuestionRules
                 && count($answer) === count(array_unique(array_map('trim', $answer)))
             ) ? null : sprintf('The answer must be a list of 1 to %d distinct accepted strings.', self::BLANK_ANSWERS_MAX),
         };
+    }
+
+    public const PROOF_ROWS_MAX = 20;
+
+    public const PROOF_STATEMENT_MAX = 500;
+
+    public const PROOF_REASON_MAX = 300;
+
+    /**
+     * A proof_order answer: the blocks that belong in the proof, each with
+     * the blocks that must come before it (a DAG, so any order that respects
+     * it is right, as in Illinois's Proof Blocks). Blocks left out are
+     * distractors.
+     */
+    private static function proofOrderError(mixed $answer, int $count): ?string
+    {
+        if (! is_array($answer) || ! array_is_list($answer) || count($answer) < 2) {
+            return 'The answer must list at least two blocks as {block, after}.';
+        }
+        $blocks = [];
+        foreach ($answer as $row) {
+            if (! is_array($row) || array_diff(array_keys($row), ['block', 'after']) !== []
+                || ! is_int($row['block'] ?? null) || $row['block'] < 0 || $row['block'] >= $count) {
+                return 'Each answer row is {block, after} with block the index of one block.';
+            }
+            if (in_array($row['block'], $blocks, true)) {
+                return 'A block is listed twice in the answer.';
+            }
+            $blocks[] = $row['block'];
+        }
+        $after = [];
+        foreach ($answer as $row) {
+            $deps = $row['after'] ?? [];
+            if (! is_array($deps) || ! array_is_list($deps)) {
+                return 'A block\'s after must be a list of block indices.';
+            }
+            foreach ($deps as $d) {
+                if (! in_array($d, $blocks, true) || $d === $row['block']) {
+                    return 'A block may only come after other blocks of the proof.';
+                }
+            }
+            $after[$row['block']] = array_values(array_unique($deps));
+        }
+        // No cycles: some order must satisfy every rule.
+        $placed = [];
+        while (count($placed) < count($after)) {
+            $next = array_filter(array_keys($after), fn ($b) => ! in_array($b, $placed, true) && array_diff($after[$b], $placed) === []);
+            if ($next === []) {
+                return 'The order rules go round in a circle: no order can meet them all.';
+            }
+            $placed[] = reset($next);
+        }
+
+        return null;
+    }
+
+    /** A proof_table answer: the model proof, rows of {statement, reason}, for the grader. */
+    private static function proofTableError(mixed $answer): ?string
+    {
+        if (! is_array($answer) || ! array_is_list($answer) || $answer === [] || count($answer) > self::PROOF_ROWS_MAX) {
+            return sprintf('The answer must be a model proof of 1 to %d rows.', self::PROOF_ROWS_MAX);
+        }
+        foreach ($answer as $row) {
+            if (! is_array($row) || array_diff(array_keys($row), ['statement', 'reason']) !== []
+                || ! is_string($row['statement'] ?? null) || trim($row['statement']) === '' || mb_strlen($row['statement']) > self::PROOF_STATEMENT_MAX
+                || ! is_string($row['reason'] ?? null) || trim($row['reason']) === '' || mb_strlen($row['reason']) > self::PROOF_REASON_MAX) {
+                return 'Each model proof row is {statement, reason}, both written.';
+            }
+        }
+
+        return null;
     }
 
     /** "a = 3, b = -2", for an error about one draw. */

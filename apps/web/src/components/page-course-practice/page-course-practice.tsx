@@ -161,7 +161,7 @@ export class PageCoursePractice {
 
   /** The label beside a non-option answer; only two types word it differently. */
   private answerLabel(q: Question): string {
-    return q.type === 'fill_blank' ? 'Accepted answers' : q.type === 'long_answer' ? 'Model answer' : 'Correct answer';
+    return q.type === 'fill_blank' ? 'Accepted answers' : q.type === 'long_answer' ? 'Model answer' : q.type === 'proof_table' ? 'Model proof' : q.type === 'proof_order' ? 'A correct order' : 'Correct answer';
   }
 
   /**

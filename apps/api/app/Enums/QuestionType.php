@@ -12,13 +12,25 @@ enum QuestionType: string
     case FillBlank = 'fill_blank';
     case LongAnswer = 'long_answer';
     case Expression = 'expression';
+    case ProofOrder = 'proof_order';
+    case ProofTable = 'proof_table';
 
     /** Types whose `options` array is required (all others must omit it). */
     public function hasOptions(): bool
     {
         return match ($this) {
-            self::MultipleChoice, self::MultiSelect => true,
+            // Proof blocks (statements to order) and a proof table's reason bank.
+            self::MultipleChoice, self::MultiSelect, self::ProofOrder, self::ProofTable => true,
             self::TrueFalse, self::ShortAnswer, self::Numeric, self::FillBlank, self::LongAnswer, self::Expression => false,
+        };
+    }
+
+    /** How many options the type may carry: a proof has more steps than a question has choices. */
+    public function maxOptions(): int
+    {
+        return match ($this) {
+            self::ProofOrder, self::ProofTable => 20,
+            default => 8,
         };
     }
 
@@ -32,7 +44,10 @@ enum QuestionType: string
         return match ($this) {
             // Expression: graded by Equivalence, but a teacher may overrule a
             // false "wrong" (an answer outside the sampled domain, say).
-            self::ShortAnswer, self::LongAnswer, self::FillBlank, self::Expression => true,
+            // ProofOrder: graded against its order rules, but a teacher may
+            // accept a valid order the rules did not foresee. ProofTable is
+            // only ever graded by hand.
+            self::ShortAnswer, self::LongAnswer, self::FillBlank, self::Expression, self::ProofOrder, self::ProofTable => true,
             self::MultipleChoice, self::MultiSelect, self::TrueFalse, self::Numeric => false,
         };
     }

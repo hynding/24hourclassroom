@@ -1,6 +1,6 @@
 import { QUESTION_TYPES, Question } from '@24hc/shared';
 import { blankQuestion } from './question-shapes';
-import { formatAnswer, formatResponse, isTextResponse, keyFor, optionChosen, showsStimulus } from './question-format';
+import { formatAnswer, formatResponse, isTextResponse, keyFor, optionChosen, proofOrder, showsStimulus } from './question-format';
 
 const asQuestion = (partial: Partial<Question>): Question => ({
   id: 1, position: 0, type: 'short_answer', prompt: 'p', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, ...partial,
@@ -134,5 +134,29 @@ describe('expression answers', () => {
 
   it('is not a free-text response', () => {
     expect(isTextResponse('expression')).toBe(false);
+  });
+});
+
+describe('proof answers', () => {
+  const blocks = ['Given', 'Step A', 'Step B', 'Conclusion', 'Distractor'];
+  const rules = [{ block: 3, after: [1, 2] }, { block: 0, after: [] }, { block: 2, after: [0] }, { block: 1, after: [0] }];
+  const q = asQuestion({ type: 'proof_order', options: blocks, answer: rules });
+
+  it('orders the blocks so every rule holds, lowest block first where free', () => {
+    expect(proofOrder(rules)).toEqual([0, 1, 2, 3]);
+    expect(proofOrder([{ block: 1, after: [] }, { block: 0, after: [1] }])).toEqual([1, 0]);
+  });
+
+  it('shows a response and the key as steps, and the key as letters', () => {
+    expect(formatResponse(q, [0, 2, 1, 3])).toBe('Given → Step B → Step A → Conclusion');
+    expect(formatAnswer(q, rules)).toBe('Given → Step A → Step B → Conclusion');
+    expect(keyFor(q, rules)).toBe('A, B, C, D');
+  });
+
+  it('shows a two-column proof as numbered rows and treats it as free text', () => {
+    const t = asQuestion({ type: 'proof_table', options: ['Given'], answer: [{ statement: 'AB = CD', reason: 'Given' }] });
+    expect(formatAnswer(t, t.answer)).toBe('1. AB = CD (Given)');
+    expect(formatResponse(t, [{ statement: 'x', reason: '' }, { statement: '', reason: '' }])).toBe('1. x (no reason)');
+    expect(isTextResponse('proof_table')).toBe(true);
   });
 });

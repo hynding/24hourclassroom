@@ -1169,6 +1169,31 @@ question has work or a rubric) gates hand grading; the payload's
 `gradable_by_hand` tells the grading views. Photos of paper work and AI
 feedback are not built (open decisions in the plan).
 
+## Proofs
+
+Two question types for proofs (`QuestionType::ProofOrder`/`ProofTable`,
+"Proof blocks" and "Two-column proof"; `maxOptions()` 20 for both).
+
+- **`proof_order`** (proof blocks, after Illinois's PrairieLearn Proof
+  Blocks): `options` are the blocks, each a statement with its reason;
+  `answer` is `[{block, after: [...]}]` for the blocks that belong (any
+  other block is a distractor). Grading is by dependency, not one order:
+  any order in which each block comes after its `after` blocks is right
+  (`AttemptGrader::scoreProofOrder`). With `partial_credit`, points ×
+  max(0, 1 − mistakes/needed), a mistake being a distractor used, a needed
+  block missing, or a block placed before one it needs. `QuestionRules`
+  refuses duplicate blocks, `after` pointing outside the proof and cycles.
+  The response is the list of block indices; the student builds it in
+  `proof-builder` with buttons only (Add, ↑, ↓, Remove, and a status line),
+  so the keyboard and switch path is the only path; the bank is shuffled
+  like options. Views show the key as one valid order (`proofOrder()` in
+  `question-format.ts`).
+- **`proof_table`** (two-column proof): `options` are the reason bank,
+  `answer` the model proof `[{statement, reason}]` (1–20 rows). Students
+  write rows in `proof-table-input` (reasons offered through a datalist,
+  their own allowed); always hand-graded (`score` returns null); print
+  draws an empty two-column table with the reason bank above it.
+
 ## Shuffled options
 
 Wherever a student answers, multiple-choice and select-all options are shown

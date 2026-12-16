@@ -263,7 +263,7 @@ export class PageAttempt {
   }
 
   private renderAnswerLines(q: AttemptQuestion, answer: unknown) {
-    const label = q.type === 'long_answer' ? 'Model answer' : 'Correct answer';
+    const label = q.type === 'long_answer' ? 'Model answer' : q.type === 'proof_table' ? 'Model proof' : 'Correct answer';
     if (isTextResponse(q.type)) {
       return [
         <p>{this.answerLabel()}:</p>,

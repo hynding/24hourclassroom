@@ -169,6 +169,44 @@ final class QuestionShapes
                 ],
                 'invalid_reason' => 'The answer is undefined at most test points in the default domain; it needs a domain such as [20, 30].',
             ],
+            QuestionType::ProofOrder->value => [
+                'options' => 'Required: 2 to 20 proof blocks, each a statement with its reason; blocks left out of the answer are distractors.',
+                'answer' => 'A list of {block, after}: every block that belongs in the proof (its 0-based option index) with the blocks that must come before it. Any order that respects every after is right.',
+                'extras' => 'partial_credit may be true: each mistake (a distractor used, a block missing, a block before one it needs) costs an equal share. option_explanations as for multiple_choice.',
+                'valid' => [
+                    'type' => 'proof_order',
+                    'prompt' => 'Given AB = CD, prove AC = BD for points A, B, C, D in that order on a line.',
+                    'options' => ['AB = CD (given)', 'BC = BC (reflexive property)', 'AB + BC = CD + BC (addition property)', 'AC = BD (segment addition)', 'AB = BC (definition of midpoint)'],
+                    'answer' => [['block' => 0, 'after' => []], ['block' => 1, 'after' => []], ['block' => 2, 'after' => [0, 1]], ['block' => 3, 'after' => [2]]],
+                    'partial_credit' => true,
+                ],
+                'invalid' => [
+                    'type' => 'proof_order',
+                    'prompt' => 'Order the proof.',
+                    'options' => ['First', 'Second'],
+                    'answer' => [['block' => 0, 'after' => [1]], ['block' => 1, 'after' => [0]]],
+                ],
+                'invalid_reason' => 'The order rules form a circle, so no order can meet them.',
+            ],
+            QuestionType::ProofTable->value => [
+                'options' => 'Required: a reason bank of 2 to 20 reasons students may pick from (they may also write their own).',
+                'answer' => 'The model proof, a list of 1 to 20 {statement, reason} rows, shown to the grader.',
+                'extras' => 'Graded by hand; add a rubric to share out the points. points is an integer 1-100 (default 1).',
+                'valid' => [
+                    'type' => 'proof_table',
+                    'prompt' => 'Given M is the midpoint of AB, prove AM = MB.',
+                    'options' => ['Given', 'Definition of midpoint', 'Reflexive property'],
+                    'answer' => [['statement' => 'M is the midpoint of AB', 'reason' => 'Given'], ['statement' => 'AM = MB', 'reason' => 'Definition of midpoint']],
+                    'points' => 2,
+                ],
+                'invalid' => [
+                    'type' => 'proof_table',
+                    'prompt' => 'Prove it.',
+                    'options' => ['Given', 'Definition of midpoint'],
+                    'answer' => [['statement' => 'AM = MB']],
+                ],
+                'invalid_reason' => 'A model proof row needs a reason as well as a statement.',
+            ],
         ];
     }
 

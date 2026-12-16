@@ -49,6 +49,23 @@ class QuestionFactory extends Factory
     }
 
     /** @param array<string, mixed> $answer */
+    public function proofOrder(bool $partial = false): static
+    {
+        return $this->state(fn () => [
+            'type' => 'proof_order', 'prompt' => 'Order the proof.', 'partial_credit' => $partial,
+            'options' => ['Given', 'Step one', 'Step two', 'Conclusion', 'Distractor'],
+            'answer' => [['block' => 0, 'after' => []], ['block' => 1, 'after' => [0]], ['block' => 2, 'after' => [0]], ['block' => 3, 'after' => [1, 2]]],
+        ]);
+    }
+
+    public function proofTable(): static
+    {
+        return $this->state(fn () => [
+            'type' => 'proof_table', 'prompt' => 'Prove AM = MB.', 'options' => ['Given', 'Definition of midpoint'],
+            'answer' => [['statement' => 'M is the midpoint of AB', 'reason' => 'Given'], ['statement' => 'AM = MB', 'reason' => 'Definition of midpoint']],
+        ]);
+    }
+
     public function expression(array $answer = ['kind' => 'expression', 'value' => '2x + 6']): static
     {
         return $this->state(fn () => ['type' => 'expression', 'prompt' => 'Expand \\(2(x + 3)\\).', 'options' => null, 'answer' => $answer]);
