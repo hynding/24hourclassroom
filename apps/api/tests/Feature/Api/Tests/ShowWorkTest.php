@@ -28,7 +28,7 @@ test('a teacher saves a question with shown work and a rubric whose points add u
     $res = $this->postJson('/api/tests', ['title' => 'Solving', 'subject' => 'math', 'grade_level' => '9-12', 'questions' => [
         [...$base, 'work' => ['required' => true, 'check' => true], 'rubric' => $rubric],
     ]])->assertCreated();
-    expect($res->json('questions.0.work'))->toBe(['required' => true, 'check' => true])
+    expect($res->json('questions.0.work'))->toEqual(['check' => true, 'required' => true])
         ->and($res->json('questions.0.rubric'))->toHaveCount(3);
 
     $this->postJson('/api/tests', ['title' => 'Bad', 'subject' => 'math', 'grade_level' => '9-12', 'questions' => [
