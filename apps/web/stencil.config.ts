@@ -21,6 +21,8 @@ export const config: Config = {
         // into www/ because the deploy rsyncs www/ with --delete: a file
         // uploaded by hand would be removed on the next deploy.
         { src: 'assets/ads.txt', dest: 'ads.txt' },
+        // Browsers and bots ask for /favicon.ico without being told to.
+        { src: 'assets/icons/favicon.ico', dest: 'favicon.ico' },
         // The SPA entry on the web host: index.html plus the page's own head.
         { src: 'server/index.php', dest: 'index.php' },
         { src: 'server/page-head.lib.php', dest: 'page-head.lib.php' },

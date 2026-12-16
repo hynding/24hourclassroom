@@ -24,18 +24,32 @@ header {
 }
 
 .wordmark {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   min-width: 0;
   max-width: 100%;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-family: var(--font-heading);
   font-weight: var(--font-weight-heading);
   letter-spacing: var(--tracking-heading);
   font-size: var(--text-lg);
   color: var(--color-ink);
   text-decoration: none;
+}
+
+/* The chalkboard mark keeps its own colours in every look: it is a picture,
+ * not text, and its amber frame separates it from any surface. */
+.mark {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 nav,
@@ -276,7 +290,7 @@ nav a:focus-visible,
 
   :host([orientation]) .wordmark,
   :host([orientation='vertical'][collapsed]) .wordmark {
-    display: block;
+    display: flex;
     flex: 1;
     white-space: nowrap;
   }

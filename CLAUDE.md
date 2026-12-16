@@ -110,6 +110,12 @@ literal lives in `app-layout.css`, `app-header.css`, `app.css` (narrow-screen
 form controls fill their line) and `app-header.tsx`; `breakpoint.spec.ts`
 asserts every `max-width` query under `src/` agrees.
 
+**Logo.** The chalkboard mark (the owner's pick, 2026-12-16) is one drawing
+in fixed colours, the same in every look: `apps/web/src/assets/icons/`
+(`favicon.svg`, also the header's `.mark` image; `favicon.ico`, copied to the
+host's root too; touch and manifest icons) and, on the API host,
+`public/favicon.*` and `AppLogoIcon`. Change them together.
+
 **Shadow DOM.** Components use `shadow: true`. `app.css` is delivered twice —
 linked from `index.html` (so `:root`/`body`/`@font-face` work) and adopted into
 every shadow root by Stencil (so element and class rules reach components).
