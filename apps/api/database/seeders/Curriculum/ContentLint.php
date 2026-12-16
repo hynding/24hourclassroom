@@ -3,6 +3,7 @@
 namespace Database\Seeders\Curriculum;
 
 use App\Enums\QuestionType;
+use App\Support\MathText;
 use App\Support\QuestionRules;
 use App\Support\SafeSvg;
 use App\Support\TestDraftValidator;
@@ -347,6 +348,11 @@ final class ContentLint
                     unset($q['figure_alt']);
                 }
 
+                $written = [$q['stimulus'] ?? '', $q['prompt'] ?? '', $q['explanation'] ?? '', ...($q['options'] ?? []), ...($q['option_explanations'] ?? [])];
+                foreach (array_unique(array_merge(...array_map(fn ($t) => MathText::unclosed(is_string($t) ? $t : ''), $written))) as $problem) {
+                    $errors[] = "{$where}: {$problem}";
+                }
+
                 if ($shape = QuestionRules::shapeError($q)) {
                     $errors[] = "{$where}: {$shape}";
 
@@ -570,6 +576,9 @@ final class ContentLint
                 $errors[] = basename($file).' lacks the attribution block ('.implode(' + ', $c->attributionMarkers()).' in its last 1,200 characters)';
             }
             $errors = [...$errors, ...self::tableRows(basename($file), $body)];
+            foreach (MathText::unclosed($body) as $problem) {
+                $errors[] = basename($file).": {$problem}";
+            }
             $words = str_word_count(strip_tags($body));
             $minWords = (int) $this->course->lintSetting('guide_min_words', 600);
             if ($words < $minWords) {

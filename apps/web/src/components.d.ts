@@ -5,9 +5,9 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { CommentTargetType, Layout, QuestionInput } from "@24hc/shared";
+import { CommentTargetType, Layout, Palette, QuestionInput } from "@24hc/shared";
 import { Flashcard } from "./services/flashcards";
-export { CommentTargetType, Layout, QuestionInput } from "@24hc/shared";
+export { CommentTargetType, Layout, Palette, QuestionInput } from "@24hc/shared";
 export { Flashcard } from "./services/flashcards";
 export namespace Components {
     /**
@@ -118,6 +118,38 @@ export namespace Components {
           * @default false
          */
         "speak": boolean;
+    }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface LookSelect {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        "hint"?: string;
+        /**
+          * @default 'Look'
+         */
+        "label": string;
+        /**
+          * What "no look" means here, e.g. "The site's look".
+          * @default "The site's look"
+         */
+        "noneLabel": string;
+        /**
+          * @default null
+         */
+        "value": Palette | null;
+    }
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface PageAppearance {
     }
     interface PageAttempt {
         "attemptId"?: number;
@@ -304,6 +336,9 @@ export namespace Components {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface RichText {
         /**
@@ -311,6 +346,11 @@ export namespace Components {
           * @default false
          */
         "blocks": boolean;
+        /**
+          * Math only, no marks or paragraphs, drawn in a span: for answer choices inside a label.
+          * @default false
+         */
+        "inline": boolean;
         /**
           * @default ''
          */
@@ -336,6 +376,10 @@ export namespace Components {
 export interface FlashcardDeckCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLFlashcardDeckElement;
+}
+export interface LookSelectCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLLookSelectElement;
 }
 export interface TestQuestionEditorCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -426,6 +470,39 @@ declare global {
     var HTMLFlashcardDeckElement: {
         prototype: HTMLFlashcardDeckElement;
         new (): HTMLFlashcardDeckElement;
+    };
+    interface HTMLLookSelectElementEventMap {
+        "lookChange": Palette | null;
+    }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface HTMLLookSelectElement extends Components.LookSelect, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLLookSelectElementEventMap>(type: K, listener: (this: HTMLLookSelectElement, ev: LookSelectCustomEvent<HTMLLookSelectElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLLookSelectElementEventMap>(type: K, listener: (this: HTMLLookSelectElement, ev: LookSelectCustomEvent<HTMLLookSelectElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLLookSelectElement: {
+        prototype: HTMLLookSelectElement;
+        new (): HTMLLookSelectElement;
+    };
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface HTMLPageAppearanceElement extends Components.PageAppearance, HTMLStencilElement {
+    }
+    var HTMLPageAppearanceElement: {
+        prototype: HTMLPageAppearanceElement;
+        new (): HTMLPageAppearanceElement;
     };
     interface HTMLPageAttemptElement extends Components.PageAttempt, HTMLStencilElement {
     }
@@ -724,6 +801,9 @@ declare global {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface HTMLRichTextElement extends Components.RichText, HTMLStencilElement {
     }
@@ -759,6 +839,8 @@ declare global {
         "app-root": HTMLAppRootElement;
         "comment-thread": HTMLCommentThreadElement;
         "flashcard-deck": HTMLFlashcardDeckElement;
+        "look-select": HTMLLookSelectElement;
+        "page-appearance": HTMLPageAppearanceElement;
         "page-attempt": HTMLPageAttemptElement;
         "page-class": HTMLPageClassElement;
         "page-classes": HTMLPageClassesElement;
@@ -913,6 +995,39 @@ declare namespace LocalJSX {
           * @default false
          */
         "speak"?: boolean;
+    }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface LookSelect {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "hint"?: string;
+        /**
+          * @default 'Look'
+         */
+        "label"?: string;
+        /**
+          * What "no look" means here, e.g. "The site's look".
+          * @default "The site's look"
+         */
+        "noneLabel"?: string;
+        "onLookChange"?: (event: LookSelectCustomEvent<Palette | null>) => void;
+        /**
+          * @default null
+         */
+        "value"?: Palette | null;
+    }
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface PageAppearance {
     }
     interface PageAttempt {
         "attemptId"?: number;
@@ -1099,6 +1214,9 @@ declare namespace LocalJSX {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface RichText {
         /**
@@ -1106,6 +1224,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "blocks"?: boolean;
+        /**
+          * Math only, no marks or paragraphs, drawn in a span: for answer choices inside a label.
+          * @default false
+         */
+        "inline"?: boolean;
         /**
           * @default ''
          */
@@ -1154,6 +1277,13 @@ declare namespace LocalJSX {
     interface FlashcardDeckAttributes {
         "flipped": boolean;
         "speak": boolean;
+    }
+    interface LookSelectAttributes {
+        "value": Palette | null;
+        "label": string;
+        "noneLabel": string;
+        "hint": string;
+        "disabled": boolean;
     }
     interface PageAttemptAttributes {
         "attemptId": number;
@@ -1217,6 +1347,7 @@ declare namespace LocalJSX {
     interface RichTextAttributes {
         "text": string;
         "blocks": boolean;
+        "inline": boolean;
     }
     interface TestQuestionEditorAttributes {
         "index": number;
@@ -1233,6 +1364,8 @@ declare namespace LocalJSX {
         "app-root": AppRoot;
         "comment-thread": Omit<CommentThread, keyof CommentThreadAttributes> & { [K in keyof CommentThread & keyof CommentThreadAttributes]?: CommentThread[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `attr:${K}`]?: CommentThreadAttributes[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `prop:${K}`]?: CommentThread[K] } & OneOf<"targetType", CommentThread["targetType"], CommentThreadAttributes["targetType"]> & OneOf<"targetId", CommentThread["targetId"], CommentThreadAttributes["targetId"]>;
         "flashcard-deck": Omit<FlashcardDeck, keyof FlashcardDeckAttributes> & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes]?: FlashcardDeck[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `attr:${K}`]?: FlashcardDeckAttributes[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `prop:${K}`]?: FlashcardDeck[K] };
+        "look-select": Omit<LookSelect, keyof LookSelectAttributes> & { [K in keyof LookSelect & keyof LookSelectAttributes]?: LookSelect[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `attr:${K}`]?: LookSelectAttributes[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `prop:${K}`]?: LookSelect[K] };
+        "page-appearance": PageAppearance;
         "page-attempt": Omit<PageAttempt, keyof PageAttemptAttributes> & { [K in keyof PageAttempt & keyof PageAttemptAttributes]?: PageAttempt[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `attr:${K}`]?: PageAttemptAttributes[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `prop:${K}`]?: PageAttempt[K] };
         "page-class": Omit<PageClass, keyof PageClassAttributes> & { [K in keyof PageClass & keyof PageClassAttributes]?: PageClass[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `attr:${K}`]?: PageClassAttributes[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `prop:${K}`]?: PageClass[K] };
         "page-classes": PageClasses;
@@ -1319,6 +1452,18 @@ declare module "@stencil/core" {
              * for the page to save. Without it nothing is remembered.
              */
             "flashcard-deck": LocalJSX.IntrinsicElements["flashcard-deck"] & JSXBase.HTMLAttributes<HTMLFlashcardDeckElement>;
+            /**
+             * A labelled choice of look, grouped by grade band, with "none" first.
+             * Used wherever someone chooses a look for others: a course, a class, a
+             * guardian's student. The chosen look is never forced: a viewer's own wins.
+             */
+            "look-select": LocalJSX.IntrinsicElements["look-select"] & JSXBase.HTMLAttributes<HTMLLookSelectElement>;
+            /**
+             * Anyone picks their own look here. Choosing one repaints the whole page
+             * at once, so the page itself is the preview. A signed-in person's pick is
+             * saved to their account; a guest's stays in this browser.
+             */
+            "page-appearance": LocalJSX.IntrinsicElements["page-appearance"] & JSXBase.HTMLAttributes<HTMLPageAppearanceElement>;
             "page-attempt": LocalJSX.IntrinsicElements["page-attempt"] & JSXBase.HTMLAttributes<HTMLPageAttemptElement>;
             /**
              * /classes/:id, the owner's page for one class: its code, its roster and
@@ -1421,6 +1566,9 @@ declare module "@stencil/core" {
              * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
              * markdown subset `services/rich-text` understands. Vnodes only; see that
              * file for why there is no sanitizer.
+             * Text with math waits for the MathML converter before its first render
+             * (a page with no math never loads it); a later change that brings math
+             * loads it and redraws.
              */
             "rich-text": LocalJSX.IntrinsicElements["rich-text"] & JSXBase.HTMLAttributes<HTMLRichTextElement>;
             "test-question-editor": LocalJSX.IntrinsicElements["test-question-editor"] & JSXBase.HTMLAttributes<HTMLTestQuestionEditorElement>;

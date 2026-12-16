@@ -4,6 +4,8 @@ import { blankQuestion } from '../../services/question-shapes';
 import { testsStore } from '../../services/tests-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { assertNever } from '../../services/assert-never';
+import { hasMath, unclosedMath } from '../../services/math';
+import { textWithMath } from '../../services/rich-text';
 
 const MAX_ACCEPTED_ANSWERS = 10;
 
@@ -291,6 +293,25 @@ export class TestQuestionEditor {
     }
   }
 
+  /** What the student will see, drawn as they type, whenever the question has math anywhere. */
+  private renderMathPreview() {
+    const q = this.question;
+    const texts = [q.stimulus ?? '', q.prompt ?? '', ...(q.options ?? []), q.explanation ?? '', ...(q.option_explanations ?? []).map((t) => t ?? '')];
+    if (!texts.some((t) => hasMath(t) || unclosedMath(t).length > 0)) {
+      return null;
+    }
+    const problems = Array.from(new Set(texts.flatMap((t) => unclosedMath(t))));
+    return (
+      <div class="math-preview">
+        <p class="hint"><strong>Preview</strong></p>
+        {problems.map((p) => <p class="error">{p}</p>)}
+        {q.stimulus && <rich-text text={q.stimulus}></rich-text>}
+        <rich-text text={q.prompt}></rich-text>
+        {q.options && q.options.length > 0 && <ol class="preview-options">{q.options.map((o) => <li>{textWithMath(o)}</li>)}</ol>}
+      </div>
+    );
+  }
+
   render() {
     const q = this.question;
     if (!q) {
@@ -324,6 +345,8 @@ export class TestQuestionEditor {
           Prompt
           <textarea value={q.prompt} onInput={(e) => this.set('prompt', (e.target as HTMLTextAreaElement).value)}></textarea>
         </label>
+        <p class="hint">Math: write LaTeX between \( and \), like \(x^2 + \frac{1}{2}\), or between \[ and \] on its own line.</p>
+        {this.renderMathPreview()}
         {this.renderFigureField()}
         {this.renderAnswer()}
         <label>

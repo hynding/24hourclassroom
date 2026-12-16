@@ -82,3 +82,28 @@ h3,
 h4 {
   margin: var(--space-4) 0 var(--space-2);
 }
+
+/* Inline mode: a choice's text, sitting in its label's line. */
+:host([inline]) {
+  display: inline;
+}
+
+/* Formulas: MathML drawn by services/math. */
+.math math {
+  font-family: var(--font-math);
+  /* MathML's own size is a little small beside body text. */
+  font-size: 1.1em;
+}
+.math-display {
+  display: block;
+  margin: var(--space-2) 0;
+  /* A long formula scrolls in its own box on a phone. */
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* While the converter loads, or for LaTeX that does not parse: the source. */
+.math-source {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius);
+  padding: 0 var(--space-1);
+}

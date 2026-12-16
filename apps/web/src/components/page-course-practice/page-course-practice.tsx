@@ -1,4 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
+import { textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { PracticeResult, PracticeTest, Question } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -167,7 +168,7 @@ export class PageCoursePractice {
                   const correct = optionChosen(q.answer, i);
                   return (
                     <li class={{ picked, correct }}>
-                      <span class="option-text">{q.options[i]}</span>
+                      <span class="option-text">{textWithMath(q.options[i])}</span>
                       {picked && <span class="meta"> (your answer)</span>}
                       {correct && <span class="meta"> (correct)</span>}
                       {q.option_explanations?.[i] && <div class="rationale"><rich-text text={q.option_explanations[i]}></rich-text></div>}

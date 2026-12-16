@@ -5,10 +5,11 @@ const student = { id: 9, name: 'Ada', email: 'ada@example.com', email_verified_a
 const day = (o) => { const d = new Date(); d.setDate(d.getDate() + o); return d.toISOString().slice(0, 10) + 'T00:00:00.000000Z'; };
 const test = {
   id: 9, title: 'AP Biology · Week 01 · Quiz · Water', description: 'Five questions on water.', subject: 'science', grade_level: '9-12', visibility: 'public',
-  published_at: '2026-09-01', comments_enabled: true, copied_from_id: null, question_count: 3, author, created_at: '', updated_at: '',
+  published_at: '2026-09-01', comments_enabled: true, copied_from_id: null, question_count: 4, author, created_at: '', updated_at: '',
   questions: [
     { id: 10, position: 0, type: 'multiple_choice', prompt: 'Which organelle makes ATP?', stimulus: null, options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Golgi'], points: 2, partial_credit: false, auto_grade: true, answer: 1, explanation: 'Makes ATP.', option_explanations: ['Holds DNA.', 'Right.', 'Makes protein.', 'Packages.'] },
     { id: 11, position: 1, type: 'true_false', prompt: 'Cells divide.', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, answer: true, explanation: null },
+    { id: 13, position: 3, type: 'multiple_choice', prompt: 'Which is equal to \\(\\frac{x^2 - 9}{x + 3}\\) when \\(x \\ne -3\\)?', stimulus: null, options: ['\\(x - 3\\)', '\\(x + 3\\)', '\\(\\sqrt{x^2 - 9}\\)', '\\(x^2 - 3\\)'], points: 1, partial_credit: false, auto_grade: true, answer: 0, explanation: 'Factor the top: \\[x^2 - 9 = (x - 3)(x + 3)\\]', option_explanations: ['Right.', 'Sign.', 'No root.', 'Wrong.'] },
     { id: 12, position: 2, type: 'short_answer', prompt: 'Why is water polar?', stimulus: null, options: null, points: 3, partial_credit: false, auto_grade: true, answer: 'Electronegativity.', explanation: null },
   ],
 };

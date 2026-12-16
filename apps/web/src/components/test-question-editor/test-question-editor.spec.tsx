@@ -144,4 +144,20 @@ describe('test-question-editor: stimulus, rationales and the new types', () => {
     expect(points.getAttribute('min')).toBe('4');
     expect(points.getAttribute('max')).toBe('10');
   });
+
+  it('previews a question with math and flags an unclosed delimiter, and shows no preview without math', async () => {
+    const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
+    const cmp = page.rootInstance as TestQuestionEditor;
+    cmp.question = { type: 'multiple_choice', prompt: 'Plain words', options: ['a', 'b'], answer: 0, points: 1 };
+    await page.waitForChanges();
+    expect(page.root.shadowRoot.querySelector('.math-preview')).toBeNull();
+
+    cmp.question = { type: 'multiple_choice', prompt: 'Simplify \\(x^2\\)', options: ['\\(x\\)', 'oops \\(y'], answer: 0, points: 1 };
+    await page.waitForChanges();
+    const preview = page.root.shadowRoot.querySelector('.math-preview');
+    expect(preview).not.toBeNull();
+    expect(preview.querySelector('rich-text').getAttribute('text')).toBe('Simplify \\(x^2\\)');
+    expect(preview.querySelectorAll('.preview-options li').length).toBe(2);
+    expect(preview.querySelector('.error').textContent).toBe('A \\( has no matching \\).');
+  });
 });

@@ -86,4 +86,29 @@ describe('rich-text', () => {
     const el = await mount('');
     expect(el.children.length).toBe(0);
   });
+
+  it('draws \\( \\) math as MathML once the converter has loaded, and leaves marks inside it alone', async () => {
+    const el = await mount('Solve \\(a*b*c = x^2\\) for **x**.');
+    const math = el.querySelector('.math math');
+    expect(math).not.toBeNull();
+    expect(math.namespaceURI).toBe('http://www.w3.org/1998/Math/MathML');
+    expect(el.querySelector('em')).toBeNull();
+    expect(el.querySelector('strong').textContent).toBe('x');
+  });
+
+  it('keeps a multi-line \\[ \\] formula whole and never reads dollars as math', async () => {
+    const el = await mount('Costs $3 and $4.\n\\[\nx = \\frac{1}{2}\n\\]');
+    expect(el.querySelectorAll('.math-display').length).toBe(1);
+    expect(el.querySelector('mfrac')).not.toBeNull();
+    expect(el.textContent).toContain('Costs $3 and $4.');
+  });
+
+  it('inline mode draws only math, in a span, with no marks', async () => {
+    const page = await newSpecPage({ components: [RichText], template: () => <rich-text inline text={'\\(2*3\\) or 2*3*4'}></rich-text> });
+    const root = page.root.shadowRoot;
+    expect(root.querySelector('.rich')).toBeNull();
+    expect(root.querySelector('.math math')).not.toBeNull();
+    expect(root.textContent).toContain('or 2*3*4');
+    expect(root.querySelector('em')).toBeNull();
+  });
 });

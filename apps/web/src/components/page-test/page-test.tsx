@@ -1,4 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
+import { textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { AttemptSummary, GRADE_LEVELS, Question, SUBJECTS, TestView } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -144,7 +145,7 @@ export class PageTest {
           <ol class="options">
             {q.options.map((opt, i) => (
               <li class={hasAnswer && optionChosen(q.answer, i) ? 'correct' : ''}>
-                <span class="option-text">{opt}</span>
+                <span class="option-text">{textWithMath(opt)}</span>
                 {rationales?.[i] && <div class="rationale"><rich-text text={rationales[i]}></rich-text></div>}
               </li>
             ))}

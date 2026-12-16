@@ -1,4 +1,5 @@
 import { h, VNode } from '@stencil/core';
+import { drawMath, hasMath, speakMathIn, splitMath } from './math';
 
 /**
  * A deliberately small markdown subset, rendered straight to vnodes.
@@ -12,6 +13,10 @@ import { h, VNode } from '@stencil/core';
  * inside a paragraph is a line break, pipe tables, **bold**, *italic* and
  * `code`. Underscore emphasis is NOT supported so a fill-in-the-blank
  * `____` survives untouched. Superscripts and subscripts are plain Unicode.
+ *
+ * Math (always): `\( … \)` inline and `\[ … \]` displayed, in LaTeX, drawn
+ * as MathML by services/math (an allowlisted tree, never a string). Marks
+ * are not read inside a formula, so `\(a*b*c\)` keeps its stars.
  *
  * Blocks (materials only, `blocks: true`): `#`/`##`/`###` headings, `-`/`*`
  * and `1.` lists one level deep, `>` quotes, ``` fences, `---` rules and
@@ -32,7 +37,11 @@ const RULE = /^-{3,}$|^\*{3,}$/;
 
 export function renderRich(text: string, options: RichTextOptions = {}): VNode[] {
   const blocks = options.blocks === true;
-  const lines = (text ?? '').replace(/\r\n?/g, '\n').split('\n');
+  // A displayed formula may run over several lines; it is still one formula.
+  const lines = (text ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\\\[[\s\S]*?\\\]/g, (m) => m.replace(/\n/g, ' '))
+    .split('\n');
   const out: VNode[] = [];
   let i = 0;
 
@@ -174,7 +183,30 @@ function cells(row: string): string[] {
 // Order matters: bold before italic so `**x**` is not read as two italics.
 const INLINE = /(\*\*([^*\n]+)\*\*)|(\*([^*\n]+)\*)|(`([^`\n]+)`)|(!?\[([^\]\n]*)\]\(([^)\s]+)\))/g;
 
+/** One formula: an empty span the math service fills (the vdom never owns its children). */
+export function mathNode(tex: string, display: boolean): VNode {
+  // A displayed formula scrolls sideways on a narrow screen, so it takes focus (WCAG 2.1.1).
+  return <span class={display ? 'math math-display' : 'math'} tabindex={display ? 0 : undefined} key={`${display ? 'D' : 'I'}${tex}`} ref={(el) => drawMath(el, tex, display)}></span>;
+}
+
+/** Text with its formulas drawn and nothing else read: for answer choices, where `*` is a times sign. */
+export function mathInline(text: string): (VNode | string)[] {
+  return splitMath(text ?? '').map((p) => (p.kind === 'text' ? p.text : mathNode(p.tex, p.display)));
+}
+
 function inline(text: string, blocks: boolean): (VNode | string)[] {
+  const out: (VNode | string)[] = [];
+  for (const piece of splitMath(text)) {
+    if (piece.kind === 'math') {
+      out.push(mathNode(piece.tex, piece.display));
+    } else {
+      out.push(...marks(piece.text, blocks));
+    }
+  }
+  return out;
+}
+
+function marks(text: string, blocks: boolean): (VNode | string)[] {
   const out: (VNode | string)[] = [];
   let last = 0;
   INLINE.lastIndex = 0;
@@ -207,4 +239,22 @@ function inline(text: string, blocks: boolean): (VNode | string)[] {
     out.push(text.slice(last));
   }
   return out;
+}
+
+/**
+ * An answer choice or other short plain text: itself when it has no math
+ * (so nothing changes for the thousands of choices without any), else a
+ * `rich-text` in inline mode, which loads the math converter and redraws.
+ */
+export function textWithMath(text: string): VNode | string {
+  return hasMath(text) ? <rich-text inline text={text}></rich-text> : text;
+}
+
+/**
+ * The accessible name for a control whose visible label is a choice with
+ * math in it. The formula sits in rich-text's shadow root, where a label's
+ * name computation cannot reach, so the control names itself in words.
+ */
+export function mathLabel(text: string): string | undefined {
+  return hasMath(text) ? speakMathIn(text) : undefined;
 }

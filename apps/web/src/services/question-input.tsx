@@ -1,4 +1,5 @@
 import { FunctionalComponent, h } from '@stencil/core';
+import { mathLabel, textWithMath } from './rich-text';
 import type { Question } from '@24hc/shared';
 import { assertNever } from './assert-never';
 import { choiceLetter } from './read-aloud';
@@ -35,7 +36,7 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       return (
         <ol class="options">
           {shown.map((i, at) => (
-            <li>{withSpeaker(speak, <label><input type="radio" name={`q-${q.id}`} checked={value === i} onChange={() => onChange(i)} /> {q.options[i]}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
+            <li>{withSpeaker(speak, <label><input type="radio" name={`q-${q.id}`} aria-label={mathLabel(q.options[i])} checked={value === i} onChange={() => onChange(i)} /> {textWithMath(q.options[i])}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
           ))}
         </ol>
       );
@@ -48,7 +49,7 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       return (
         <ol class="options">
           {shown.map((i, at) => (
-            <li>{withSpeaker(speak, <label><input type="checkbox" checked={Array.isArray(value) && value.includes(i)} onChange={(e) => toggle(i, (e.target as HTMLInputElement).checked)} /> {q.options[i]}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
+            <li>{withSpeaker(speak, <label><input type="checkbox" aria-label={mathLabel(q.options[i])} checked={Array.isArray(value) && value.includes(i)} onChange={(e) => toggle(i, (e.target as HTMLInputElement).checked)} /> {textWithMath(q.options[i])}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
           ))}
         </ol>
       );
