@@ -258,6 +258,18 @@ export class AppRoot {
         return <page-reset-password></page-reset-password>;
       case 'page-verify-email':
         return <page-verify-email></page-verify-email>;
+      case 'page-not-found':
+        return (
+          <section>
+            <h1>Page not found</h1>
+            <p>There is no page at this address. It may have moved, or the link may have a typo.</p>
+            <p>
+              <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>Go to the home page</a>
+              {' or '}
+              <a href="/library" onClick={(e) => { e.preventDefault(); navigate('/library'); }}>browse the library</a>.
+            </p>
+          </section>
+        );
       default:
         return <page-home></page-home>;
     }

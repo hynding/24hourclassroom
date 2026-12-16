@@ -18,6 +18,9 @@ export interface ResolvedRoute {
   legal?: 'privacy' | 'terms';
 }
 
+/** Any path the SPA has no page for: a "page not found" message, never the home page. */
+const NOT_FOUND: ResolvedRoute = { tag: 'page-not-found' };
+
 /** The site's own pages: public, indexable, no id. */
 const SITE_PAGES: Record<string, ResolvedRoute> = {
   '/about': { tag: 'page-about' },
@@ -85,14 +88,14 @@ function testRoute(path: string): ResolvedRoute | null {
   }
   const [idSegment, sub, ...rest] = path.slice(TESTS_PREFIX.length).split('/');
   if (rest.length > 0) {
-    return { tag: 'page-home' };
+    return NOT_FOUND;
   }
   const testId = parseId(idSegment);
   if (sub === undefined || sub === '') {
     return { tag: 'page-test', testId };
   }
   const tag = TEST_SUBPAGES[sub];
-  return tag ? { tag, testId } : { tag: 'page-home' };
+  return tag ? { tag, testId } : NOT_FOUND;
 }
 
 /**
@@ -106,14 +109,14 @@ function materialRoute(path: string): ResolvedRoute | null {
   }
   const [idSegment, sub, ...rest] = path.slice(MATERIALS_PREFIX.length).split('/');
   if (rest.length > 0) {
-    return { tag: 'page-home' };
+    return NOT_FOUND;
   }
   const materialId = parseId(idSegment);
   if (sub === undefined || sub === '') {
     return { tag: 'page-material', materialId };
   }
   const tag = MATERIAL_SUBPAGES[sub];
-  return tag ? { tag, materialId } : { tag: 'page-home' };
+  return tag ? { tag, materialId } : NOT_FOUND;
 }
 
 /**
@@ -136,7 +139,7 @@ function courseRoute(path: string): ResolvedRoute | null {
   if (sub === 'tests' && rest.length === 0) {
     return { tag: 'page-course-practice', courseId, testId: parseId(testSegment) };
   }
-  return { tag: 'page-home' };
+  return NOT_FOUND;
 }
 
 /** Public even logged out, so exempt from the verification gate. */
@@ -180,7 +183,9 @@ function isAuthOnly(path: string): boolean {
   return material !== null && ['page-material-form', 'page-material-share'].includes(material.tag);
 }
 
-export function resolveRoute(path: string): ResolvedRoute {
+export function resolveRoute(rawPath: string): ResolvedRoute {
+  // '/about/' is '/about' (PageHead accepts the slash too).
+  const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') || '/' : rawPath;
   if (path in SITE_PAGES) {
     return { ...SITE_PAGES[path] };
   }
@@ -215,7 +220,7 @@ export function resolveRoute(path: string): ResolvedRoute {
   }
   if (path.startsWith(CLASSES_PREFIX)) {
     const [idSegment, ...rest] = path.slice(CLASSES_PREFIX.length).split('/');
-    return rest.length > 0 ? { tag: 'page-home' } : { tag: 'page-class', classId: parseId(idSegment) };
+    return rest.length > 0 ? NOT_FOUND : { tag: 'page-class', classId: parseId(idSegment) };
   }
   if (path === '/materials') {
     return { tag: 'page-materials' };
@@ -256,15 +261,15 @@ export function resolveRoute(path: string): ResolvedRoute {
   }
   if (path.startsWith(ATTEMPTS_PREFIX)) {
     const [idSegment, ...rest] = path.slice(ATTEMPTS_PREFIX.length).split('/');
-    return rest.length > 0 ? { tag: 'page-home' } : { tag: 'page-attempt', attemptId: parseId(idSegment) };
+    return rest.length > 0 ? NOT_FOUND : { tag: 'page-attempt', attemptId: parseId(idSegment) };
   }
   if (path.startsWith(GENERATIONS_PREFIX)) {
     const [idSegment, ...rest] = path.slice(GENERATIONS_PREFIX.length).split('/');
-    return rest.length > 0 ? { tag: 'page-home' } : { tag: 'page-generation', generationId: parseId(idSegment) };
+    return rest.length > 0 ? NOT_FOUND : { tag: 'page-generation', generationId: parseId(idSegment) };
   }
   if (path.startsWith(STUDENTS_PREFIX)) {
     const [idSegment, ...rest] = path.slice(STUDENTS_PREFIX.length).split('/');
-    return rest.length > 0 ? { tag: 'page-home' } : { tag: 'page-student', studentId: parseId(idSegment) };
+    return rest.length > 0 ? NOT_FOUND : { tag: 'page-student', studentId: parseId(idSegment) };
   }
 
   switch (path) {
@@ -286,16 +291,18 @@ export function resolveRoute(path: string): ResolvedRoute {
       return { tag: 'page-connections' };
     case '/notifications':
       return { tag: 'page-notifications' };
-    default:
+    case '/':
+    case '/index.html':
       return { tag: 'page-home' };
+    default:
+      return NOT_FOUND;
   }
 }
 
 /**
  * Pages a search engine may list: the logged-out-readable views, minus the
  * print view (a duplicate of the test page) and every form. `/` is the
- * home page; every unknown path also resolves to page-home, so it is
- * matched by path, not tag. A page that turns out to be private when it
+ * home page, matched by path; an unknown path is page-not-found. A page that turns out to be private when it
  * loads (an author viewing their own draft) says so through page-meta.
  */
 const INDEXABLE_TAGS = ['page-about', 'page-audience', 'page-legal', 'page-teachers', 'page-teacher-profile', 'page-library-index', 'page-library', 'page-course', 'page-course-practice', 'page-test', 'page-material'];

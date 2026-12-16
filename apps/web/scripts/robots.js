@@ -14,14 +14,22 @@ const DISALLOW = [
   '/attempts/', '/generations/', '/students/',
 ];
 
-function robotsTxt(apiBaseUrl) {
+// A staging build (SITE_NOINDEX) names no sitemap: its pages carry an
+// X-Robots-Tag noindex from index.php instead. Crawling stays allowed, because
+// a crawler blocked by robots.txt never sees that header and may still list
+// the bare URL.
+function robotsTxt(apiBaseUrl, noindex = false) {
   const base = String(apiBaseUrl).replace(/\/+$/, '');
-  return ['User-agent: *', ...DISALLOW.map((p) => `Disallow: ${p}`), '', `Sitemap: ${base}/api/sitemap.xml`, ''].join('\n');
+  const sitemap = noindex ? [] : ['', `Sitemap: ${base}/api/sitemap.xml`];
+  return ['User-agent: *', ...DISALLOW.map((p) => `Disallow: ${p}`), ...sitemap, ''].join('\n');
 }
 
-module.exports = { robotsTxt, DISALLOW };
+/** SITE_NOINDEX=true (or 1) at build time: a site search engines must not list. */
+const noindexFromEnv = (value) => ['1', 'true'].includes(String(value ?? '').trim().toLowerCase());
+
+module.exports = { robotsTxt, noindexFromEnv, DISALLOW };
 
 if (require.main === module) {
   const out = path.join(__dirname, '..', 'www', 'robots.txt');
-  fs.writeFileSync(out, robotsTxt(process.env.API_BASE_URL ?? 'http://localhost:8000'));
+  fs.writeFileSync(out, robotsTxt(process.env.API_BASE_URL ?? 'http://localhost:8000', noindexFromEnv(process.env.SITE_NOINDEX)));
 }

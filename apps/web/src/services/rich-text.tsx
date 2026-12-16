@@ -138,6 +138,28 @@ export function renderRich(text: string, options: RichTextOptions = {}): VNode[]
   return out;
 }
 
+/**
+ * Prose hard-wrapped in its source (a YAML `|` description) as flowing
+ * paragraphs: a line break inside a paragraph becomes a space, unless the
+ * next line starts a block (list item, heading, quote, fence). Blank lines
+ * still separate paragraphs. Not for guides or poems, whose breaks are meant.
+ */
+export function unwrapLines(text: string): string {
+  const lines = text.split('\n');
+  let out = lines[0] ?? '';
+  let inFence = FENCE.test(out);
+  for (let k = 1; k < lines.length; k++) {
+    const prev = lines[k - 1].trim();
+    const line = lines[k];
+    const joins = !inFence && prev !== '' && line.trim() !== '' && !startsBlock(line) && !HEADING.test(prev) && !RULE.test(prev) && !FENCE.test(prev);
+    out += joins ? ' ' + line.trimStart() : '\n' + line;
+    if (FENCE.test(line)) {
+      inFence = !inFence;
+    }
+  }
+  return out;
+}
+
 function startsBlock(line: string): boolean {
   return FENCE.test(line) || HEADING.test(line) || BULLET.test(line) || ORDERED.test(line) || QUOTE.test(line) || RULE.test(line.trim());
 }

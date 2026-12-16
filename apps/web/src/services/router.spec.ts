@@ -8,7 +8,15 @@ describe('resolveRoute', () => {
     expect(resolveRoute('/login').tag).toBe('page-login');
     expect(resolveRoute('/profile').tag).toBe('page-profile');
     expect(resolveRoute('/teachers').tag).toBe('page-teachers');
-    expect(resolveRoute('/nonsense').tag).toBe('page-home');
+    expect(resolveRoute('/nonsense').tag).toBe('page-not-found');
+  });
+
+  it('keeps the home page for / alone, and reads a trailing slash as the page itself', () => {
+    expect(resolveRoute('/').tag).toBe('page-home');
+    expect(resolveRoute('/index.html').tag).toBe('page-home');
+    expect(resolveRoute('/about/').tag).toBe('page-about');
+    expect(resolveRoute('/library//')).toEqual(resolveRoute('/library'));
+    expect(isIndexable('/nonsense')).toBe(false);
   });
 
   it('parses the teacher id out of /teachers/:id', () => {
@@ -24,7 +32,7 @@ describe('resolveRoute', () => {
     // so rejecting bad input here is load-bearing for the next task, not just polish.
     expect(resolveRoute('/teachers/-1')).toEqual({ tag: 'page-teacher-profile', teacherId: undefined });
     expect(resolveRoute('/teachers/1.5')).toEqual({ tag: 'page-teacher-profile', teacherId: undefined });
-    expect(resolveRoute('/teachers/')).toEqual({ tag: 'page-teacher-profile', teacherId: undefined });
+    expect(resolveRoute('/teachers/')).toEqual({ tag: 'page-teachers' });
   });
 });
 
@@ -118,8 +126,8 @@ describe('test and attempt routes', () => {
     expect(resolveRoute('/tests/5/results')).toEqual({ tag: 'page-test-results', testId: 5 });
     expect(resolveRoute('/tests/5/print')).toEqual({ tag: 'page-test-print', testId: 5 });
     expect(resolveRoute('/tests/abc')).toEqual({ tag: 'page-test', testId: undefined });
-    expect(resolveRoute('/tests/5/nope').tag).toBe('page-home');
-    expect(resolveRoute('/tests/5/edit/extra').tag).toBe('page-home');
+    expect(resolveRoute('/tests/5/nope').tag).toBe('page-not-found');
+    expect(resolveRoute('/tests/5/edit/extra').tag).toBe('page-not-found');
   });
 
   it('parses /attempts/:id', () => {
@@ -150,7 +158,7 @@ describe('material routes', () => {
     expect(resolveRoute('/library')).toEqual({ tag: 'page-library-index' });
     expect(resolveRoute('/library/tests')).toEqual({ tag: 'page-library', kind: 'tests' });
     expect(resolveRoute('/library/courses')).toEqual({ tag: 'page-library', kind: 'courses' });
-    expect(resolveRoute('/library/nope').tag).toBe('page-home');
+    expect(resolveRoute('/library/nope').tag).toBe('page-not-found');
   });
 
   it('parses /materials/:id and its sub-pages', () => {
@@ -159,8 +167,8 @@ describe('material routes', () => {
     expect(resolveRoute('/materials/7/share')).toEqual({ tag: 'page-material-share', materialId: 7 });
     expect(resolveRoute('/materials/abc')).toEqual({ tag: 'page-material', materialId: undefined });
     expect(resolveRoute('/materials/-1')).toEqual({ tag: 'page-material', materialId: undefined });
-    expect(resolveRoute('/materials/7/nope').tag).toBe('page-home');
-    expect(resolveRoute('/materials/7/edit/extra').tag).toBe('page-home');
+    expect(resolveRoute('/materials/7/nope').tag).toBe('page-not-found');
+    expect(resolveRoute('/materials/7/edit/extra').tag).toBe('page-not-found');
   });
 
   it('treats /materials/shared as an unknown material rather than a page', () => {
@@ -209,13 +217,13 @@ describe('generation routes', () => {
     expect(resolveRoute('/generations/7')).toEqual({ tag: 'page-generation', generationId: 7 });
     expect(resolveRoute('/generations/x')).toEqual({ tag: 'page-generation', generationId: undefined });
     expect(resolveRoute('/generations/-1')).toEqual({ tag: 'page-generation', generationId: undefined });
-    expect(resolveRoute('/generations/7/extra').tag).toBe('page-home');
+    expect(resolveRoute('/generations/7/extra').tag).toBe('page-not-found');
   });
 
   it('parses /students/:id and guards it', () => {
     expect(resolveRoute('/students/40')).toEqual({ tag: 'page-student', studentId: 40 });
     expect(resolveRoute('/students/x')).toEqual({ tag: 'page-student', studentId: undefined });
-    expect(resolveRoute('/students/40/extra').tag).toBe('page-home');
+    expect(resolveRoute('/students/40/extra').tag).toBe('page-not-found');
     expect(redirectFor('/students/40', null)).toBe('/login');
     expect(redirectFor('/students/40', unverified)).toBe('/verify-email');
     expect(redirectFor('/students/40', verified)).toBeNull();
@@ -225,7 +233,7 @@ describe('generation routes', () => {
     expect(resolveRoute('/classes')).toEqual({ tag: 'page-classes' });
     expect(resolveRoute('/classes/12')).toEqual({ tag: 'page-class', classId: 12 });
     expect(resolveRoute('/classes/x')).toEqual({ tag: 'page-class', classId: undefined });
-    expect(resolveRoute('/classes/12/extra').tag).toBe('page-home');
+    expect(resolveRoute('/classes/12/extra').tag).toBe('page-not-found');
     for (const path of ['/classes', '/classes/12']) {
       expect(redirectFor(path, null)).toBe('/login');
       expect(redirectFor(path, unverified)).toBe('/verify-email');
@@ -272,9 +280,9 @@ describe('course routes', () => {
     expect(resolveRoute('/courses/3/tests/9')).toEqual({ tag: 'page-course-practice', courseId: 3, testId: 9 });
     expect(resolveRoute('/courses/3/tests/abc')).toEqual({ tag: 'page-course-practice', courseId: 3, testId: undefined });
     expect(resolveRoute('/courses/abc')).toEqual({ tag: 'page-course', courseId: undefined });
-    expect(resolveRoute('/courses/3/nope').tag).toBe('page-home');
-    expect(resolveRoute('/courses/3/edit/extra').tag).toBe('page-home');
-    expect(resolveRoute('/courses/3/tests/9/extra').tag).toBe('page-home');
+    expect(resolveRoute('/courses/3/nope').tag).toBe('page-not-found');
+    expect(resolveRoute('/courses/3/edit/extra').tag).toBe('page-not-found');
+    expect(resolveRoute('/courses/3/tests/9/extra').tag).toBe('page-not-found');
   });
 
   it('guards the authoring pages and leaves the course and practice open to everyone', () => {

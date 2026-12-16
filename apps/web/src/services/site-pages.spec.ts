@@ -30,7 +30,7 @@ describe('site-pages', () => {
 
   it('routes every footer page to a public, indexable page', () => {
     for (const { path } of SITE_PAGES) {
-      expect([path, resolveRoute(path).tag === 'page-home', isIndexable(path)]).toEqual([path, false, true]);
+      expect([path, resolveRoute(path).tag === 'page-not-found', isIndexable(path)]).toEqual([path, false, true]);
       expect(LISTINGS[path]).toBeDefined();
     }
     expect(resolveRoute('/for-parents')).toEqual({ tag: 'page-audience', audience: 'parent' });

@@ -1,5 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
-import { answerView, textWithMath } from '../../services/rich-text';
+import { answerView, textWithMath, unwrapLines } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { MathResponse, PracticeResult, PracticeTest, Question } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -282,7 +282,7 @@ export class PageCoursePractice {
           {t.question_count} question{t.question_count === 1 ? '' : 's'} · practice mode, {t.progress ? 'your best score is saved for you' : 'nothing is saved'}
           {t.progress?.runs > 0 && t.progress.best_max > 0 && ` · your best so far: ${t.progress.best_score} / ${t.progress.best_max}`}
         </p>
-        {t.description && <rich-text blocks text={t.description}></rich-text>}
+        {t.description && <rich-text blocks text={unwrapLines(t.description)}></rich-text>}
         <reading-tools young={young}></reading-tools>
 
         {r

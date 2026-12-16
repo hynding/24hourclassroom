@@ -116,6 +116,8 @@ jobs:
         if: steps.latest.outputs.current == 'true'
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
+          # Staging (dev) pages say noindex; production stays listable.
+          SITE_NOINDEX: ${{ github.ref_name != 'master' }}
         run: |
           npm ci
           npm run build

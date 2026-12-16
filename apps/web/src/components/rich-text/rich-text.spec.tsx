@@ -1,5 +1,6 @@
 import { newSpecPage } from '@stencil/core/testing';
 import { RichText } from './rich-text';
+import { unwrapLines } from '../../services/rich-text';
 
 async function mount(text: string, blocks = false) {
   const page = await newSpecPage({ components: [RichText], template: () => <rich-text text={text} blocks={blocks}></rich-text> });
@@ -110,5 +111,15 @@ describe('rich-text', () => {
     expect(root.querySelector('.math math')).not.toBeNull();
     expect(root.textContent).toContain('or 2*3*4');
     expect(root.querySelector('em')).toBeNull();
+  });
+});
+
+describe('unwrapLines', () => {
+  it('flows a hard-wrapped description into paragraphs, keeping blank lines, lists and fences', () => {
+    expect(unwrapLines('CED topics 1.1\n\n22 questions · about 25 minutes · recall and\nfirst applications of water.\nGraded at once.')).toBe(
+      'CED topics 1.1\n\n22 questions · about 25 minutes · recall and first applications of water. Graded at once.',
+    );
+    expect(unwrapLines('Parts:\n- one\n- two\n# Head\nafter')).toBe('Parts:\n- one\n- two\n# Head\nafter');
+    expect(unwrapLines('```\na\nb\n```\nx\ny')).toBe('```\na\nb\n```\nx y');
   });
 });

@@ -1,7 +1,7 @@
 import { Env } from '@stencil/core';
 import { GRADE_LEVELS, SUBJECTS } from '@24hc/shared';
 import type { CourseView, MaterialView, PracticeTest, PublicProfile, TestView } from '@24hc/shared';
-import { isIndexable } from './router';
+import { isIndexable, resolveRoute } from './router';
 import { LISTINGS } from './site-pages';
 import { siteStore } from './site-store';
 
@@ -47,7 +47,8 @@ export function resetPageMeta(path: string): void {
     const description = listing[1].replace('{site}', site);
     current = { path, title: listing[0], description, indexable: isIndexable(path), jsonLd: listingJsonLd(path, description) ?? undefined };
   } else {
-    current = { path, title: APP_TITLES[path], indexable: isIndexable(path) };
+    const title = APP_TITLES[path] ?? (resolveRoute(path).tag === 'page-not-found' ? 'Page not found' : undefined);
+    current = { path, title, indexable: isIndexable(path) };
   }
   applyHead();
 }
