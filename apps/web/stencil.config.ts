@@ -24,6 +24,9 @@ export const config: Config = {
         // The SPA entry on the web host: index.html plus the page's own head.
         { src: 'server/index.php', dest: 'index.php' },
         { src: 'server/page-head.lib.php', dest: 'page-head.lib.php' },
+        // MathLive's fonts for the math keyboard (services/math-keyboard.ts).
+        // npm workspaces hoist it to the repository's node_modules.
+        { src: '../../../node_modules/mathlive/fonts', dest: 'assets/mathlive/fonts' },
       ],
     },
   ],

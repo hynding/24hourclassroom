@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Enums\QuestionType;
+use App\Support\Math\Equivalence;
+use App\Support\Math\MathExpr;
 use Illuminate\Validation\Rule;
 
 final class QuestionRules
@@ -156,6 +158,7 @@ final class QuestionRules
                 && array_key_exists('value', $answer) && $isNumber($answer['value'])
                 && (! array_key_exists('tolerance', $answer) || ($isNumber($answer['tolerance']) && $answer['tolerance'] >= 0))
             ) ? null : 'The answer must be {value, tolerance >= 0}.',
+            QuestionType::Expression => self::expressionError($answer),
             QuestionType::FillBlank => (
                 is_array($answer)
                 && $answer !== []
@@ -165,5 +168,59 @@ final class QuestionRules
                 && count($answer) === count(array_unique(array_map('trim', $answer)))
             ) ? null : sprintf('The answer must be a list of 1 to %d distinct accepted strings.', self::BLANK_ANSWERS_MAX),
         };
+    }
+
+    /** Variable names an expression answer may declare: one letter (never e, Euler's number) or a Greek name. */
+    public const VARIABLE = '/^(?:[a-df-zA-Z]|theta|alpha|beta|phi)$/';
+
+    /** Null when `$answer` is a gradable expression answer (App\Support\Math\Equivalence), else why not. */
+    public static function expressionError(mixed $answer): ?string
+    {
+        $shape = 'The answer must be {kind, value} with optional vars, domain, form and tolerance.';
+        if (! is_array($answer) || array_is_list($answer)
+            || array_diff(array_keys($answer), ['kind', 'value', 'latex', 'vars', 'domain', 'form', 'tolerance']) !== []) {
+            return $shape;
+        }
+        if (! in_array($answer['kind'] ?? null, Equivalence::KINDS, true)) {
+            return 'The answer kind must be one of: '.implode(', ', Equivalence::KINDS).'.';
+        }
+        $value = $answer['value'] ?? null;
+        if (! is_string($value) || trim($value) === '' || mb_strlen($value) > MathExpr::MAX_LENGTH) {
+            return 'The answer value must be math of at most '.MathExpr::MAX_LENGTH.' characters.';
+        }
+        if (array_key_exists('latex', $answer) && $answer['latex'] !== null
+            && (! is_string($answer['latex']) || mb_strlen($answer['latex']) > ResponseRules::MATH_MAX)) {
+            return 'The answer latex must be a string of at most '.ResponseRules::MATH_MAX.' characters.';
+        }
+        if (array_key_exists('vars', $answer)) {
+            $vars = $answer['vars'];
+            if (! is_array($vars) || ! array_is_list($vars) || count($vars) > 6
+                || array_filter($vars, fn ($v) => ! is_string($v) || ! preg_match(self::VARIABLE, $v)) !== []) {
+                return 'Variables are up to six single letters (not e) or theta, alpha, beta, phi.';
+            }
+        }
+        if (array_key_exists('domain', $answer)) {
+            $d = $answer['domain'];
+            $num = fn ($n) => (is_int($n) || is_float($n)) && abs($n) <= 1e6;
+            if (! is_array($d) || ! array_is_list($d) || count($d) !== 2 || ! $num($d[0]) || ! $num($d[1]) || $d[0] >= $d[1]) {
+                return 'The domain must be [low, high] with low below high.';
+            }
+        }
+        if (array_key_exists('form', $answer) && $answer['form'] !== null) {
+            if (! in_array($answer['form'], Equivalence::FORMS, true)) {
+                return 'The form must be one of: '.implode(', ', Equivalence::FORMS).'.';
+            }
+            if ($answer['kind'] !== 'expression') {
+                return 'A required form applies to expression answers only.';
+            }
+        }
+        if (array_key_exists('tolerance', $answer)) {
+            $t = $answer['tolerance'];
+            if (! (is_int($t) || is_float($t)) || $t < 0) {
+                return 'The tolerance must be a number of 0 or more.';
+            }
+        }
+
+        return Equivalence::answerError($answer);
     }
 }

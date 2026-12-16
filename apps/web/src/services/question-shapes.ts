@@ -29,6 +29,8 @@ export function blankQuestion(type: QuestionType, from: Partial<QuestionInput> =
       return { ...base, answer: { value: 0, tolerance: 0 } };
     case 'fill_blank':
       return { ...base, answer: [''], auto_grade: true };
+    case 'expression':
+      return { ...base, answer: { kind: 'expression', value: '' } };
     case 'long_answer': {
       const inRange = base.points >= LONG_ANSWER_POINTS.min && base.points <= LONG_ANSWER_POINTS.max;
       return { ...base, answer: '', points: inRange ? base.points : LONG_ANSWER_POINTS.default };

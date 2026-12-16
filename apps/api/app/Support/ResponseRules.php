@@ -13,6 +13,9 @@ final class ResponseRules
 {
     public const MAX = 10000;
 
+    /** One math answer, either spelling. */
+    public const MATH_MAX = 1000;
+
     /** @return array<string, array<int, mixed>> */
     public static function rules(): array
     {
@@ -21,6 +24,17 @@ final class ResponseRules
             'responses.*' => [function (string $attribute, mixed $value, \Closure $fail) {
                 if (is_string($value) && mb_strlen($value) > self::MAX) {
                     $fail('A written response may be at most '.self::MAX.' characters.');
+                }
+                // The math keyboard's {ascii, latex}: both short strings.
+                if (is_array($value) && (array_key_exists('ascii', $value) || array_key_exists('latex', $value))) {
+                    foreach (['ascii', 'latex'] as $key) {
+                        if (isset($value[$key]) && (! is_string($value[$key]) || mb_strlen($value[$key]) > self::MATH_MAX)) {
+                            $fail('A math answer may be at most '.self::MATH_MAX.' characters.');
+                        }
+                    }
+                    if (array_diff(array_keys($value), ['ascii', 'latex']) !== []) {
+                        $fail('A math answer holds only ascii and latex.');
+                    }
                 }
             }],
         ];

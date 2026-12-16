@@ -1,6 +1,6 @@
 import { FunctionalComponent, h } from '@stencil/core';
 import { mathLabel, textWithMath } from './rich-text';
-import type { Question } from '@24hc/shared';
+import type { MathResponse, Question } from '@24hc/shared';
 import { assertNever } from './assert-never';
 import { choiceLetter } from './read-aloud';
 
@@ -64,10 +64,11 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
     case 'short_answer':
       return <input type="text" aria-label="Your answer" value={(value as string) ?? ''} onInput={(e) => onChange((e.target as HTMLInputElement).value)} />;
     case 'numeric':
-      return <input type="number" step="any" aria-label="Your answer" value={value === undefined || value === null ? '' : String(value)} onInput={(e) => {
-        const raw = (e.target as HTMLInputElement).value;
-        onChange(raw === '' ? null : Number(raw));
-      }} />;
+      // Text, not type=number: students type fractions (3/4), mixed numbers
+      // (2 1/2) and commas (1,000), which the server reads (numberFrom).
+      return <input type="text" class="numeric-answer" autocomplete="off" aria-label="Your answer" value={value === undefined || value === null ? '' : String(value)} onInput={(e) => onChange(numericResponse((e.target as HTMLInputElement).value))} />;
+    case 'expression':
+      return <math-input value={(value as MathResponse | string | null) ?? null} label="Your answer" onMathChange={(e: CustomEvent<MathResponse>) => onChange(e.detail)}></math-input>;
     case 'fill_blank':
       // The prompt keeps its ____ on screen; the student fills a labelled input beneath it.
       return (
@@ -82,3 +83,10 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       return assertNever(q.type, 'question type');
   }
 };
+
+/** A typed numeric answer: a plain number stays a number; anything else (3/4, 1,000) goes as text. */
+export function numericResponse(raw: string): number | string | null {
+  const t = raw.trim();
+  if (t === '') return null;
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : t;
+}

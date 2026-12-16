@@ -1,5 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
-import { textWithMath } from '../../services/rich-text';
+import { answerView, textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { GRADE_LEVELS, Question, SUBJECTS, TestView } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -54,6 +54,7 @@ export class PageTestPrint {
         return <p class="tf"><span>☐ True</span><span>☐ False</span></p>;
       case 'short_answer':
       case 'numeric':
+      case 'expression':
         return <div class="answer-line"></div>;
       case 'long_answer':
         return <div class="answer-block">{Array.from({ length: LONG_ANSWER_RULES }, () => <div class="rule"></div>)}</div>;
@@ -98,7 +99,7 @@ export class PageTestPrint {
         {this.wantsKey && hasAnswers && (
           <section class="key">
             <h2>Answer key</h2>
-            <ol>{t.questions.map((q) => <li>{keyFor(q, q.answer)}</li>)}</ol>
+            <ol>{t.questions.map((q) => <li>{answerView(q.type, keyFor(q, q.answer))}</li>)}</ol>
           </section>
         )}
         <button type="button" class="btn no-print" onClick={() => window.print()}>Print</button>

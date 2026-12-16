@@ -47,6 +47,17 @@ function numericText(value: unknown): string {
   return String(value);
 }
 
+/** A math answer as rich text: its LaTeX between \( \) when it has some, else the plain math typed. */
+function mathText(value: unknown): string {
+  if (value && typeof value === 'object') {
+    const v = value as { latex?: string | null; ascii?: string; value?: string };
+    const latex = (v.latex ?? '').trim();
+    if (latex !== '') return `\\(${latex}\\)`;
+    return String(v.ascii ?? v.value ?? '');
+  }
+  return String(value);
+}
+
 function trueFalse(value: unknown): string {
   return value === true ? 'True' : value === false ? 'False' : String(value);
 }
@@ -64,6 +75,8 @@ export function formatResponse(q: Question, value: unknown): string {
       return trueFalse(value);
     case 'numeric':
       return numericText(value);
+    case 'expression':
+      return mathText(value);
     case 'short_answer':
     case 'fill_blank':
     case 'long_answer':
@@ -86,6 +99,8 @@ export function formatAnswer(q: Question, answer: unknown): string {
       return trueFalse(answer);
     case 'numeric':
       return numericText(answer);
+    case 'expression':
+      return mathText(answer);
     case 'fill_blank':
       return Array.isArray(answer) ? answer.map(String).join(' / ') : String(answer);
     case 'short_answer':
@@ -109,6 +124,8 @@ export function keyFor(q: Question, answer: unknown): string {
       return trueFalse(answer);
     case 'numeric':
       return numericText(answer);
+    case 'expression':
+      return mathText(answer);
     case 'fill_blank':
       return Array.isArray(answer) ? String(answer[0] ?? '') : String(answer);
     case 'short_answer':
@@ -130,6 +147,7 @@ export function isTextResponse(type: QuestionType): boolean {
     case 'multi_select':
     case 'true_false':
     case 'numeric':
+    case 'expression':
       return false;
     default:
       return assertNever(type, 'question type');

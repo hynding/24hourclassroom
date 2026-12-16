@@ -258,3 +258,13 @@ export function textWithMath(text: string): VNode | string {
 export function mathLabel(text: string): string | undefined {
   return hasMath(text) ? speakMathIn(text) : undefined;
 }
+
+/**
+ * A formatted answer or response on a review page: drawn as math for an
+ * `expression` question (services/question-format gives it as \( latex \)),
+ * left as the plain text it is for every other type, so a student's typed
+ * short answer is never read as LaTeX.
+ */
+export function answerView(type: string, text: string): VNode | string {
+  return type === 'expression' ? textWithMath(text) : text;
+}

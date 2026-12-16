@@ -1,5 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
-import { textWithMath } from '../../services/rich-text';
+import { answerView, textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { PracticeResult, PracticeTest, Question } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -161,7 +161,7 @@ export class PageCoursePractice {
       <div class="key" id={`key-${q.id}`}>
         {explained
           ? [
-              finished && skipped && <p>Your answer: <strong>{formatResponse(q, null)}</strong></p>,
+              finished && skipped && <p>Your answer: <strong>{answerView(q.type, formatResponse(q, null))}</strong></p>,
               <ol class="options explained">
                 {optionOrder(q, this.seed).map((i) => {
                   const picked = finished && optionChosen(response, i);
@@ -179,9 +179,9 @@ export class PageCoursePractice {
             ]
           : [
               finished && (isTextResponse(q.type)
-                ? [<p>Your answer:</p>, <p class="response">{formatResponse(q, skipped ? null : response)}</p>]
-                : <p>Your answer: <strong>{formatResponse(q, skipped ? null : response)}</strong></p>),
-              <p>{this.answerLabel(q)}: {formatAnswer(q, q.answer)}</p>,
+                ? [<p>Your answer:</p>, <p class="response">{answerView(q.type, formatResponse(q, skipped ? null : response))}</p>]
+                : <p>Your answer: <strong>{answerView(q.type, formatResponse(q, skipped ? null : response))}</strong></p>),
+              <p>{this.answerLabel(q)}: {answerView(q.type, formatAnswer(q, q.answer))}</p>,
             ]}
         {q.explanation && (
           <div class="explanation">

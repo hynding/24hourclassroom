@@ -796,7 +796,8 @@ and no long answers; unit checks are 15–25 items.
 `g4math-student@example.com`, grade level `grade-4`) is the same kind of
 course over IM Grade 4's nine units (CCSS Grade 4 codes; quizzes 12–16
 items, unit checks 18–25). A numeric answer of 1,000 or more says to type the
-digits without a comma, because the answer box is a number input.
+digits without a comma (written when the answer box was a number input; a
+comma is accepted now, see Math answers).
 
 `Grade5MathSeeder` (`course:seed-grade-5-math`, slug `g5math`, site slug
 `/courses/grade-5-math`, demo accounts `g5math@example.com` /
@@ -1131,6 +1132,37 @@ shadow root. A displayed formula scrolls sideways on a phone and so takes
 plus 1"); screen readers read the MathML. The question editor previews any
 question with math and flags unclosed delimiters, and `ContentLint` fails a
 seeded item or guide with one. Fonts: `--font-math` in `tokens.css`.
+
+## Math answers
+
+An `expression` question (`QuestionType::Expression`, "Math expression")
+takes a math answer and marks it right when it is *equal* to the key, not
+when it looks the same. Its `answer` is `{kind, value, latex?, vars?,
+domain?, form?, tolerance?}`: `kind` is `expression`, `equation`, `point`
+or `list` (solutions such as `x = 2, x = -3`, or `none`), mirrored as
+`EXPRESSION_KINDS` with `EXPRESSION_FORMS` (`exact`, `factored`,
+`expanded`, `lowest_terms`, expression kind only). `App\Support\Math\MathExpr`
+is our own parser and evaluator (no `eval`, no computer-algebra system:
+the hosts are shared PHP): it reads the ASCII that MathLive sends and what
+a person types (`2(x+3)`, `sqrt(x)`, `x^2`, `≤`, implicit multiplication,
+`sin(x)^2`), and `App\Support\Math\Equivalence` compares by evaluating both
+sides at 12 seeded random points in `domain` (default −10..10), relative
+tolerance 1e-7 plus the item's `tolerance`; an equation matches a nonzero
+multiple of the key. `QuestionRules::expressionError` refuses a key that
+does not parse or cannot be evaluated. The type allows a manual grade, so a
+teacher can overrule the checker.
+
+Students answer in `math-input`: MathLive's `<math-field>` (MIT, pinned,
+~800 KB, a lazy chunk loaded by `services/math-keyboard.ts`; fonts copied
+to `/assets/mathlive/fonts`, sounds and the menu off) with its on-screen
+keyboard on touch screens, or a plain text box until it loads. A response
+is `{ascii, latex}`: the server grades `ascii` and views draw `latex`
+(`answerView` in `rich-text.tsx`). The field is never written while it
+has focus (an echo of an earlier keystroke would drop newer ones).
+
+A `numeric` answer box is a text input (`numericResponse`): a plain number
+is sent as a number, and anything else (`3/4`, `2 1/2`, `1,000`) as text
+that `AttemptGrader::numberFrom` reads.
 
 ## Shuffled options
 

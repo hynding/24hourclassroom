@@ -173,7 +173,8 @@ export type QuestionType =
   | 'short_answer'
   | 'numeric'
   | 'fill_blank'
-  | 'long_answer';
+  | 'long_answer'
+  | 'expression';
 
 export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'multiple_choice', label: 'Multiple choice' },
@@ -183,13 +184,14 @@ export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'numeric', label: 'Numeric' },
   { value: 'fill_blank', label: 'Fill in the blank' },
   { value: 'long_answer', label: 'Long answer' },
+  { value: 'expression', label: 'Math expression' },
 ];
 
 /** The marker a `fill_blank` prompt must contain; the attempt view replaces it with an input. */
 export const BLANK_MARKER = '____';
 
 /** Types a teacher may grade by hand. Mirrors QuestionType::allowsManualGrade(). */
-export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer'];
+export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer', 'expression'];
 
 export interface TestAuthor {
   id: number;
@@ -199,6 +201,46 @@ export interface TestAuthor {
 export interface NumericAnswer {
   value: number;
   tolerance?: number;
+}
+
+/** What an `expression` answer is compared as. Mirrors App\Support\Math\Equivalence::KINDS. */
+export type ExpressionKind = 'expression' | 'equation' | 'point' | 'list';
+export const EXPRESSION_KINDS: TaxonomyOption<ExpressionKind>[] = [
+  { value: 'expression', label: 'Expression (any equal form)' },
+  { value: 'equation', label: 'Equation' },
+  { value: 'point', label: 'Point or ordered pair' },
+  { value: 'list', label: 'List of solutions (any order)' },
+];
+
+/** A way of writing the answer the teacher may require. Mirrors Equivalence::FORMS. */
+export type ExpressionForm = 'exact' | 'factored' | 'expanded' | 'lowest_terms';
+export const EXPRESSION_FORMS: TaxonomyOption<ExpressionForm>[] = [
+  { value: 'exact', label: 'Exact (no decimals)' },
+  { value: 'factored', label: 'Factored' },
+  { value: 'expanded', label: 'Expanded' },
+  { value: 'lowest_terms', label: 'Fraction in lowest terms' },
+];
+
+/**
+ * An `expression` question's answer. `value` is plain math (2x + 6,
+ * y = 2x + 1, (2, -5), x = 2 or x = -3, none) and is what the server
+ * grades; `latex` is the same answer for display. Graded by evaluating
+ * both at random points in `domain` (default [-10, 10]).
+ */
+export interface ExpressionAnswer {
+  kind: ExpressionKind;
+  value: string;
+  latex?: string | null;
+  vars?: string[];
+  domain?: [number, number];
+  form?: ExpressionForm | null;
+  tolerance?: number;
+}
+
+/** A student's answer from the math keyboard: `ascii` is graded, `latex` is shown back. */
+export interface MathResponse {
+  ascii: string;
+  latex?: string;
 }
 
 /**

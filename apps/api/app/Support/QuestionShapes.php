@@ -152,6 +152,23 @@ final class QuestionShapes
                 ],
                 'invalid_reason' => 'Two points is below the four-point minimum for a long answer.',
             ],
+            QuestionType::Expression->value => [
+                'options' => 'None: omit the key entirely.',
+                'answer' => 'An object {kind, value}: kind is expression, equation, point or list; value is the answer in plain math (2x + 6, y = 2x + 1, (2, -5), x = 2 or x = -3, none). Optional: vars (letters, not e), domain [low, high] for the test points (default [-10, 10]), form (exact, factored, expanded or lowest_terms; expression only), tolerance (a number >= 0).',
+                'extras' => 'Graded automatically: any equivalent form is right (2(x + 3) for 2x + 6), checked by evaluating both at random points in the domain. Write math in the prompt as \\(x^2\\). points is an integer 1-100 (default 1).',
+                'valid' => [
+                    'type' => 'expression',
+                    'prompt' => 'Factor \\(x^2 - 9\\).',
+                    'answer' => ['kind' => 'expression', 'value' => '(x - 3)(x + 3)', 'form' => 'factored'],
+                    'explanation' => 'A difference of squares: a squared minus b squared is (a - b)(a + b).',
+                ],
+                'invalid' => [
+                    'type' => 'expression',
+                    'prompt' => 'Simplify \\(\\sqrt{x - 20}\\).',
+                    'answer' => ['kind' => 'expression', 'value' => 'sqrt(x - 20)'],
+                ],
+                'invalid_reason' => 'The answer is undefined at most test points in the default domain; it needs a domain such as [20, 30].',
+            ],
         ];
     }
 
