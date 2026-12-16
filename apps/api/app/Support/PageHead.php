@@ -26,14 +26,24 @@ final class PageHead
 {
     private const DESCRIPTION_MAX = 160;
 
-    /** page-meta.ts LISTING_TITLES; null = the site name alone. */
-    private const LISTINGS = [
-        '/' => null,
-        '/library' => 'Library',
-        '/library/courses' => 'Free courses',
-        '/library/tests' => 'Practice tests',
-        '/library/materials' => 'Study materials',
-        '/teachers' => 'Teachers',
+    /**
+     * Pages that need no record to describe: page-meta.ts LISTINGS, word for
+     * word (a spec reads both). `{site}` is the site's name. Each is
+     * [title, description, share-card kicker].
+     */
+    public const LISTINGS = [
+        '/' => ['Free K–12 courses, practice tests and study materials', 'Free full-year courses from kindergarten to AP, with weekly study guides, flashcards and practice tests with answers. Teachers copy, assign and grade them.', 'Free for every classroom'],
+        '/library' => ['Library', 'Browse every free course, practice test and study material teachers have shared, by subject and grade. No account needed.', 'Browse'],
+        '/library/courses' => ['Free courses', 'Free full-year courses from kindergarten math to AP Calculus, each with weekly guides, flashcards, quizzes and unit exams.', 'Browse'],
+        '/library/tests' => ['Practice tests', 'Free practice tests with answers and explanations, by subject and grade level.', 'Browse'],
+        '/library/materials' => ['Study materials', 'Free study guides, flashcards and handouts shared by teachers, by subject and grade level.', 'Browse'],
+        '/teachers' => ['Teachers', 'Find teachers and tutors by subject and grade, and see the courses, tests and study materials they share.', 'Browse'],
+        '/about' => ['About', 'What {site} is, who it is for, where its free courses come from and how it keeps students\' data private.', 'About'],
+        '/for-teachers' => ['Free courses and tests for teachers', 'Copy a free full-year course, assign it to a class with a join code, and let practice tests grade themselves. Built for K–12 and AP teachers.', 'For teachers'],
+        '/for-students' => ['Free practice tests and study guides for students', 'Practise with free quizzes, flashcards and study guides from kindergarten to AP, with answers and explanations. No account needed.', 'For students'],
+        '/for-parents' => ['Free learning help for parents', 'Find free practice for your child\'s grade, follow their assignments and scores, and turn on read-aloud for early readers.', 'For parents and guardians'],
+        '/privacy' => ['Privacy policy', 'What {site} collects, why, and what it never does: it never sells personal data and never knowingly lets a child under 13 sign up.', 'Privacy'],
+        '/terms' => ['Terms of use', 'The rules for using {site}: accounts, what you may share, the CC BY 4.0 licence on its courses, and the limits of its service.', 'Terms'],
     ];
 
     private string $origin;
@@ -59,7 +69,10 @@ final class PageHead
     public function resolve(string $path): ?array
     {
         if (array_key_exists($path, self::LISTINGS)) {
-            return $this->meta($path, self::LISTINGS[$path], null, true, 'website', null, 'Browse', self::summarize($this->tagline, 140));
+            [$title, $description, $kicker] = self::LISTINGS[$path];
+            $description = str_replace('{site}', $this->siteName, $description);
+
+            return $this->meta($path, $title, $description, true, 'website', $this->listingJsonLd($path, $description), $kicker, self::summarize($description, 140));
         }
 
         // A vanity path describes what it names, at its canonical address.
@@ -170,7 +183,8 @@ final class PageHead
     {
         // A title the fonts can't draw would leave a blank card (ShareCard::covers):
         // the site's own card instead; an undrawable detail is left off.
-        $isSite = $meta['title'] === null || ! ShareCard::covers($meta['title']);
+        // The home page's card is the site's own: its title is for search results.
+        $isSite = $meta['title'] === null || ($meta['path'] ?? null) === '/' || ! ShareCard::covers($meta['title']);
         $detail = $isSite ? self::summarize($this->tagline, 140) : $meta['card']['detail'];
 
         return [
@@ -202,6 +216,30 @@ final class PageHead
     public static function cardHash(array $card): string
     {
         return substr(sha1(ShareCard::VERSION.json_encode($card, JSON_THROW_ON_ERROR)), 0, 12);
+    }
+
+    /**
+     * page-meta.ts listingJsonLd(): the home page names the site and its
+     * publisher; About is an AboutPage. Other listings carry none.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function listingJsonLd(string $path, string $description): ?array
+    {
+        $org = ['@type' => 'Organization', '@id' => $this->origin.'/#organization', 'name' => $this->siteName, 'url' => $this->origin.'/'];
+        $contact = SiteSetting::current()->contact_email;
+        if ($contact) {
+            $org['email'] = $contact;
+        }
+
+        return match ($path) {
+            '/' => ['@graph' => [
+                ['@type' => 'WebSite', '@id' => $this->origin.'/#website', 'name' => $this->siteName, 'url' => $this->origin.'/', 'description' => $description, 'publisher' => ['@id' => $this->origin.'/#organization'], 'inLanguage' => 'en'],
+                $org,
+            ]],
+            '/about' => ['@type' => 'AboutPage', 'name' => "About {$this->siteName}", 'url' => $this->origin.'/about', 'description' => $description, 'mainEntity' => $org],
+            default => null,
+        };
     }
 
     /** A page a guest cannot open: the site's own head, kept out of the index. */

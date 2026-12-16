@@ -64,6 +64,7 @@ class AnalyticsAdminController extends Controller
             'pages' => $top(Metrics::VIEW, 25),
             'referrers' => $top(Metrics::REFERRER, 15),
             'sources' => $top(Metrics::SOURCE, 15),
+            'visitors' => $top(Metrics::VISITOR, 10),
             'signups_by_role' => (clone $signups)->selectRaw('role, COUNT(*) as total')->groupBy('role')->orderByDesc('total')
                 ->get()->map(fn ($r) => ['key' => $r->role instanceof Role ? $r->role->value : (string) $r->role, 'count' => (int) $r->total])->all(),
             'courses' => $this->courses($metrics),

@@ -27,6 +27,10 @@ const PAGES = [
   ['teacher', '/materials/new'], ['teacher', '/courses'], ['teacher', '/courses/new'], ['teacher', '/integrations'],
   ['teacher', '/grading'], ['teacher', '/classes'], ['teacher', '/classes/4'], ['student', '/classes'],
   ['guest', '/appearance'], ['student', '/appearance'],
+  // The home page as it answers "Who's visiting?" (a third entry is the
+  // stored answer), and the site's own pages.
+  ['guest', '/', 'teacher'], ['guest', '/', 'student-k-2'], ['guest', '/', 'student-9-12'],
+  ['guest', '/about'], ['guest', '/for-teachers'], ['guest', '/for-students'], ['guest', '/for-parents'], ['guest', '/privacy'], ['guest', '/terms'],
 ];
 const list = (name, fallback) => (process.env[name] || fallback).split(',').filter(Boolean);
 const only = list('PAGES', '');
@@ -69,11 +73,14 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch();
   const failures = [];
   let runs = 0;
-  for (const width of WIDTHS) for (const palette of PALETTES) for (const layout of LAYOUTS) for (const [who, url] of PAGES) {
+  for (const width of WIDTHS) for (const palette of PALETTES) for (const layout of LAYOUTS) for (const [who, url, visitor] of PAGES) {
     if (only.length && !only.includes(url)) {
       continue;
     }
     const context = await browser.newContext({ viewport: { width, height: 900 } });
+    if (visitor) {
+      await context.addInitScript((type) => window.localStorage.setItem('24hc.visitor.v1', JSON.stringify({ type })), visitor);
+    }
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -88,7 +95,7 @@ const server = http.createServer((req, res) => {
       return result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => ({ target: n.target, html: n.html.slice(0, 200), summary: n.failureSummary })) }));
     });
     runs++;
-    const where = `${who} ${url} (${palette}, ${layout}, ${width}px)`;
+    const where = `${who}${visitor ? ` (${visitor})` : ''} ${url} (${palette}, ${layout}, ${width}px)`;
     for (const message of errors) {
       failures.push(`${where}: page error: ${message}`);
     }

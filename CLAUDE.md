@@ -145,6 +145,36 @@ the same site card, which `index.html`'s static link-preview defaults also name
 absolute on the request's own origin). The OG image URL is built on `APP_URL`
 server-side and `Env.apiBaseUrl` client-side.
 
+## Home page and site pages (SEO)
+
+A guest's home page (`page-home`) opens with a descriptive `<h1>` (the
+site name is a kicker above it), then **"Who's visiting?"**
+(`services/visitor-store.ts`): teacher or tutor, student (then a grade
+band K–2, 3–5, 6–8, 9–12), parent or guardian, just looking (`VisitorType`,
+mirrored in `@24hc/shared` `VISITOR_TYPES`). The answer lives in
+`24hc.visitor.v1` in the browser only (cleared on log out) and the API gets
+one anonymous daily count (`POST /api/analytics/visitor`, `Metrics::VISITOR`,
+same rules as page views; "Who's visiting" on `/admin/analytics`). A K–8
+student's answer brings their band's look through theme-store's weakest
+layer, `visitor` (own > assigned > page > visitor > site; guests only), and
+the page rearranges: their grade's courses first, fewer words and no sign-up
+buttons for K–8, an `audience-guide` for teachers and parents. Nothing about
+a child is asked beyond the band. Course lists come from one unpaginated
+`GET /api/library/catalog` (`CourseCatalogController`, guest rule, canonical
+paths) through `course-catalog` and `services/catalog-store.ts`.
+
+The site's own pages are `/about` (`page-about`, AboutPage JSON-LD),
+`/for-teachers|students|parents` (`page-audience`), `/privacy` and `/terms`
+(`page-legal`; every sentence describes current behaviour: change the words
+and the date when behaviour changes). They are linked from `app-footer`,
+listed in the sitemap and asked for by `page-head.lib.php`. Their titles,
+descriptions and share-card kickers, with every listing's, live in
+`services/site-pages.ts` `LISTINGS` and `PageHead::LISTINGS`, word for word
+(`HomePageTest` compares them); `/` also carries WebSite + Organization
+JSON-LD. `/admin/site` holds an optional public **contact email**
+(`site_settings.contact_email`, `contact.email` in `/api/site`), shown on
+About, Privacy and Terms; set it before relying on those pages.
+
 ## Styling contract (`apps/web`)
 
 Enforced by specs in `src/global/`. These fail CI, not review:

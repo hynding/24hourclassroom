@@ -24,6 +24,7 @@ export function normalizeSite(input: unknown): SiteConfig {
   const identity = obj(raw.identity);
   const registration = obj(raw.registration);
   const banner = obj(raw.banner);
+  const contact = obj(raw.contact);
   return {
     theme: raw.theme === undefined ? cachedTheme() : normalizeTheme(raw.theme),
     identity: { name: str(identity.name) ?? DEFAULT_SITE.identity.name, tagline: str(identity.tagline) },
@@ -35,6 +36,7 @@ export function normalizeSite(input: unknown): SiteConfig {
       enabled: typeof banner.enabled === 'boolean' ? banner.enabled : DEFAULT_SITE.banner.enabled,
       text: str(banner.text),
     },
+    contact: { email: str(contact.email) },
   };
 }
 

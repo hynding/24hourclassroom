@@ -2,6 +2,7 @@ import { Env } from '@stencil/core';
 import { GRADE_LEVELS, SUBJECTS } from '@24hc/shared';
 import type { CourseView, MaterialView, PracticeTest, PublicProfile, TestView } from '@24hc/shared';
 import { isIndexable } from './router';
+import { LISTINGS } from './site-pages';
 import { siteStore } from './site-store';
 
 /**
@@ -34,19 +35,47 @@ const JSON_LD_ID = 'page-json-ld';
 
 let current: PageMeta | null = null;
 
-/** Listing pages need no load to describe, so the reset names them. */
-const LISTING_TITLES: Record<string, string> = {
-  '/library': 'Library',
-  '/library/courses': 'Free courses',
-  '/library/tests': 'Practice tests',
-  '/library/materials': 'Study materials',
-  '/teachers': 'Teachers',
+/** Pages that need no load to describe but are not in LISTINGS (nor PageHead). */
+const APP_TITLES: Record<string, string> = {
   '/appearance': 'Appearance',
 };
 
 export function resetPageMeta(path: string): void {
-  current = { path, title: LISTING_TITLES[path], indexable: isIndexable(path) };
+  const listing = LISTINGS[path];
+  if (listing) {
+    const site = siteStore.config.identity.name;
+    const description = listing[1].replace('{site}', site);
+    current = { path, title: listing[0], description, indexable: isIndexable(path), jsonLd: listingJsonLd(path, description) ?? undefined };
+  } else {
+    current = { path, title: APP_TITLES[path], indexable: isIndexable(path) };
+  }
   applyHead();
+}
+
+/**
+ * PageHead::listingJsonLd(): the home page names the site and its
+ * publisher; About is an AboutPage. Other listings carry none.
+ */
+export function listingJsonLd(path: string, description: string): Record<string, unknown> | null {
+  const origin = window.location.origin;
+  const config = siteStore.config;
+  const name = config.identity.name;
+  const org: Record<string, unknown> = { '@type': 'Organization', '@id': `${origin}/#organization`, name, url: `${origin}/` };
+  if (config.contact?.email) {
+    org.email = config.contact.email;
+  }
+  if (path === '/') {
+    return {
+      '@graph': [
+        { '@type': 'WebSite', '@id': `${origin}/#website`, name, url: `${origin}/`, description, publisher: { '@id': `${origin}/#organization` }, inLanguage: 'en' },
+        org,
+      ],
+    };
+  }
+  if (path === '/about') {
+    return { '@type': 'AboutPage', name: `About ${name}`, url: `${origin}/about`, description, mainEntity: org };
+  }
+  return null;
 }
 
 export function setPageMeta(meta: PageMeta): void {

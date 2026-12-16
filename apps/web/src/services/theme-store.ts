@@ -70,12 +70,14 @@ export const LOOK_CACHE_KEY = '24hc.look.v1';
 /**
  * Where the look on screen comes from, strongest first: the person's own
  * pick; one set for them (a guardian's or a class's); the page's own (a
- * course); the site default.
+ * course); the one a guest's answer on the home page brings (a young
+ * student's grade band, services/visitor-store.ts); the site default.
  */
 export interface LookLayers {
   own: Palette | null;
   assigned: Palette | null;
   page: Palette | null;
+  visitor: Palette | null;
 }
 export type LookSource = keyof LookLayers | 'site';
 
@@ -83,7 +85,7 @@ const isLook = (v: unknown): v is Palette => LOOKS.some((o) => o.value === v);
 
 // Module state, not module side effects: nothing here runs at import.
 let site: SiteTheme | null = null;
-let layers: LookLayers = { own: null, assigned: null, page: null };
+let layers: LookLayers = { own: null, assigned: null, page: null, visitor: null };
 
 export function cachedLooks(): Pick<LookLayers, 'own' | 'assigned'> {
   try {
@@ -94,9 +96,11 @@ export function cachedLooks(): Pick<LookLayers, 'own' | 'assigned'> {
   }
 }
 
+const LAYER_ORDER = ['own', 'assigned', 'page', 'visitor'] as const;
+
 /** The look on screen and where it came from. */
 export function currentLook(): { look: Palette; source: LookSource } {
-  for (const source of ['own', 'assigned', 'page'] as const) {
+  for (const source of LAYER_ORDER) {
     const look = layers[source];
     if (look) return { look, source };
   }
@@ -114,7 +118,7 @@ export function lookLayers(): LookLayers {
  */
 export function setLooks(change: Partial<LookLayers>): void {
   const next = { ...layers };
-  for (const key of ['own', 'assigned', 'page'] as const) {
+  for (const key of LAYER_ORDER) {
     if (key in change) next[key] = isLook(change[key]) ? change[key]! : null;
   }
   layers = next;
@@ -160,5 +164,5 @@ export function applyTheme(input: unknown): SiteTheme {
 /** Test seam: forget the site theme and every layer. */
 export function resetLooks(): void {
   site = null;
-  layers = { own: null, assigned: null, page: null };
+  layers = { own: null, assigned: null, page: null, visitor: null };
 }

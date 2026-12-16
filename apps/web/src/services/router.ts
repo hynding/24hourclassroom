@@ -12,7 +12,21 @@ export interface ResolvedRoute {
   classId?: number;
   /** Which library segment page-library is showing. */
   kind?: 'tests' | 'materials' | 'courses';
+  /** Who page-audience speaks to. */
+  audience?: 'teacher' | 'student' | 'parent';
+  /** Which document page-legal shows. */
+  legal?: 'privacy' | 'terms';
 }
+
+/** The site's own pages: public, indexable, no id. */
+const SITE_PAGES: Record<string, ResolvedRoute> = {
+  '/about': { tag: 'page-about' },
+  '/for-teachers': { tag: 'page-audience', audience: 'teacher' },
+  '/for-students': { tag: 'page-audience', audience: 'student' },
+  '/for-parents': { tag: 'page-audience', audience: 'parent' },
+  '/privacy': { tag: 'page-legal', legal: 'privacy' },
+  '/terms': { tag: 'page-legal', legal: 'terms' },
+};
 
 const GUEST_ONLY = ['/login', '/register', '/forgot-password', '/reset-password'];
 const AUTH_ONLY = ['/profile', '/connections', '/notifications', '/tests', '/tests/new', '/tests/generate', '/materials', '/materials/new', '/courses', '/courses/new', '/integrations', '/grading', '/classes'];
@@ -127,7 +141,7 @@ function courseRoute(path: string): ResolvedRoute | null {
 
 /** Public even logged out, so exempt from the verification gate. */
 function isPublic(path: string): boolean {
-  if (path === '/appearance' || path === '/teachers' || path.startsWith(TEACHER_PREFIX) || path === '/library' || path === '/library/tests' || path === '/library/materials' || path === '/library/courses') {
+  if (path in SITE_PAGES || path === '/appearance' || path === '/teachers' || path.startsWith(TEACHER_PREFIX) || path === '/library' || path === '/library/tests' || path === '/library/materials' || path === '/library/courses') {
     return true;
   }
   // '/tests/new', '/tests/generate' and '/materials/new' parse through their
@@ -167,6 +181,9 @@ function isAuthOnly(path: string): boolean {
 }
 
 export function resolveRoute(path: string): ResolvedRoute {
+  if (path in SITE_PAGES) {
+    return { ...SITE_PAGES[path] };
+  }
   if (path === '/teachers') {
     return { tag: 'page-teachers' };
   }
@@ -281,7 +298,7 @@ export function resolveRoute(path: string): ResolvedRoute {
  * matched by path, not tag. A page that turns out to be private when it
  * loads (an author viewing their own draft) says so through page-meta.
  */
-const INDEXABLE_TAGS = ['page-teachers', 'page-teacher-profile', 'page-library-index', 'page-library', 'page-course', 'page-course-practice', 'page-test', 'page-material'];
+const INDEXABLE_TAGS = ['page-about', 'page-audience', 'page-legal', 'page-teachers', 'page-teacher-profile', 'page-library-index', 'page-library', 'page-course', 'page-course-practice', 'page-test', 'page-material'];
 
 export function isIndexable(path: string): boolean {
   if (path === '/') {

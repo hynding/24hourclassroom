@@ -13,6 +13,8 @@ export class CoursesStore {
   listCourses(page?: number) { return this.client.listCourses(page); }
   coursesLibrary(filters: LibraryFilters = {}) { return this.client.coursesLibrary(filters); }
   courseCandidates() { return this.client.courseCandidates(); }
+  /** Every public course (the home page and audience pages' lists). */
+  courseCatalog() { return this.client.courseCatalog(); }
   getCourse(id: number) { return this.client.getCourse(id); }
   createCourse(data: CourseInput) { return this.client.createCourse(data); }
   updateCourse(id: number, data: CourseInput) { return this.client.updateCourse(id, data); }

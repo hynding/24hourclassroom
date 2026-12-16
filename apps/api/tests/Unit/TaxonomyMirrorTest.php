@@ -67,13 +67,14 @@ test('the TypeScript SUBJECTS/GRADE_LEVELS const arrays exactly mirror the PHP e
     expect($tsGradeLevels)->toBe($phpGradeLevels);
 });
 
-test('the theme enums (Layout, Palette, Typeset) mirror the shared TypeScript arrays exactly, both directions', function () {
+test('the theme enums (Layout, Palette, Typeset) and VisitorType mirror the shared TypeScript arrays exactly, both directions', function () {
     $shared = file_get_contents(base_path('../../packages/shared/src/index.ts'));
 
     $pairs = [
         ['LAYOUTS', \App\Enums\Layout::class],
         ['PALETTES', \App\Enums\Palette::class],
         ['TYPESETS', \App\Enums\Typeset::class],
+        ['VISITOR_TYPES', \App\Enums\VisitorType::class],
     ];
 
     foreach ($pairs as [$constName, $enumClass]) {

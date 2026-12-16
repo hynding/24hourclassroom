@@ -15,6 +15,18 @@ jest.mock('../../services/navigate', () => ({ navigate: (path: string) => naviga
 const myAssignments = jest.fn();
 jest.mock('../../services/tests-store', () => ({ testsStore: { myAssignments: () => myAssignments() } }));
 
+const countVisitor = jest.fn();
+/** An answer from an earlier visit; newSpecPage starts each page with empty storage. */
+let earlier: string | null = null;
+jest.mock('../../services/visitor-store', () => {
+  const actual = jest.requireActual('../../services/visitor-store');
+  return {
+    ...actual,
+    countVisitor: (type: string) => countVisitor(type),
+    storedVisitor: () => earlier ?? actual.storedVisitor(),
+  };
+});
+
 import { PageHome } from './page-home';
 
 const hrefs = (page: any) => Array.from(page.root.shadowRoot.querySelectorAll('.cards a')).map((a: any) => a.getAttribute('href'));
@@ -27,31 +39,107 @@ describe('page-home', () => {
     myAssignments.mockReset().mockResolvedValue({ data: [] });
   });
 
-  it('renders the site name as the headline, with the tagline only when set', async () => {
-    const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
-    expect(page.root.shadowRoot.querySelector('h1')!.textContent).toBe('Night School');
-    expect(page.root.shadowRoot.querySelector('p.tagline')).toBeNull();
+  const root = (page: any) => page.root.shadowRoot as ShadowRoot;
+  const heroLinks = (page: any) => Array.from(root(page).querySelectorAll('.hero .actions a')).map((a: any) => a.getAttribute('href'));
+  const button = (page: any, text: string) => Array.from(root(page).querySelectorAll('.who button')).find((b: any) => b.textContent === text) as HTMLButtonElement;
 
-    config = { ...config, identity: { name: 'Night School', tagline: 'Lessons after dark' } };
-    page.win.dispatchEvent(new (page.win as any).CustomEvent('site:changed'));
-    await page.waitForChanges();
-    expect(page.root.shadowRoot.querySelector('p.tagline')!.textContent).toBe('Lessons after dark');
+  describe('a guest', () => {
+    beforeEach(() => {
+      window.localStorage.clear();
+      earlier = null;
+      countVisitor.mockReset();
+    });
+
+    it('reads what the site is: a descriptive headline under the site name, and the tagline', async () => {
+      const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
+      expect(root(page).querySelector('h1')!.textContent).toBe('Free K–12 courses, practice tests and study materials');
+      expect(root(page).querySelector('.kicker')!.textContent).toBe('Night School');
+      // No tagline set: the page's own description stands in.
+      expect(root(page).querySelector('p.tagline')!.textContent).toContain('Free full-year courses');
+
+      config = { ...config, identity: { name: 'Night School', tagline: 'Lessons after dark' } };
+      page.win.dispatchEvent(new (page.win as any).CustomEvent('site:changed'));
+      await page.waitForChanges();
+      expect(root(page).querySelector('p.tagline')!.textContent).toBe('Lessons after dark');
+    });
+
+    it('is pointed at the courses and the way in', async () => {
+      const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
+      expect(heroLinks(page)).toEqual(['/library/courses', '/register', '/login']);
+      (root(page).querySelector('.hero a[href="/library/courses"]') as HTMLAnchorElement).click();
+      expect(navigate).toHaveBeenCalledWith('/library/courses');
+    });
+
+    it('is offered sign-in instead of sign-up while registration is closed', async () => {
+      config = { ...config, registration: { open: false, message: 'Closed for the summer.' } };
+      const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
+      expect(heroLinks(page)).toEqual(['/library/courses', '/login']);
+    });
+
+    it('is asked who is visiting, and sees every audience and every grade until they answer', async () => {
+      const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
+      expect(root(page).querySelector('#who-heading')!.textContent).toBe("Who's visiting?");
+      expect(hrefs(page)).toEqual(['/for-teachers', '/for-students', '/for-parents']);
+      expect(root(page).querySelector('course-catalog')!.hasAttribute('shelf')).toBe(false);
+      expect(root(page).querySelector('audience-guide')).toBeNull();
+      expect(root(page).querySelector('.faq')).not.toBeNull();
+    });
+
+    it('becomes a teacher\'s page once they say so, remembered and counted once', async () => {
+      const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
+      button(page, 'Teacher or tutor').click();
+      await page.waitForChanges();
+
+      expect(JSON.parse(window.localStorage.getItem('24hc.visitor.v1')!)).toEqual({ type: 'teacher' });
+      expect(countVisitor).toHaveBeenCalledWith('teacher');
+      expect(root(page).querySelector('.who.answered')!.textContent).toContain('Teacher or tutor');
+      expect(root(page).querySelector('audience-guide')!.getAttribute('audience')).toBe('teacher');
+      expect(root(page).querySelector('a[href="/for-teachers"]')).not.toBeNull();
+
+      // Asking again and giving the same answer is not counted twice.
+      (root(page).querySelector('.who .link') as HTMLButtonElement).click();
+      await page.waitForChanges();
+      button(page, 'Teacher or tutor').click();
+      expect(countVisitor).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks a student their grade, then shows that grade\'s courses first in few words', async () => {
+      const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
+      button(page, 'Student').click();
+      await page.waitForChanges();
+      expect(countVisitor).not.toHaveBeenCalled();
+      button(page, 'Grades 3–5').click();
+      await page.waitForChanges();
+
+      expect(countVisitor).toHaveBeenCalledWith('student-3-5');
+      const catalog = root(page).querySelector('course-catalog')!;
+      expect(catalog.getAttribute('shelf')).toBe('3-5');
+      expect(catalog.hasAttribute('young')).toBe(true);
+      expect(root(page).querySelectorAll('course-catalog')).toHaveLength(1);
+      expect(root(page).querySelector('#mine-heading')!.textContent).toBe('Your courses');
+      // Not asked to sign up (student accounts are 13 and over).
+      expect(heroLinks(page)).toEqual(['/library/courses']);
+      // Young readers get no FAQ and no audience cards.
+      expect(root(page).querySelector('.faq')).toBeNull();
+      expect(hrefs(page)).toEqual([]);
+    });
+
+    it('starts from an answer given on an earlier visit', async () => {
+      earlier = 'student-9-12';
+      const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
+      expect(root(page).querySelector('#mine-heading')!.textContent).toBe('Courses for grades 9–12');
+      expect(root(page).querySelector('course-catalog')!.hasAttribute('young')).toBe(false);
+      expect(root(page).querySelector('.faq')).not.toBeNull();
+      expect(heroLinks(page)).toEqual(['/library/courses', '/register', '/login']);
+      expect(countVisitor).not.toHaveBeenCalled();
+    });
   });
 
-  it('points a visitor at the library, the directory and the way in', async () => {
+  it('greets a signed-in user by the site name', async () => {
+    currentUser = { id: 1, name: 'Ada', email_verified_at: '2026-01-01', role: 'teacher' };
     const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
-    expect(hrefs(page)).toEqual(['/library', '/teachers', '/register', '/login']);
-    expect(page.root.shadowRoot.querySelector('a[href="/register"]').classList.contains('primary')).toBe(true);
-
-    (page.root.shadowRoot.querySelector('a[href="/library"]') as HTMLAnchorElement).click();
-    expect(navigate).toHaveBeenCalledWith('/library');
-  });
-
-  it('offers sign-in instead of sign-up while registration is closed', async () => {
-    config = { ...config, registration: { open: false, message: 'Closed for the summer.' } };
-    const page = await newSpecPage({ components: [PageHome], html: '<page-home></page-home>' });
-    expect(hrefs(page)).toEqual(['/library', '/teachers', '/login']);
-    expect(page.root.shadowRoot.querySelector('a[href="/register"]')).toBeNull();
+    expect(root(page).querySelector('h1')!.textContent).toBe('Night School');
+    expect(root(page).querySelector('.who')).toBeNull();
   });
 
   it('gives a signed-in user shortcuts to exactly the shelves the menu allows', async () => {

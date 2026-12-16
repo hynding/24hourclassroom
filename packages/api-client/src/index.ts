@@ -16,6 +16,7 @@ import type {
   CommentTargetType,
   CommentThread,
   Connection,
+  CatalogCourse,
   CourseCandidates,
   CourseInput,
   CourseSummary,
@@ -539,6 +540,11 @@ export class ApiClient {
     if (filters.page != null && filters.page > 1) params.set('page', String(filters.page));
     const query = params.toString();
     return this.get<Paginated<CourseSummary>>(`/api/library/courses${query ? `?${query}` : ''}`);
+  }
+
+  /** Every public course at its canonical address, unpaginated (the home page's list). */
+  async courseCatalog(): Promise<{ data: CatalogCourse[] }> {
+    return this.get<{ data: CatalogCourse[] }>('/api/library/catalog');
   }
 
   async courseCandidates(): Promise<CourseCandidates> {

@@ -19,11 +19,23 @@ type Props = {
     pages: Count[];
     referrers: Count[];
     sources: Count[];
+    visitors: Count[];
     signups_by_role: Count[];
     courses: CourseRow[];
 };
 
 const fmt = (n: number) => n.toLocaleString();
+
+/** VISITOR_TYPES in packages/shared (App\Enums\VisitorType). */
+const VISITOR_LABELS: Record<string, string> = {
+    teacher: 'Teacher or tutor',
+    'student-k-2': 'Student, grades K-2',
+    'student-3-5': 'Student, grades 3-5',
+    'student-6-8': 'Student, grades 6-8',
+    'student-9-12': 'Student, grades 9-12',
+    parent: 'Parent or guardian',
+    browsing: 'Just looking',
+};
 
 function CountTable({
     title,
@@ -70,7 +82,7 @@ function CountTable({
     );
 }
 
-export default function AdminAnalytics({ days, ranges, spa_origin, totals, daily, pages, referrers, sources, signups_by_role, courses }: Props) {
+export default function AdminAnalytics({ days, ranges, spa_origin, totals, daily, pages, referrers, sources, visitors, signups_by_role, courses }: Props) {
     const peak = Math.max(1, ...daily.map((d) => d.views));
     const tiles: [string, number][] = [
         ['Page views', totals.views],
@@ -203,6 +215,14 @@ export default function AdminAnalytics({ days, ranges, spa_origin, totals, daily
                             rows={sources}
                             label="Source"
                             empty="No tagged visits in this range."
+                        />
+                        <CountTable
+                            title="Who's visiting"
+                            description="Answers to the home page's question, counted without knowing who gave them. A visitor who changes their answer is counted again."
+                            rows={visitors}
+                            label="Answer"
+                            empty="No answers in this range."
+                            render={(key) => VISITOR_LABELS[key] ?? key}
                         />
                         <CountTable
                             title="Sign-ups by role"

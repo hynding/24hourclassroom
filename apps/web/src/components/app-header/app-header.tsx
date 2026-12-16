@@ -3,6 +3,7 @@ import { AUTHOR_ROLES, CLASS_MEMBER_ROLES, CONNECTED_GRADER_ROLES, REGISTRATION_
 import type { SiteConfig, User } from '@24hc/shared';
 import { authStore } from '../../services/auth-store';
 import { setLooks } from '../../services/theme-store';
+import { setVisitor } from '../../services/visitor-store';
 import { profileStore } from '../../services/profile-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { navigate } from '../../services/navigate';
@@ -184,8 +185,10 @@ export class AppHeader {
     event.preventDefault();
     this.open = false;
     await authStore.logout();
-    // Shared school computers: the next person starts from the site's look.
-    setLooks({ own: null, assigned: null });
+    // Shared school computers: the next person starts from the site's look
+    // and is asked again who they are.
+    setLooks({ own: null, assigned: null, visitor: null });
+    setVisitor(null);
     navigate('/');
   };
 

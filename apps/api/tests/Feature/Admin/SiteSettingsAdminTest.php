@@ -79,7 +79,21 @@ test('every rule', function (array $body, string $field) {
     'file cap at least 1' => [['max_materials_per_teacher' => 0], 'max_materials_per_teacher'],
     'file cap at most 10000' => [['max_materials_per_teacher' => 10001], 'max_materials_per_teacher'],
     'file cap whole number' => [['max_materials_per_teacher' => 2.5], 'max_materials_per_teacher'],
+    'contact email is an email' => [['contact_email' => 'not an address'], 'contact_email'],
+    'contact email 191' => [['contact_email' => str_repeat('a', 180).'@example.org'], 'contact_email'],
 ]);
+
+test('the contact email is public in the site config, and blank shows none', function () {
+    $this->actingAs(siteAdmin());
+    $base = ['name' => 'Ok', 'tagline' => null, 'registration_open' => true, 'registration_message' => null, 'banner_enabled' => false, 'banner_text' => null];
+
+    $this->patch('/admin/site', $base + ['contact_email' => 'hello@example.org'])->assertRedirect()->assertSessionHasNoErrors();
+    $this->get('/admin/site')->assertInertia(fn ($page) => $page->where('site.contact_email', 'hello@example.org'));
+    $this->getJson('/api/site')->assertJsonPath('contact.email', 'hello@example.org');
+
+    $this->patch('/admin/site', $base + ['contact_email' => ''])->assertRedirect();
+    expect(SiteSetting::current()->contact_email)->toBeNull();
+});
 
 test('blank strings store null', function () {
     $this->actingAs(siteAdmin());
