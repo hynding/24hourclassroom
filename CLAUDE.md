@@ -621,8 +621,9 @@ numbers (`"2.14"` = Unit 2, Lesson 14) and their guides end with
 `Illustrative Mathematics` and `CC BY 4.0`. The IM name and logo are excluded
 from that licence: credit IM in attribution text only, never as branding.
 OpenStax is no longer usable for new courses (every book is now CC BY-NC-SA
-with a no-LLM clause). Math is written in plain Unicode (x², √, π, ≤) because
-`rich-text` renders no LaTeX and no HTML; figures are described in words.
+with a no-LLM clause). The seeded courses write math in plain Unicode (x², √,
+π, ≤), written before `rich-text` drew LaTeX (see Math in text); figures are
+described in words.
 
 Precalculus is **original writing** (no CC BY precalculus text exists: Lippman
 & Rasmussen is CC BY-SA, Stitz–Zeager NC-SA, OpenStax NC-SA with the no-LLM
@@ -1108,6 +1109,28 @@ scheduler: `php artisan analytics:prune [--days=400]` from cron or by hand.
 bumps `branch`, per course. Sign-ups are read from `users`.
 `/admin/analytics` shows the last 7, 30 or 90 days. Never add a counter
 keyed on a person.
+
+## Math in text
+
+Author text (prompts, stimuli, choices, explanations, guides) may carry LaTeX
+between `\(` and `\)` inline or `\[` and `\]` on its own line;
+`services/math.ts` and `App\Support\MathText` agree on that and must change
+together. **Dollar signs are never delimiters**: the elementary courses write
+money as $5. Temml (MIT, pinned) turns the LaTeX into a MathML *tree*, which
+`drawMath` builds with `createElementNS` through an allowlist of MathML Core
+elements and layout-only attributes (no `\href`, colour, class or style), so
+rich-text's no-HTML rule holds; the vdom never owns a formula's children
+(`mathNode` renders an empty span the service fills). Temml (~170 KB) is a
+lazy chunk: `rich-text` awaits `loadMath()` in `componentWillLoad` only when
+its text has math, and shows the source until then or when the LaTeX does not
+parse. Answer choices go through `textWithMath` (plain text unless they have
+math, then `<rich-text inline>`, which reads no `*` marks) and their inputs
+take `mathLabel` as `aria-label`, because a label's name cannot reach into a
+shadow root. A displayed formula scrolls sideways on a phone and so takes
+`tabindex=0`. Read-aloud speaks formulas as words (`speakMath`: "x squared
+plus 1"); screen readers read the MathML. The question editor previews any
+question with math and flags unclosed delimiters, and `ContentLint` fails a
+seeded item or guide with one. Fonts: `--font-math` in `tokens.css`.
 
 ## Shuffled options
 

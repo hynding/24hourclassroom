@@ -410,6 +410,9 @@ export namespace Components {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface RichText {
         /**
@@ -417,6 +420,11 @@ export namespace Components {
           * @default false
          */
         "blocks": boolean;
+        /**
+          * Math only, no marks or paragraphs, drawn in a span: for answer choices inside a label.
+          * @default false
+         */
+        "inline": boolean;
         /**
           * @default ''
          */
@@ -920,6 +928,9 @@ declare global {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface HTMLRichTextElement extends Components.RichText, HTMLStencilElement {
     }
@@ -1405,6 +1416,9 @@ declare namespace LocalJSX {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface RichText {
         /**
@@ -1412,6 +1426,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "blocks"?: boolean;
+        /**
+          * Math only, no marks or paragraphs, drawn in a span: for answer choices inside a label.
+          * @default false
+         */
+        "inline"?: boolean;
         /**
           * @default ''
          */
@@ -1547,6 +1566,7 @@ declare namespace LocalJSX {
     interface RichTextAttributes {
         "text": string;
         "blocks": boolean;
+        "inline": boolean;
     }
     interface TestQuestionEditorAttributes {
         "index": number;
@@ -1798,6 +1818,9 @@ declare module "@stencil/core" {
              * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
              * markdown subset `services/rich-text` understands. Vnodes only; see that
              * file for why there is no sanitizer.
+             * Text with math waits for the MathML converter before its first render
+             * (a page with no math never loads it); a later change that brings math
+             * loads it and redraws.
              */
             "rich-text": LocalJSX.IntrinsicElements["rich-text"] & JSXBase.HTMLAttributes<HTMLRichTextElement>;
             "test-question-editor": LocalJSX.IntrinsicElements["test-question-editor"] & JSXBase.HTMLAttributes<HTMLTestQuestionEditorElement>;

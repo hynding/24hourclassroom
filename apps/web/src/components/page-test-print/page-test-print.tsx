@@ -1,4 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
+import { textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { GRADE_LEVELS, Question, SUBJECTS, TestView } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -88,7 +89,7 @@ export class PageTestPrint {
               <div class="prompt"><rich-text text={q.prompt}></rich-text> <span class="meta">({q.points} pt{q.points === 1 ? '' : 's'})</span></div>
               {renderFigure(q.figure)}
               {q.options && (
-                <ol class="options">{q.options.map((opt) => <li>{opt}</li>)}</ol>
+                <ol class="options">{q.options.map((opt) => <li>{textWithMath(opt)}</li>)}</ol>
               )}
               {this.renderAnswerSpace(q)}
             </li>

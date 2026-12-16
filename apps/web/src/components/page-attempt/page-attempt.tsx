@@ -1,4 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
+import { textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { Attempt, AttemptQuestion, hasRole, SUPPORTER_ROLES } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -222,7 +223,7 @@ export class PageAttempt {
           const correct = optionChosen(answer, i);
           return (
             <li class={{ picked, correct }}>
-              <span class="option-text">{q.options[i]}</span>
+              <span class="option-text">{textWithMath(q.options[i])}</span>
               {picked && <span class="meta"> ({this.viewingOther() ? `${this.attempt.student.name}'s answer` : 'your answer'})</span>}
               {correct && <span class="meta"> (correct)</span>}
               {q.option_explanations[i] && <div class="rationale"><rich-text text={q.option_explanations[i]}></rich-text></div>}
