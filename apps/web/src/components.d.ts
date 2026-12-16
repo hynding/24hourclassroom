@@ -395,6 +395,35 @@ export namespace Components {
         "previousStimulus"?: string | null;
         "question": QuestionInput;
     }
+    /**
+     * A student's written steps for one question, each in a `math-input`. With
+     * `check`, every step is compared with the one before it (never with the
+     * answer, so nothing is given away) and marked equal or not. `readonly`
+     * shows the steps as math, for the review and for grading.
+     */
+    interface WorkSteps {
+        /**
+          * @default false
+         */
+        "check": boolean;
+        /**
+          * Names the question, for the step boxes' labels ("Question 3, step 2").
+          * @default 'Question'
+         */
+        "label": string;
+        /**
+          * @default false
+         */
+        "readonly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * @default []
+         */
+        "steps": MathResponse[];
+    }
 }
 export interface FlashcardDeckCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -411,6 +440,10 @@ export interface MathInputCustomEvent<T> extends CustomEvent<T> {
 export interface TestQuestionEditorCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLTestQuestionEditorElement;
+}
+export interface WorkStepsCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLWorkStepsElement;
 }
 declare global {
     /**
@@ -882,6 +915,29 @@ declare global {
         prototype: HTMLTestQuestionEditorElement;
         new (): HTMLTestQuestionEditorElement;
     };
+    interface HTMLWorkStepsElementEventMap {
+        "stepsChange": MathResponse[];
+    }
+    /**
+     * A student's written steps for one question, each in a `math-input`. With
+     * `check`, every step is compared with the one before it (never with the
+     * answer, so nothing is given away) and marked equal or not. `readonly`
+     * shows the steps as math, for the review and for grading.
+     */
+    interface HTMLWorkStepsElement extends Components.WorkSteps, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLWorkStepsElementEventMap>(type: K, listener: (this: HTMLWorkStepsElement, ev: WorkStepsCustomEvent<HTMLWorkStepsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLWorkStepsElementEventMap>(type: K, listener: (this: HTMLWorkStepsElement, ev: WorkStepsCustomEvent<HTMLWorkStepsElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLWorkStepsElement: {
+        prototype: HTMLWorkStepsElement;
+        new (): HTMLWorkStepsElement;
+    };
     interface HTMLElementTagNameMap {
         "app-banner": HTMLAppBannerElement;
         "app-footer": HTMLAppFooterElement;
@@ -934,6 +990,7 @@ declare global {
         "reading-tools": HTMLReadingToolsElement;
         "rich-text": HTMLRichTextElement;
         "test-question-editor": HTMLTestQuestionEditorElement;
+        "work-steps": HTMLWorkStepsElement;
     }
 }
 declare namespace LocalJSX {
@@ -1333,6 +1390,36 @@ declare namespace LocalJSX {
         "previousStimulus"?: string | null;
         "question"?: QuestionInput;
     }
+    /**
+     * A student's written steps for one question, each in a `math-input`. With
+     * `check`, every step is compared with the one before it (never with the
+     * answer, so nothing is given away) and marked equal or not. `readonly`
+     * shows the steps as math, for the review and for grading.
+     */
+    interface WorkSteps {
+        /**
+          * @default false
+         */
+        "check"?: boolean;
+        /**
+          * Names the question, for the step boxes' labels ("Question 3, step 2").
+          * @default 'Question'
+         */
+        "label"?: string;
+        "onStepsChange"?: (event: WorkStepsCustomEvent<MathResponse[]>) => void;
+        /**
+          * @default false
+         */
+        "readonly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * @default []
+         */
+        "steps"?: MathResponse[];
+    }
 
     interface AppHeaderAttributes {
         "orientation": 'horizontal' | 'vertical';
@@ -1436,6 +1523,12 @@ declare namespace LocalJSX {
         "previousStimulus": string | null;
         "figureUrl": string;
     }
+    interface WorkStepsAttributes {
+        "check": boolean;
+        "required": boolean;
+        "readonly": boolean;
+        "label": string;
+    }
 
     interface IntrinsicElements {
         "app-banner": AppBanner;
@@ -1489,6 +1582,7 @@ declare namespace LocalJSX {
         "reading-tools": Omit<ReadingTools, keyof ReadingToolsAttributes> & { [K in keyof ReadingTools & keyof ReadingToolsAttributes]?: ReadingTools[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `attr:${K}`]?: ReadingToolsAttributes[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `prop:${K}`]?: ReadingTools[K] };
         "rich-text": Omit<RichText, keyof RichTextAttributes> & { [K in keyof RichText & keyof RichTextAttributes]?: RichText[K] } & { [K in keyof RichText & keyof RichTextAttributes as `attr:${K}`]?: RichTextAttributes[K] } & { [K in keyof RichText & keyof RichTextAttributes as `prop:${K}`]?: RichText[K] };
         "test-question-editor": Omit<TestQuestionEditor, keyof TestQuestionEditorAttributes> & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes]?: TestQuestionEditor[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `attr:${K}`]?: TestQuestionEditorAttributes[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `prop:${K}`]?: TestQuestionEditor[K] };
+        "work-steps": Omit<WorkSteps, keyof WorkStepsAttributes> & { [K in keyof WorkSteps & keyof WorkStepsAttributes]?: WorkSteps[K] } & { [K in keyof WorkSteps & keyof WorkStepsAttributes as `attr:${K}`]?: WorkStepsAttributes[K] } & { [K in keyof WorkSteps & keyof WorkStepsAttributes as `prop:${K}`]?: WorkSteps[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -1662,6 +1756,13 @@ declare module "@stencil/core" {
              */
             "rich-text": LocalJSX.IntrinsicElements["rich-text"] & JSXBase.HTMLAttributes<HTMLRichTextElement>;
             "test-question-editor": LocalJSX.IntrinsicElements["test-question-editor"] & JSXBase.HTMLAttributes<HTMLTestQuestionEditorElement>;
+            /**
+             * A student's written steps for one question, each in a `math-input`. With
+             * `check`, every step is compared with the one before it (never with the
+             * answer, so nothing is given away) and marked equal or not. `readonly`
+             * shows the steps as math, for the review and for grading.
+             */
+            "work-steps": LocalJSX.IntrinsicElements["work-steps"] & JSXBase.HTMLAttributes<HTMLWorkStepsElement>;
         }
     }
 }

@@ -1,7 +1,7 @@
 import { Component, h, Prop, State } from '@stencil/core';
 import { answerView, textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
-import { PracticeResult, PracticeTest, Question } from '@24hc/shared';
+import { MathResponse, PracticeResult, PracticeTest, Question } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
 import { coursesStore } from '../../services/courses-store';
 import { authStore } from '../../services/auth-store';
@@ -38,6 +38,8 @@ export class PageCoursePractice {
   @State() responses: Record<number, unknown> = {};
   /** Question ids whose answer the visitor has shown. */
   @State() revealed: Record<number, boolean> = {};
+  /** Written steps, kept on the page only (practice saves nothing). */
+  @State() work: Record<number, MathResponse[]> = {};
   @State() result: PracticeResult | null = null;
   @State() notFound = false;
   @State() loadError = false;
@@ -123,6 +125,7 @@ export class PageCoursePractice {
     }
     this.responses = {};
     this.revealed = {};
+    this.work = {};
     this.result = null;
     this.error = '';
     window.scrollTo?.(0, 0);
@@ -196,6 +199,12 @@ export class PageCoursePractice {
                 : <p>Your answer: <strong>{answerView(q.type, formatResponse(q, skipped ? null : response))}</strong></p>),
               <p>{this.answerLabel(q)}: {answerView(q.type, formatAnswer(q, q.answer))}</p>,
             ]}
+        {q.rubric?.length > 0 && (
+          <div class="rubric">
+            <p>How it is marked:</p>
+            <ul>{q.rubric.map((row) => <li>{row.text} ({row.points} pt{row.points === 1 ? '' : 's'})</li>)}</ul>
+          </div>
+        )}
         {q.explanation && (
           <div class="explanation">
             {speak && <read-aloud-button text={q.explanation} label="Read the explanation aloud"></read-aloud-button>}
@@ -224,6 +233,16 @@ export class PageCoursePractice {
         </div>
         {renderFigure(q.figure)}
         {!finished && <QuestionInput question={q} value={this.responses[q.id]} order={optionOrder(q, this.seed)} speak={speak} onChange={(value) => this.setResponse(q.id, value)} />}
+        {q.work && (
+          <work-steps
+            steps={this.work[q.id] ?? []}
+            check={q.work.check}
+            required={q.work.required}
+            readonly={finished}
+            label={`Question ${index + 1}`}
+            onStepsChange={(e: CustomEvent<MathResponse[]>) => (this.work = { ...this.work, [q.id]: e.detail })}
+          ></work-steps>
+        )}
         {!finished && (
           <button type="button" class="btn reveal" aria-expanded={shown ? 'true' : 'false'} aria-controls={`key-${q.id}`} onClick={() => this.toggleReveal(q.id)}>
             {shown ? 'Hide answer' : 'Show answer'}

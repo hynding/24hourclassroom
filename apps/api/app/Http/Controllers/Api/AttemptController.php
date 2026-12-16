@@ -68,6 +68,12 @@ class AttemptController extends Controller
             }
             $attempt->answers()->updateOrCreate(['question_id' => (int) $questionId], ['response' => $response]);
         }
+        foreach ($data['work'] ?? [] as $questionId => $steps) {
+            if (! in_array((int) $questionId, $live, true)) {
+                continue;
+            }
+            $attempt->answers()->updateOrCreate(['question_id' => (int) $questionId], ['work' => $steps ?: null]);
+        }
 
         return response()->json(AttemptPayload::for($attempt->fresh()));
     }

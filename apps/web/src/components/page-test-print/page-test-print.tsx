@@ -123,7 +123,8 @@ export class PageTestPrint {
               {q.options && (
                 <ol class="options">{q.options.map((opt) => <li>{textWithMath(opt)}</li>)}</ol>
               )}
-              {this.renderAnswerSpace(q)}
+              {q.work && <p class="meta">Show your work.</p>}
+              {q.work ? <div class="answer-block">{Array.from({ length: LONG_ANSWER_RULES }, () => <div class="rule"></div>)}</div> : this.renderAnswerSpace(q)}
             </li>
           ))}
         </ol>

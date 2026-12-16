@@ -6,7 +6,8 @@ import { formatAnswer, formatResponse, isTextResponse, showsStimulus } from './q
 interface Props {
   attempt: Attempt;
   busy: boolean;
-  onGrade: (attemptId: number, answerId: number, awarded: number) => void;
+  /** `awarded` null: the ticked rubric rows set the points. */
+  onGrade: (attemptId: number, answerId: number, awarded: number | null, rubricMarks?: number[]) => void;
 }
 
 function renderResponse(q: AttemptQuestion) {
@@ -22,16 +23,38 @@ function renderResponse(q: AttemptQuestion) {
  * the form because it is what the grader marks against.
  */
 function renderGrading(attempt: Attempt, q: AttemptQuestion, busy: boolean, onGrade: Props['onGrade']) {
-  if (!MANUAL_GRADE_TYPES.includes(q.type) || !q.answer_id) {
+  if (!(q.gradable_by_hand ?? MANUAL_GRADE_TYPES.includes(q.type)) || !q.answer_id) {
     return null;
   }
+  const rubric = q.graded_answer?.rubric ?? q.rubric ?? [];
+  const marks = q.rubric_marks ?? [];
+  // Ticking a row writes the rows' total into the points box, which the
+  // grader may still change.
+  const retotal = (form: HTMLFormElement) => {
+    const boxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="rubric"]'));
+    const total = boxes.filter((b) => b.checked).reduce((sum, b) => sum + rubric[Number(b.value)].points, 0);
+    (form.querySelector('input[type="number"]') as HTMLInputElement).value = String(total);
+  };
   return (
     <div class="grading">
       <form class="grade" onSubmit={(e) => {
         e.preventDefault();
-        const input = (e.target as HTMLFormElement).querySelector('input') as HTMLInputElement;
-        onGrade(attempt.id, q.answer_id, Number(input.value));
+        const form = e.target as HTMLFormElement;
+        const input = form.querySelector('input[type="number"]') as HTMLInputElement;
+        const ticked = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="rubric"]')).filter((b) => b.checked).map((b) => Number(b.value));
+        onGrade(attempt.id, q.answer_id, input.value === '' ? null : Number(input.value), rubric.length ? ticked : undefined);
       }}>
+        {rubric.length > 0 && (
+          <fieldset class="rubric">
+            <legend>Rubric</legend>
+            {rubric.map((row, i) => (
+              <label class="inline">
+                <input type="checkbox" name="rubric" value={String(i)} checked={marks.includes(i)} onChange={(e) => retotal((e.target as HTMLInputElement).form)} />
+                {row.text} ({row.points} pt{row.points === 1 ? '' : 's'})
+              </label>
+            ))}
+          </fieldset>
+        )}
         <label>
           Points
           <input type="number" step="0.25" min="0" max={q.graded_answer?.points ?? q.points} value={q.awarded ?? ''} />
@@ -67,6 +90,7 @@ export const GradedAnswers: FunctionalComponent<Props> = ({ attempt, busy, onGra
           {showsStimulus(attempt.questions, i) && <div class="stimulus"><rich-text text={q.stimulus}></rich-text></div>}
           <div class="prompt"><rich-text text={q.prompt}></rich-text></div>
           {renderResponse(q)}
+          {(q.work || (q.steps && q.steps.length > 0)) && <work-steps readonly steps={q.steps ?? []}></work-steps>}
           <p class="meta">Expected: {answerView(q.type, formatAnswer(q, q.graded_answer?.answer ?? q.answer))} · {q.awarded ?? '—'} / {q.graded_answer?.points ?? q.points}</p>
           {renderGrading(attempt, q, busy, onGrade)}
         </li>

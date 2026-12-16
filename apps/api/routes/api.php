@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\CourseBranchController;
 use App\Http\Controllers\Api\CourseCandidatesController;
 use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\QuestionPreviewController;
+use App\Http\Controllers\Api\MathStepController;
 use App\Http\Controllers\Api\CourseLibraryController;
 use App\Http\Controllers\Api\CoursePracticeController;
 use App\Http\Controllers\Api\CoursePublishController;
@@ -225,6 +226,9 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
 // middleware passes a null user straight through -- but a DEACTIVATED session
 // must not keep the authenticated-viewer privileges the payload carries
 // (a student's name behind an accepted connection, is_following, connection).
+// Compares a student's own two steps; no question, no answer, guests too.
+Route::post('math/step', MathStepController::class)->middleware('throttle:math-step');
+
 Route::middleware(['throttle:60,1', 'active'])->group(function () {
     Route::get('teachers', TeacherDirectoryController::class);
     Route::get('users/{user}', PublicProfileController::class);

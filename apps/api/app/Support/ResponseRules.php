@@ -16,6 +16,9 @@ final class ResponseRules
     /** One math answer, either spelling. */
     public const MATH_MAX = 1000;
 
+    /** Written steps per question. */
+    public const STEPS_MAX = 30;
+
     /** @return array<string, array<int, mixed>> */
     public static function rules(): array
     {
@@ -37,6 +40,12 @@ final class ResponseRules
                     }
                 }
             }],
+            // Shown work, per question: a list of math steps.
+            'work' => ['sometimes', 'array'],
+            'work.*' => ['nullable', 'array', 'list', 'max:'.self::STEPS_MAX],
+            'work.*.*' => ['array:ascii,latex'],
+            'work.*.*.ascii' => ['nullable', 'string', 'max:'.self::MATH_MAX],
+            'work.*.*.latex' => ['nullable', 'string', 'max:'.self::MATH_MAX],
         ];
     }
 }

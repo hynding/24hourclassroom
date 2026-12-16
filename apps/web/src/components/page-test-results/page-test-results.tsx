@@ -78,11 +78,11 @@ export class PageTestResults {
     }
   }
 
-  async grade(attemptId: number, answerId: number, awarded: number) {
+  async grade(attemptId: number, answerId: number, awarded: number | null, rubricMarks?: number[]) {
     this.busy = true;
     this.error = '';
     try {
-      const attempt = await testsStore.gradeAnswer(attemptId, answerId, awarded);
+      const attempt = await testsStore.gradeAnswer(attemptId, answerId, awarded, rubricMarks);
       this.opened = { ...this.opened, [attemptId]: attempt };
       await this.load();
     } catch (e) {

@@ -201,4 +201,24 @@ describe('test-question-editor: stimulus, rationales and the new types', () => {
     cmp.removeVar('n');
     expect(cmp.question.params).toBeUndefined();
   });
+  it('turns written steps and a rubric on and off', async () => {
+    const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
+    const cmp = page.rootInstance as TestQuestionEditor;
+    cmp.question = { type: 'short_answer', prompt: 'Explain', answer: 'x', points: 2 };
+    await page.waitForChanges();
+    page.root.addEventListener('questionChange', (e: CustomEvent) => { cmp.question = e.detail; });
+
+    cmp.setWorkMode('required');
+    expect(cmp.question.work).toEqual({ required: true, check: true });
+    cmp.setStepCheck(false);
+    cmp.setWorkMode('optional');
+    expect(cmp.question.work).toEqual({ required: false, check: false });
+    cmp.setRubric([{ text: 'Sets up', points: 1 }, { text: 'Solves', points: 1 }]);
+    expect(cmp.question.rubric).toHaveLength(2);
+    await page.waitForChanges();
+    expect(page.root.shadowRoot.textContent).toContain('add up to 2 points (now 2)');
+    cmp.setWorkMode('off');
+    cmp.setRubric([]);
+    expect(cmp.question).toEqual({ type: 'short_answer', prompt: 'Explain', answer: 'x', points: 2 });
+  });
 });

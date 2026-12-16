@@ -268,7 +268,26 @@ export interface Question {
   option_explanations?: (string | null)[] | null;
   /** Randomized numbers; sent to the test's author only (everyone else gets a draw). */
   params?: QuestionParams | null;
+  /** The student writes steps; null when not. */
+  work?: QuestionWork | null;
+  /** How a grader shares out the points; sent with the answers. */
+  rubric?: RubricRow[] | null;
 }
+
+/** Shown work: `required` asks for it, `check` marks each step against the one before. */
+export interface QuestionWork {
+  required: boolean;
+  check: boolean;
+}
+
+/** One rubric row: what the answer shows, and its points (the rows add up to the question's). */
+export interface RubricRow {
+  text: string;
+  points: number;
+}
+
+/** `POST /api/math/step`: is a step equal to the one before it? */
+export type StepVerdict = 'equal' | 'different' | 'unknown';
 
 /** One random value: a range (with an optional step) or a list to pick from. */
 export type ParamVar = { min: number; max: number; step?: number } | { choices: number[] };
@@ -316,6 +335,8 @@ export interface QuestionInput {
   auto_grade?: boolean;
   explanation?: string | null;
   params?: QuestionParams | null;
+  work?: QuestionWork | null;
+  rubric?: RubricRow[] | null;
 }
 
 export interface TestSummary {
@@ -379,7 +400,13 @@ export interface AttemptQuestion extends Question {
   /** Present after submit. */
   answer_id?: number;
   awarded?: string | null;
-  graded_answer?: { answer: unknown; points: number } | null;
+  graded_answer?: { answer: unknown; points: number; rubric?: RubricRow[] } | null;
+  /** The student's written steps. */
+  steps?: MathResponse[] | null;
+  /** Rubric rows the grader ticked (indices). */
+  rubric_marks?: number[] | null;
+  /** After submit: whether a grader may set the points by hand. */
+  gradable_by_hand?: boolean;
 }
 
 export interface AttemptTestRef {

@@ -60,7 +60,7 @@ describe('page-test-results', () => {
     expect(page.root.shadowRoot.textContent).toContain('because');
 
     await cmp.grade(2, 55, 1.5);
-    expect(gradeAnswer).toHaveBeenCalledWith(2, 55, 1.5);
+    expect(gradeAnswer).toHaveBeenCalledWith(2, 55, 1.5, undefined);
   });
 
   it('shows a note, not literal undefined, when an in-progress attempt is expanded', async () => {

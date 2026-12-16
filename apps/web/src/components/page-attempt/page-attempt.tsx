@@ -1,7 +1,7 @@
 import { Component, h, Prop, State } from '@stencil/core';
 import { answerView, textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
-import { Attempt, AttemptQuestion, hasRole, SUPPORTER_ROLES } from '@24hc/shared';
+import { Attempt, AttemptQuestion, hasRole, MathResponse, SUPPORTER_ROLES } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
 import { testsStore } from '../../services/tests-store';
 import { navigate } from '../../services/navigate';
@@ -20,6 +20,8 @@ export class PageAttempt {
 
   @State() attempt: Attempt | null = null;
   @State() responses: Record<number, unknown> = {};
+  /** Written steps per question that asks for work; saved with the responses. */
+  @State() work: Record<number, MathResponse[]> = {};
   @State() notFound = false;
   @State() error = '';
   @State() busy = false;
@@ -61,6 +63,7 @@ export class PageAttempt {
       this.responses = Object.fromEntries(
         this.attempt.questions.filter((q) => q.response !== null && q.response !== undefined).map((q) => [q.id, q.response]),
       );
+      this.work = Object.fromEntries(this.attempt.questions.filter((q) => q.steps?.length).map((q) => [q.id, q.steps]));
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         this.notFound = true;
@@ -70,8 +73,17 @@ export class PageAttempt {
     }
   }
 
+  setWork(questionId: number, steps: MathResponse[]) {
+    this.work = { ...this.work, [questionId]: steps };
+    this.touch();
+  }
+
   setResponse(questionId: number, value: unknown) {
     this.responses = { ...this.responses, [questionId]: value };
+    this.touch();
+  }
+
+  private touch() {
     this.dirty = true;
     if (this.timer) {
       clearTimeout(this.timer);
@@ -113,11 +125,16 @@ export class PageAttempt {
     // token: if `this.responses` still IS `sent` when the request resolves,
     // no edit landed while it was in flight and it is safe to clear dirty.
     const sent = this.responses;
+    const sentWork = this.work;
     this.saving = true;
     this.inflight = (async () => {
       try {
-        await testsStore.saveAttempt(attempt.id, sent);
-        if (this.responses === sent) {
+        if (Object.keys(sentWork).length) {
+          await testsStore.saveAttempt(attempt.id, sent, sentWork);
+        } else {
+          await testsStore.saveAttempt(attempt.id, sent);
+        }
+        if (this.responses === sent && this.work === sentWork) {
           this.dirty = false;
         }
       } catch (e) {
@@ -189,8 +206,19 @@ export class PageAttempt {
     return this.viewingOther() ? `${this.attempt.student.name}'s answer` : 'Your answer';
   }
 
-  private renderInput(q: AttemptQuestion, speak: boolean) {
-    return <QuestionInput question={q} value={this.responses[q.id]} order={this.order(q)} speak={speak} onChange={(value) => this.setResponse(q.id, value)} />;
+  private renderInput(q: AttemptQuestion, speak: boolean, index: number) {
+    return [
+      <QuestionInput question={q} value={this.responses[q.id]} order={this.order(q)} speak={speak} onChange={(value) => this.setResponse(q.id, value)} />,
+      q.work && (
+        <work-steps
+          steps={this.work[q.id] ?? []}
+          check={q.work.check}
+          required={q.work.required}
+          label={`Question ${index + 1}`}
+          onStepsChange={(e: CustomEvent<MathResponse[]>) => this.setWork(q.id, e.detail)}
+        ></work-steps>
+      ),
+    ];
   }
 
   /** Shuffled per attempt: the same order on every reload and in the review, a new one on a retake. */
@@ -249,6 +277,20 @@ export class PageAttempt {
     ];
   }
 
+  /** The rubric the grader used, each row marked when it was given. */
+  private renderRubric(q: AttemptQuestion) {
+    const rubric = q.graded_answer?.rubric ?? q.rubric;
+    if (!rubric?.length) return null;
+    const marks = q.rubric_marks ?? [];
+    return (
+      <ul class="rubric">
+        {rubric.map((row, i) => (
+          <li>{marks.includes(i) ? '✓ ' : '○ '}{row.text} ({row.points} pt{row.points === 1 ? '' : 's'}){marks.includes(i) ? ', given' : ''}</li>
+        ))}
+      </ul>
+    );
+  }
+
   private renderReview(q: AttemptQuestion, index: number, questions: AttemptQuestion[]) {
     const answer = q.graded_answer?.answer ?? q.answer;
     const points = q.graded_answer?.points ?? q.points;
@@ -260,6 +302,8 @@ export class PageAttempt {
         <div class="prompt"><span class="num">{index + 1}.</span> <rich-text text={q.prompt}></rich-text></div>
         {renderFigure(q.figure)}
         {explained ? this.renderExplainedOptions(q, answer) : this.renderAnswerLines(q, answer)}
+        {(q.work || (q.steps && q.steps.length > 0)) && <work-steps readonly steps={q.steps ?? []}></work-steps>}
+        {this.renderRubric(q)}
         <p class="meta">{q.awarded === null || q.awarded === undefined ? 'Awaiting grading' : `${q.awarded} / ${points}`}</p>
         {q.explanation && <div class="explanation"><rich-text text={q.explanation}></rich-text></div>}
       </li>
@@ -308,7 +352,7 @@ export class PageAttempt {
                 {speak && <read-aloud-button text={questionSpeech(q, this.order(q))} label={`Read question ${i + 1} aloud`}></read-aloud-button>}
               </div>
               {renderFigure(q.figure)}
-              {this.renderInput(q, speak)}
+              {this.renderInput(q, speak, i)}
             </li>
           ))}
         </ol>
