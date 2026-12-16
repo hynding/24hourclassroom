@@ -235,27 +235,24 @@ quiz:
       answer: 3
 
     - slug: geo-u02-w10-q05
-      type: multiple_choice
+      type: proof_table
       topic_code: "2.13"
       source: "IM Geometry, Unit 2, Lesson 13"
       points: 1
       prompt: |
-        In the proof that the diagonals of parallelogram ABCD bisect each other (meeting at M), which criterion proves △ABM ≅ △CDM?
+        ABCD is a parallelogram whose diagonals AC and BD meet at M. Write a two-column proof that the diagonals bisect each other: AM = CM and BM = DM.
       options:
-        - "ASA, using two pairs of alternate interior angles and the congruent opposite sides AB and CD"
-        - "SSS, using all three sides"
-        - "HL, since the diagonals are perpendicular"
-        - "SAS, using AM ≅ CM and BM ≅ DM with the vertical angles"
-      option_explanations:
-        - |
-          Correct. ∠BAM ≅ ∠DCM and ∠ABM ≅ ∠CDM come from the parallel sides, and AB ≅ CD from the earlier theorem; the side is included.
-        - |
-          Only one pair of sides (AB and CD) is known to be congruent at this stage.
-        - |
-          The diagonals of a general parallelogram are not perpendicular, and there is no right angle.
-        - |
-          AM ≅ CM and BM ≅ DM are the conclusion of the theorem, so they cannot be used as inputs.
-      answer: 0
+        - "Given"
+        - "Definition of parallelogram"
+        - "Alternate interior angles theorem"
+        - "Opposite sides of a parallelogram are congruent"
+        - "Vertical angles are congruent"
+        - "ASA"
+        - "SAS"
+        - "Corresponding parts of congruent triangles are congruent"
+      answer: [{"statement": "ABCD is a parallelogram", "reason": "Given"}, {"statement": "AB ∥ DC", "reason": "Definition of parallelogram"}, {"statement": "∠BAM ≅ ∠DCM and ∠ABM ≅ ∠CDM", "reason": "Alternate interior angles theorem"}, {"statement": "AB ≅ CD", "reason": "Opposite sides of a parallelogram are congruent"}, {"statement": "△ABM ≅ △CDM", "reason": "ASA"}, {"statement": "AM ≅ CM and BM ≅ DM", "reason": "Corresponding parts of congruent triangles are congruent"}]
+      explanation: |
+        The key step is △ABM ≅ △CDM by ASA: the parallel sides AB and DC give two pairs of alternate interior angles (transversals AC and BD), and the included sides AB and CD are congruent. Then AM ≅ CM and BM ≅ DM as corresponding parts. Using the vertical angles at M instead of one pair of alternate interior angles gives AAS, which also works. SAS with AM ≅ CM would assume what is being proved.
 
     - slug: geo-u02-w10-q06
       type: multiple_choice
