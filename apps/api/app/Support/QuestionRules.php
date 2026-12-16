@@ -41,6 +41,10 @@ final class QuestionRules
 
     public const LONG_ANSWER_POINTS_MAX = 10;
 
+    public const RUBRIC_MAX = 10;
+
+    public const RUBRIC_TEXT_MAX = 300;
+
     /** The blank marker a fill_blank prompt must contain. */
     public const BLANK = '____';
 
@@ -65,6 +69,13 @@ final class QuestionRules
             'questions.*.auto_grade' => ['nullable', 'boolean'],
             'questions.*.explanation' => ['nullable', 'string', 'max:'.self::EXPLANATION_MAX],
             'questions.*.params' => ['nullable', 'array'],
+            'questions.*.work' => ['nullable', 'array:required,check'],
+            'questions.*.work.required' => ['sometimes', 'boolean'],
+            'questions.*.work.check' => ['sometimes', 'boolean'],
+            'questions.*.rubric' => ['nullable', 'array', 'max:'.self::RUBRIC_MAX],
+            'questions.*.rubric.*' => ['array:text,points'],
+            'questions.*.rubric.*.text' => ['required', 'string', 'max:'.self::RUBRIC_TEXT_MAX],
+            'questions.*.rubric.*.points' => ['required', 'numeric', 'gt:0', 'max:100'],
         ];
     }
 
@@ -77,6 +88,14 @@ final class QuestionRules
         $type = QuestionType::tryFrom((string) ($q['type'] ?? ''));
         if ($type === null) {
             return null; // Rule::enum already reported it.
+        }
+
+        // A rubric shares out the question's points exactly.
+        if (! empty($q['rubric']) && is_array($q['rubric'])) {
+            $sum = array_sum(array_map(fn ($r) => is_array($r) && is_numeric($r['points'] ?? null) ? (float) $r['points'] : 0, $q['rubric']));
+            if (abs($sum - (float) ($q['points'] ?? 1)) > 1e-9) {
+                return 'The rubric\'s points must add up to the question\'s points.';
+            }
         }
 
         // Randomized numbers: the params must hold, and the question must be

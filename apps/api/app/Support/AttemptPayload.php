@@ -120,11 +120,17 @@ final class AttemptPayload
                     if (is_array($row->graded_answer) && array_key_exists('answer', $row->graded_answer) && array_key_exists('points', $row->graded_answer)) {
                         $payload['answer'] = $row->graded_answer['answer'];
                         $payload['points'] = $row->graded_answer['points'];
+                        if (array_key_exists('rubric', $row->graded_answer)) {
+                            $payload['rubric'] = $row->graded_answer['rubric'];
+                        }
                     }
 
                     return $payload + [
                         'answer_id' => $row->id,
                         'response' => $row->response,
+                        'steps' => $row->work,
+                        'rubric_marks' => $row->rubric_marks,
+                        'gradable_by_hand' => $q->gradableByHand(),
                         'awarded' => $row->awarded,
                         'graded_answer' => $row->graded_answer,
                     ];
@@ -134,6 +140,7 @@ final class AttemptPayload
             $questions = $attempt->test->questions()->get()
                 ->map(fn ($q) => QuestionPayload::for(Params::instance($q, AttemptGrader::seed($attempt->id, $q->id)), withAnswers: false) + [
                     'response' => $rows->get($q->id)?->response,
+                    'steps' => $rows->get($q->id)?->work,
                 ])
                 ->values()->all();
         }

@@ -1,5 +1,5 @@
 import { Component, Event, EventEmitter, h, Prop, State } from '@stencil/core';
-import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, ParamVar, QUESTION_TYPES, QuestionInput, QuestionParams, QuestionSample, QuestionType } from '@24hc/shared';
+import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, ParamVar, QUESTION_TYPES, QuestionInput, QuestionParams, QuestionSample, QuestionType, RubricRow } from '@24hc/shared';
 import { blankQuestion } from '../../services/question-shapes';
 import { testsStore } from '../../services/tests-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
@@ -502,6 +502,67 @@ export class TestQuestionEditor {
     );
   }
 
+  /** Steps off, welcome or asked for; switching off drops the step check too. */
+  setWorkMode(mode: 'off' | 'optional' | 'required') {
+    const { work, ...rest } = this.question;
+    this.emit(mode === 'off' ? rest : { ...rest, work: { required: mode === 'required', check: work?.check ?? true } });
+  }
+
+  setStepCheck(check: boolean) {
+    const work = this.question.work;
+    if (work) this.emit({ ...this.question, work: { ...work, check } });
+  }
+
+  setRubric(rows: RubricRow[]) {
+    const { rubric, ...rest } = this.question;
+    this.emit(rows.length ? { ...rest, rubric: rows } : rest);
+  }
+
+  private renderWork() {
+    const q = this.question;
+    const mode = !q.work ? 'off' : q.work.required ? 'required' : 'optional';
+    const rubric = q.rubric ?? [];
+    const total = rubric.reduce((sum, r) => sum + (Number(r.points) || 0), 0);
+    const points = q.points ?? 1;
+    return (
+      <details class="work" open={!!q.work || rubric.length > 0}>
+        <summary>Shown work and rubric</summary>
+        <label>
+          Written steps
+          <select onInput={(e) => this.setWorkMode((e.target as HTMLSelectElement).value as 'off' | 'optional' | 'required')}>
+            <option value="off" selected={mode === 'off'}>None</option>
+            <option value="optional" selected={mode === 'optional'}>Welcome</option>
+            <option value="required" selected={mode === 'required'}>Asked for</option>
+          </select>
+        </label>
+        {q.work && (
+          <label class="inline">
+            <input type="checkbox" checked={q.work.check} onChange={(e) => this.setStepCheck((e.target as HTMLInputElement).checked)} />
+            Tell students whether each step is equal to the one before (never compared with the answer)
+          </label>
+        )}
+        <p class="hint">
+          A rubric shares out the question's points; with one, you grade the question by hand by ticking rows. Its rows must add up to {points} point{points === 1 ? '' : 's'}
+          {rubric.length > 0 && ` (now ${total})`}.
+        </p>
+        {rubric.map((row, i) => (
+          <div class="param-row">
+            <label class="param-formula">
+              Rubric row {i + 1}
+              <input type="text" maxlength={300} value={row.text} onInput={(e) => this.setRubric(rubric.map((r, j) => (j === i ? { ...r, text: (e.target as HTMLInputElement).value } : r)))} />
+            </label>
+            <label>
+              Points
+              <input type="number" step="any" min="0" value={row.points} onInput={(e) => this.setRubric(rubric.map((r, j) => (j === i ? { ...r, points: Number((e.target as HTMLInputElement).value) } : r)))} />
+            </label>
+            <button type="button" class="btn" onClick={() => this.setRubric(rubric.filter((_, j) => j !== i))} aria-label={`Remove rubric row ${i + 1}`}>Remove</button>
+          </div>
+        ))}
+        <button type="button" class="btn" disabled={rubric.length >= 10} onClick={() => this.setRubric([...rubric, { text: '', points: 1 }])}>Add a rubric row</button>
+      </details>
+    );
+  }
+
   private renderBlanks() {
     const q = this.question;
     const accepted = this.accepted();
@@ -650,6 +711,7 @@ export class TestQuestionEditor {
         {this.renderFigureField()}
         {this.renderAnswer()}
         {this.renderParams()}
+        {this.renderWork()}
         <label>
           Points
           <input type="number" min={longAnswer ? 4 : 1} max={longAnswer ? 10 : 100} value={q.points ?? 1} onInput={(e) => this.set('points', Number((e.target as HTMLInputElement).value))} />

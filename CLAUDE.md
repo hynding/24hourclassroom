@@ -1191,6 +1191,29 @@ The editor's "Random numbers" section edits them and asks
 `POST /api/questions/preview` (authors only, writes nothing) for three
 sample draws.
 
+## Shown work and rubrics
+
+A question's `work` (`{required, check}`, null = none) gives students a
+`work-steps` list of `math-input` steps under their answer (at most 30,
+`ResponseRules::STEPS_MAX`), saved with the attempt as `work` beside
+`responses` (`answers.work`; payload `steps`). With `check`, each step is
+compared with the student's own step before it, never with the key, through
+`POST /api/math/step` (`MathStepController`: equal expressions, or
+equations whose difference changes only by a nonzero factor; own
+`math-step` limiter, guests too since it reveals nothing) and marked equal
+or not. Practice keeps steps on the page only; print leaves lined space.
+
+A `rubric` (`[{text, points}]`, at most 10 rows, adding up to the question's
+points: `QuestionRules`) makes the question **hand-graded**:
+`AttemptGrader::score` returns null for it (practice says to compare), the
+grader ticks rows (`rubric_marks` on `PUT /api/attempts/{a}/answers/{x}`,
+summed by the server; typed `awarded` wins), and the review shows which
+rows were given. The rubric is snapshotted into `graded_answer` and sent
+only with answers. `Question::gradableByHand()` (the type allows it, or the
+question has work or a rubric) gates hand grading; the payload's
+`gradable_by_hand` tells the grading views. Photos of paper work and AI
+feedback are not built (open decisions in the plan).
+
 ## Shuffled options
 
 Wherever a student answers, multiple-choice and select-all options are shown

@@ -31,10 +31,11 @@ export class TestsStore {
   myAttempts() { return this.client.myAttempts(); }
   startAttempt(testId: number) { return this.client.startAttempt(testId); }
   getAttempt(id: number) { return this.client.getAttempt(id); }
-  saveAttempt(id: number, responses: Record<number, unknown>) { return this.client.saveAttempt(id, responses); }
+  saveAttempt(...args: Parameters<ApiClient['saveAttempt']>) { return this.client.saveAttempt(...args); }
+  checkStep(before: string, after: string) { return this.client.checkStep(before, after); }
   submitAttempt(id: number) { return this.client.submitAttempt(id); }
   gradingQueue(page?: number) { return this.client.gradingQueue(page); }
-  gradeAnswer(attemptId: number, answerId: number, awarded: number) { return this.client.gradeAnswer(attemptId, answerId, awarded); }
+  gradeAnswer(...args: Parameters<ApiClient['gradeAnswer']>) { return this.client.gradeAnswer(...args); }
   library(filters: LibraryFilters = {}) { return this.client.library(filters); }
   uploadFigure(file: File) { return this.client.uploadFigure(file); }
   previewQuestion(question: QuestionInput) { return this.client.previewQuestion(question); }

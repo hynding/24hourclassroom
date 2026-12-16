@@ -44,6 +44,8 @@ import type {
   PracticeTest,
   QuestionInput,
   QuestionSample,
+  MathResponse,
+  StepVerdict,
   Profile,
   PublicProfile,
   RegistrationRole,
@@ -411,8 +413,14 @@ export class ApiClient {
     return this.get<Attempt>(`/api/attempts/${id}`);
   }
 
-  async saveAttempt(id: number, responses: Record<number, unknown>): Promise<Attempt> {
-    return this.put<Attempt>(`/api/attempts/${id}`, { responses });
+  /** `work`: each question's written steps, when it asks for them. */
+  async saveAttempt(id: number, responses: Record<number, unknown>, work?: Record<number, MathResponse[]>): Promise<Attempt> {
+    return this.put<Attempt>(`/api/attempts/${id}`, work ? { responses, work } : { responses });
+  }
+
+  /** Compares two of a student's own steps (never the key). */
+  async checkStep(before: string, after: string): Promise<{ verdict: StepVerdict }> {
+    return this.post<{ verdict: StepVerdict }>('/api/math/step', { before, after });
   }
 
   async submitAttempt(id: number): Promise<Attempt> {
@@ -425,8 +433,12 @@ export class ApiClient {
     return this.get<Paginated<GradingQueueItem>>(`/api/grading${query}`);
   }
 
-  async gradeAnswer(attemptId: number, answerId: number, awarded: number): Promise<Attempt> {
-    return this.put<Attempt>(`/api/attempts/${attemptId}/answers/${answerId}`, { awarded });
+  /** Points typed, or rubric rows ticked (the server adds them up), or both (the typed points win). */
+  async gradeAnswer(attemptId: number, answerId: number, awarded: number | null, rubricMarks?: number[]): Promise<Attempt> {
+    const body: { awarded?: number; rubric_marks?: number[] } = {};
+    if (awarded !== null) body.awarded = awarded;
+    if (rubricMarks) body.rubric_marks = rubricMarks;
+    return this.put<Attempt>(`/api/attempts/${attemptId}/answers/${answerId}`, body);
   }
 
   async library(filters: LibraryFilters = {}): Promise<Paginated<TestSummary>> {

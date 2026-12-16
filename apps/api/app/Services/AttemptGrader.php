@@ -19,6 +19,10 @@ final class AttemptGrader
 {
     public static function score(Question $q, mixed $response): ?float
     {
+        // A rubric means a person grades it: its partial credit is theirs to judge.
+        if (! empty($q->rubric)) {
+            return null;
+        }
         $points = (float) $q->points;
         $answer = $q->answer;
 
@@ -195,7 +199,7 @@ final class AttemptGrader
                 $asked = Params::withValues($q, $drawn);
                 $row->forceFill([
                     'awarded' => self::score($asked, $row->response),
-                    'graded_answer' => ['answer' => $asked->answer, 'points' => $q->points],
+                    'graded_answer' => ['answer' => $asked->answer, 'points' => $q->points] + ($q->rubric ? ['rubric' => $q->rubric] : []),
                     'drawn' => $drawn,
                 ])->save();
             }

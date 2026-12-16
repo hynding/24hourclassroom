@@ -25,6 +25,8 @@ final class QuestionPayload
             'points' => $q->points,
             'partial_credit' => $q->partial_credit,
             'auto_grade' => $q->auto_grade,
+            // Whether the student writes steps (and whether each is checked).
+            'work' => $q->work,
         ];
 
         // Keys are ABSENT, not null, when the viewer may not see them -- a
@@ -36,7 +38,7 @@ final class QuestionPayload
         }
 
         return $withAnswers
-            ? $base + ['answer' => $q->answer, 'explanation' => $q->explanation, 'option_explanations' => $q->option_explanations]
+            ? $base + ['answer' => $q->answer, 'explanation' => $q->explanation, 'option_explanations' => $q->option_explanations, 'rubric' => $q->rubric]
             : $base;
     }
 }

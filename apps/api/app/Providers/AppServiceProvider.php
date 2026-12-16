@@ -99,6 +99,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('class-join', fn (Request $request) => Limit::perMinute(10)
             ->by('class-join:'.($request->user()?->id ?: $request->ip())));
 
+        // Step checks while showing work: one per finished step, a class on one IP.
+        RateLimiter::for('math-step', fn (Request $request) => Limit::perMinute(600)
+            ->by('math-step:'.($request->user()?->id ?: $request->ip())));
+
         RateLimiter::for('page-head', fn (Request $request) => Limit::perMinute(600)
             ->by('page-head:'.$request->ip()));
 

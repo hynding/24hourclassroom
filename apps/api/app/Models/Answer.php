@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Answer extends Model
 {
-    protected $fillable = ['question_id', 'response'];
+    protected $fillable = ['question_id', 'response', 'work'];
 
     protected function casts(): array
     {
@@ -15,6 +15,8 @@ class Answer extends Model
             'response' => 'json',
             'graded_answer' => 'json',
             'drawn' => 'array',
+            'work' => 'array',
+            'rubric_marks' => 'array',
             'awarded' => 'decimal:2',
         ];
     }
