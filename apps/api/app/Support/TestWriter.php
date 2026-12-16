@@ -54,6 +54,7 @@ final class TestWriter
                 'params' => ! empty($q['params']) ? $q['params'] : null,
                 'work' => ! empty($q['work']) ? ['required' => (bool) ($q['work']['required'] ?? false), 'check' => (bool) ($q['work']['check'] ?? false)] : null,
                 'rubric' => ! empty($q['rubric']) ? array_values($q['rubric']) : null,
+                'graph' => $type === QuestionType::Graph ? $q['graph'] : null,
             ];
 
             // A repeated id must not collapse two submitted rows into one: the

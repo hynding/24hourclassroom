@@ -1,4 +1,5 @@
 import type { ProofBlockRule, ProofRow, Question, QuestionType } from '@24hc/shared';
+import { formatGraph } from './graph';
 import { assertNever } from './assert-never';
 
 /**
@@ -108,6 +109,8 @@ export function formatResponse(q: Question, value: unknown): string {
       return proofSteps(q, value);
     case 'proof_table':
       return proofRows(value);
+    case 'graph':
+      return formatGraph(q.graph, value);
     case 'short_answer':
     case 'fill_blank':
     case 'long_answer':
@@ -136,6 +139,8 @@ export function formatAnswer(q: Question, answer: unknown): string {
       return proofSteps(q, proofOrder(answer));
     case 'proof_table':
       return proofRows(answer);
+    case 'graph':
+      return formatGraph(q.graph, answer);
     case 'fill_blank':
       return Array.isArray(answer) ? answer.map(String).join(' / ') : String(answer);
     case 'short_answer':
@@ -165,6 +170,8 @@ export function keyFor(q: Question, answer: unknown): string {
       return optionLetters(proofOrder(answer));
     case 'proof_table':
       return proofRows(answer);
+    case 'graph':
+      return formatGraph(q.graph, answer);
     case 'fill_blank':
       return Array.isArray(answer) ? String(answer[0] ?? '') : String(answer);
     case 'short_answer':
@@ -184,6 +191,7 @@ export function isTextResponse(type: QuestionType): boolean {
     case 'proof_table':
       return true;
     case 'proof_order':
+    case 'graph':
     case 'multiple_choice':
     case 'multi_select':
     case 'true_false':

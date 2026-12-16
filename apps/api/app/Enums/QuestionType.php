@@ -14,6 +14,7 @@ enum QuestionType: string
     case Expression = 'expression';
     case ProofOrder = 'proof_order';
     case ProofTable = 'proof_table';
+    case Graph = 'graph';
 
     /** Types whose `options` array is required (all others must omit it). */
     public function hasOptions(): bool
@@ -21,7 +22,7 @@ enum QuestionType: string
         return match ($this) {
             // Proof blocks (statements to order) and a proof table's reason bank.
             self::MultipleChoice, self::MultiSelect, self::ProofOrder, self::ProofTable => true,
-            self::TrueFalse, self::ShortAnswer, self::Numeric, self::FillBlank, self::LongAnswer, self::Expression => false,
+            self::TrueFalse, self::ShortAnswer, self::Numeric, self::FillBlank, self::LongAnswer, self::Expression, self::Graph => false,
         };
     }
 
@@ -46,8 +47,9 @@ enum QuestionType: string
             // false "wrong" (an answer outside the sampled domain, say).
             // ProofOrder: graded against its order rules, but a teacher may
             // accept a valid order the rules did not foresee. ProofTable is
-            // only ever graded by hand.
-            self::ShortAnswer, self::LongAnswer, self::FillBlank, self::Expression, self::ProofOrder, self::ProofTable => true,
+            // only ever graded by hand. Graph: a teacher may accept a
+            // plot the key did not foresee.
+            self::ShortAnswer, self::LongAnswer, self::FillBlank, self::Expression, self::ProofOrder, self::ProofTable, self::Graph => true,
             self::MultipleChoice, self::MultiSelect, self::TrueFalse, self::Numeric => false,
         };
     }

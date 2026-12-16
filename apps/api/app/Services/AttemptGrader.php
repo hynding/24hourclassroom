@@ -6,6 +6,7 @@ use App\Enums\QuestionType;
 use App\Models\Attempt;
 use App\Models\Question;
 use App\Support\Math\Equivalence;
+use App\Support\Math\Graph;
 use App\Support\Math\MathExpr;
 use App\Support\Math\MathParseError;
 use App\Support\Math\Params;
@@ -35,6 +36,7 @@ final class AttemptGrader
             QuestionType::Expression => Equivalence::matches((array) $q->answer, $response) ? $points : 0.0,
             QuestionType::ProofOrder => self::scoreProofOrder($q, $response),
             QuestionType::ProofTable => null,
+            QuestionType::Graph => Graph::matches((array) $q->graph, $answer, $response) ? $points : 0.0,
             QuestionType::ShortAnswer, QuestionType::LongAnswer => null,
         };
     }

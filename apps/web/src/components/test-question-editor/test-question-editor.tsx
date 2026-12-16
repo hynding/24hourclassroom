@@ -1,5 +1,5 @@
 import { Component, Event, EventEmitter, h, Prop, State } from '@stencil/core';
-import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, ParamVar, ProofBlockRule, ProofRow, QUESTION_TYPES, QuestionInput, QuestionParams, QuestionSample, QuestionType, RubricRow } from '@24hc/shared';
+import { BLANK_MARKER, EXPRESSION_FORMS, GRAPH_KINDS, GraphConfig, GraphKind, GraphPoint, NumberLineMark, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, ParamVar, ProofBlockRule, ProofRow, QUESTION_TYPES, QuestionInput, QuestionParams, QuestionSample, QuestionType, RubricRow } from '@24hc/shared';
 import { blankQuestion } from '../../services/question-shapes';
 import { testsStore } from '../../services/tests-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
@@ -744,6 +744,74 @@ export class TestQuestionEditor {
     );
   }
 
+  private graphConfig(): GraphConfig {
+    return this.question.graph ?? { kind: 'points', x: [-10, 10], y: [-10, 10], step: 1 };
+  }
+
+  /** A new window or kind clears the key, which may no longer fit it. */
+  setGraph(patch: Partial<GraphConfig>) {
+    const current = this.graphConfig();
+    const next: GraphConfig = { ...current, ...patch };
+    if (next.kind === 'number_line') {
+      delete next.y;
+    } else if (!next.y) {
+      next.y = [-10, 10];
+    }
+    const keepAnswer = next.kind === current.kind && patch.x === undefined && patch.y === undefined && patch.step === undefined;
+    this.emit({ ...this.question, graph: next, answer: keepAnswer ? this.question.answer : [] });
+  }
+
+  private setRange(axis: 'x' | 'y', at: 0 | 1, raw: string) {
+    const v = Number(raw);
+    if (raw.trim() === '' || !Number.isFinite(v)) return;
+    const range = [...(this.graphConfig()[axis] ?? [-10, 10])] as [number, number];
+    range[at] = v;
+    this.setGraph({ [axis]: range });
+  }
+
+  private renderGraph() {
+    const g = this.graphConfig();
+    const range = (axis: 'x' | 'y') => {
+      const r = g[axis] ?? [-10, 10];
+      return [
+        <label>
+          {axis} from
+          <input type="number" class="range" value={r[0]} onChange={(e) => this.setRange(axis, 0, (e.target as HTMLInputElement).value)} />
+        </label>,
+        <label>
+          {axis} to
+          <input type="number" class="range" value={r[1]} onChange={(e) => this.setRange(axis, 1, (e.target as HTMLInputElement).value)} />
+        </label>,
+      ];
+    };
+    return (
+      <fieldset class="graph-settings">
+        <legend>Graph</legend>
+        <div class="numeric">
+          <label>
+            Students plot
+            <select onInput={(e) => this.setGraph({ kind: (e.target as HTMLSelectElement).value as GraphKind })}>
+              {GRAPH_KINDS.map((k) => <option value={k.value} selected={k.value === g.kind}>{k.label}</option>)}
+            </select>
+          </label>
+          {range('x')}
+          {g.kind !== 'number_line' && range('y')}
+          <label>
+            Step
+            <input type="number" class="range" min="0" step="any" value={g.step ?? 1} onChange={(e) => { const v = Number((e.target as HTMLInputElement).value); if (v > 0) this.setGraph({ step: v }); }} />
+          </label>
+        </div>
+        <p class="hint">At most 40 steps across an axis. Plot the right answer below: it is the key.</p>
+        <graph-input
+          graph={g}
+          label="Correct answer"
+          value={Array.isArray(this.question.answer) ? (this.question.answer as GraphPoint[] | NumberLineMark[]) : null}
+          onGraphChange={(e: CustomEvent<GraphPoint[] | NumberLineMark[]>) => this.set('answer', e.detail)}
+        ></graph-input>
+      </fieldset>
+    );
+  }
+
   private renderAnswer() {
     const q = this.question;
     switch (q.type) {
@@ -805,6 +873,8 @@ export class TestQuestionEditor {
         return this.renderProofOrder();
       case 'proof_table':
         return this.renderProofTable();
+      case 'graph':
+        return this.renderGraph();
       case 'long_answer':
         return (
           <label>

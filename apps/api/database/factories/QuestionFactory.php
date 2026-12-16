@@ -66,6 +66,21 @@ class QuestionFactory extends Factory
         ]);
     }
 
+    public function graph(string $kind = 'points'): static
+    {
+        return $this->state(fn () => match ($kind) {
+            'number_line' => ['type' => 'graph', 'prompt' => 'Graph x > -1.', 'options' => null,
+                'graph' => ['kind' => 'number_line', 'x' => [-5, 5], 'step' => 1],
+                'answer' => [['from' => -1, 'to' => null, 'from_closed' => false, 'to_closed' => false]]],
+            'line' => ['type' => 'graph', 'prompt' => 'Graph y = 2x + 1.', 'options' => null,
+                'graph' => ['kind' => 'line', 'x' => [-5, 5], 'y' => [-5, 5], 'step' => 1],
+                'answer' => [[0, 1], [1, 3]]],
+            default => ['type' => 'graph', 'prompt' => 'Plot (2, 3) and (-1, 4).', 'options' => null,
+                'graph' => ['kind' => 'points', 'x' => [-5, 5], 'y' => [-5, 5], 'step' => 1],
+                'answer' => [[2, 3], [-1, 4]]],
+        });
+    }
+
     public function expression(array $answer = ['kind' => 'expression', 'value' => '2x + 6']): static
     {
         return $this->state(fn () => ['type' => 'expression', 'prompt' => 'Expand \\(2(x + 3)\\).', 'options' => null, 'answer' => $answer]);

@@ -89,6 +89,8 @@ export class PageTestPrint {
           </table>
         );
       }
+      case 'graph':
+        return <graph-input graph={q.graph} blank label={`Question ${q.position + 1}`}></graph-input>;
       default:
         return assertNever(q.type, 'question type');
     }

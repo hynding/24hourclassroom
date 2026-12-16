@@ -160,3 +160,16 @@ describe('proof answers', () => {
     expect(isTextResponse('proof_table')).toBe(true);
   });
 });
+
+describe('graph answers', () => {
+  it('reads points, a line and number-line marks', () => {
+    const pts = asQuestion({ type: 'graph', graph: { kind: 'points', x: [-5, 5], y: [-5, 5] }, answer: [[2, 3], [-1, 4]] });
+    expect(formatAnswer(pts, pts.answer)).toBe('(2, 3), (−1, 4)');
+    expect(formatResponse(pts, [])).toBe('(nothing plotted)');
+    const line = asQuestion({ type: 'graph', graph: { kind: 'line', x: [-5, 5], y: [-5, 5] }, answer: [[0, 1], [1, 3]] });
+    expect(keyFor(line, line.answer)).toBe('the line through (0, 1) and (1, 3)');
+    const nl = asQuestion({ type: 'graph', graph: { kind: 'number_line', x: [-5, 5] }, answer: [{ from: null, to: 1, from_closed: false, to_closed: false }, { from: 3, to: 3, from_closed: true, to_closed: true }] });
+    expect(formatAnswer(nl, nl.answer)).toBe('(−∞, 1) and {3}');
+    expect(isTextResponse('graph')).toBe(false);
+  });
+});

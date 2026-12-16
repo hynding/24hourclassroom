@@ -113,7 +113,7 @@ test('the draft schema states the same length limits as QuestionRules', function
 test('the hand-grading allowlist is the written types, expression and proof blocks (a teacher may overrule the checker) and the proof table', function () {
     // Which of these the grader leaves null is bound in AttemptGraderTest.
     expect(array_values(array_map(fn ($t) => $t->value, array_filter(QuestionType::cases(), fn ($t) => $t->allowsManualGrade()))))
-        ->toBe(['short_answer', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table']);
+        ->toBe(['short_answer', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table', 'graph']);
 });
 
 test('the generation prompt rules name every type in the right options list and the long-answer points range', function () {

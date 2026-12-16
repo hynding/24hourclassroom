@@ -29,7 +29,8 @@ final class ResponseRules
                     $fail('A written response may be at most '.self::MAX.' characters.');
                 }
                 // A proof table: rows of {statement, reason}.
-                if (is_array($value) && array_is_list($value) && $value !== [] && is_array($value[0])) {
+                if (is_array($value) && array_is_list($value) && $value !== [] && is_array($value[0])
+                    && (array_key_exists('statement', $value[0]) || array_key_exists('reason', $value[0]))) {
                     if (count($value) > 20) {
                         $fail('A proof may have at most 20 rows.');
                     }
@@ -37,6 +38,24 @@ final class ResponseRules
                         if (! is_array($row) || array_diff(array_keys($row), ['statement', 'reason']) !== []
                             || array_filter($row, fn ($v) => ! is_string($v) && $v !== null || is_string($v) && mb_strlen($v) > 500) !== []) {
                             $fail('Each proof row holds a statement and a reason of at most 500 characters.');
+                            break;
+                        }
+                    }
+                }
+                // A graph: points [x, y] or number-line marks; the window is
+                // checked when grading.
+                if (is_array($value) && array_is_list($value) && $value !== [] && is_array($value[0])
+                    && (array_is_list($value[0]) || array_key_exists('from', $value[0]))) {
+                    if (count($value) > 10) {
+                        $fail('A graph answer holds at most 10 points or marks.');
+                    }
+                    foreach ($value as $item) {
+                        $ok = is_array($item) && (array_is_list($item)
+                            ? count($item) === 2 && array_filter($item, fn ($v) => ! is_int($v) && ! is_float($v)) === []
+                            : array_diff(array_keys($item), ['from', 'to', 'from_closed', 'to_closed']) === []
+                                && array_filter($item, fn ($v) => $v !== null && ! is_int($v) && ! is_float($v) && ! is_bool($v)) === []);
+                        if (! $ok) {
+                            $fail('Each graph point is [x, y] and each mark {from, to, from_closed, to_closed}.');
                             break;
                         }
                     }

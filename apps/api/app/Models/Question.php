@@ -13,7 +13,7 @@ class Question extends Model
     /** @use HasFactory<\Database\Factories\QuestionFactory> */
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['position', 'type', 'prompt', 'stimulus', 'figure_id', 'figure_alt', 'options', 'option_explanations', 'answer', 'points', 'partial_credit', 'auto_grade', 'explanation', 'slug', 'params', 'work', 'rubric'];
+    protected $fillable = ['position', 'type', 'prompt', 'stimulus', 'figure_id', 'figure_alt', 'options', 'option_explanations', 'answer', 'points', 'partial_credit', 'auto_grade', 'explanation', 'slug', 'params', 'work', 'rubric', 'graph'];
 
     protected function casts(): array
     {
@@ -26,6 +26,7 @@ class Question extends Model
             'params' => 'array',
             'work' => 'array',
             'rubric' => 'array',
+            'graph' => 'array',
             'points' => 'integer',
             'partial_credit' => 'boolean',
             'auto_grade' => 'boolean',

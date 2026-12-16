@@ -207,6 +207,24 @@ final class QuestionShapes
                 ],
                 'invalid_reason' => 'A model proof row needs a reason as well as a statement.',
             ],
+            QuestionType::Graph->value => [
+                'options' => 'Omit.',
+                'answer' => 'The plot a right answer makes. points: a list of 1 to 10 [x, y]; line: two different points on it [[x, y], [x, y]] (any two points on that line are right); number_line: 1 to 5 marks {from, to, from_closed, to_closed}, with null for an end that runs off the line and from = to (both closed) for a single point.',
+                'extras' => 'Required graph: {kind: points|line|number_line, x: [min, max], y: [min, max] (points and line only), step (default 1)}; every value is a multiple of step inside the window, at most 40 steps per axis.',
+                'valid' => [
+                    'type' => 'graph',
+                    'prompt' => 'Graph \\(x \\ge 2\\) on the number line.',
+                    'graph' => ['kind' => 'number_line', 'x' => [-5, 5], 'step' => 1],
+                    'answer' => [['from' => 2, 'to' => null, 'from_closed' => true, 'to_closed' => false]],
+                ],
+                'invalid' => [
+                    'type' => 'graph',
+                    'prompt' => 'Graph the line \\(y = 2x + 1\\).',
+                    'graph' => ['kind' => 'line', 'x' => [-5, 5], 'y' => [-5, 5]],
+                    'answer' => [[0, 1], [0, 1]],
+                ],
+                'invalid_reason' => 'A line needs two different points.',
+            ],
         ];
     }
 

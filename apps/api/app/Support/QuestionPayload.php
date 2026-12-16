@@ -27,6 +27,8 @@ final class QuestionPayload
             'auto_grade' => $q->auto_grade,
             // Whether the student writes steps (and whether each is checked).
             'work' => $q->work,
+            // The grid or number line a graph question is plotted on.
+            'graph' => $q->graph,
         ];
 
         // Keys are ABSENT, not null, when the viewer may not see them -- a
