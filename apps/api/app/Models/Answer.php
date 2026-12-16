@@ -14,6 +14,7 @@ class Answer extends Model
         return [
             'response' => 'json',
             'graded_answer' => 'json',
+            'drawn' => 'array',
             'awarded' => 'decimal:2',
         ];
     }

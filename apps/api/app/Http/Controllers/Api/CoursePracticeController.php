@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Test;
 use App\Services\AttemptGrader;
 use App\Support\CourseAccess;
+use App\Support\Math\Params;
 use App\Support\Metrics;
 use App\Support\ResponseRules;
 use App\Support\Slugs;
@@ -31,7 +32,7 @@ class CoursePracticeController extends Controller
         CourseAccess::assertPractice($request->user(), $course, $test);
         $course->loadMissing('author');
 
-        return response()->json(TestPayload::for($test, withAnswers: true) + [
+        return response()->json(TestPayload::for($test, withAnswers: true, seed: self::seed($request)) + [
             'course' => [
                 'id' => $course->id,
                 'title' => $course->title,
@@ -62,7 +63,10 @@ class CoursePracticeController extends Controller
         $ungraded = 0;
         $marked = 0;
         $results = [];
+        $seed = self::seed($request);
         foreach ($test->questions()->get() as $question) {
+            // The same numbers the run was shown (the client sends its seed back).
+            $question = Params::instance($question, "{$seed}-q{$question->id}");
             $awarded = AttemptGrader::score($question, $responses[$question->id] ?? null);
             $max += $question->points;
             if ($awarded === null) {
@@ -86,5 +90,18 @@ class CoursePracticeController extends Controller
             'results' => $results,
             'progress' => $row ? StudyProgress::testPayload($row) : null,
         ]);
+    }
+
+    /**
+     * A practice run's randomized numbers come from a seed the page picks
+     * per run (`?seed=` on show, `seed` on check), so "Try again" can mean
+     * new numbers. Practice answers are public anyway, so the client
+     * choosing it gives nothing away.
+     */
+    private static function seed(Request $request): string
+    {
+        $seed = $request->input('seed', $request->query('seed'));
+
+        return 'practice-'.(is_string($seed) && preg_match('/^[A-Za-z0-9-]{1,40}$/', $seed) ? $seed : '0');
     }
 }

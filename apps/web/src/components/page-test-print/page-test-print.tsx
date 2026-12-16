@@ -10,6 +10,9 @@ import { keyFor, showsStimulus } from '../../services/question-format';
 
 const LONG_ANSWER_RULES = 8;
 
+/** Print versions of a test with randomized numbers: each its own fixed draw. */
+const PRINT_VERSIONS = ['A', 'B', 'C', 'D'];
+
 @Component({ tag: 'page-test-print', styleUrl: 'page-test-print.css', shadow: true })
 export class PageTestPrint {
   @Prop() testId?: number;
@@ -17,14 +20,23 @@ export class PageTestPrint {
   @State() test: TestView | null = null;
   @State() notFound = false;
   @State() error = false;
+  /** Set when the test has randomized numbers: which version is on the page. */
+  @State() version: string | null = null;
 
   async componentWillLoad() {
     if (!this.testId) {
       this.notFound = true;
       return;
     }
+    const asked = new URLSearchParams(window.location.search).get('version');
     try {
-      this.test = await testsStore.getTest(this.testId);
+      const test = await testsStore.getTest(this.testId);
+      // The author's own view keeps `{a}` as written; a paper needs numbers.
+      if (test.questions.some((q) => q.params)) {
+        await this.showVersion(PRINT_VERSIONS.includes(asked ?? '') ? asked : 'A');
+      } else {
+        this.test = test;
+      }
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         this.notFound = true;
@@ -32,6 +44,14 @@ export class PageTestPrint {
         this.error = true;
       }
     }
+  }
+
+  async showVersion(version: string) {
+    this.test = await testsStore.getTest(this.testId, version);
+    this.version = version;
+    const url = new URL(window.location.href);
+    url.searchParams.set('version', version);
+    window.history?.replaceState?.(window.history.state, '', url.pathname + url.search);
   }
 
   /** The server strips answers for non-authors, so this flag alone reveals nothing. */
@@ -78,7 +98,18 @@ export class PageTestPrint {
     return (
       <article>
         <header>
-          <h1>{t.title}</h1>
+          <h1>{t.title}{this.version && <span class="version"> · Version {this.version}</span>}</h1>
+          {this.version && (
+            <p class="no-print versions">
+              <label>
+                Version{' '}
+                <select onInput={(e) => void this.showVersion((e.target as HTMLSelectElement).value).catch(() => (this.error = true))}>
+                  {PRINT_VERSIONS.map((v) => <option value={v} selected={v === this.version}>{v}</option>)}
+                </select>
+              </label>{' '}
+              Each version draws its own numbers for the questions with random numbers; its answer key matches.
+            </p>
+          )}
           <p class="meta">{this.label(SUBJECTS, t.subject)} · {this.label(GRADE_LEVELS, t.grade_level)} · {t.author.name}</p>
           <p class="name-line">Name: ______________________________ Date: ______________</p>
           {t.description && <p class="instructions">{t.description}</p>}

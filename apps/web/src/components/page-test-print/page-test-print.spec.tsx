@@ -103,4 +103,16 @@ describe('page-test-print', () => {
     expect(items[1].textContent).toBe('A model answer.');
     expect(items[2].textContent).toBe('ATP');
   });
+  it('prints a version of a test with random numbers, version A unless the address names one', async () => {
+    const written = { ...test, questions: [{ id: 12, position: 0, type: 'numeric', prompt: 'What is {a} times {b}?', options: null, points: 1, partial_credit: false, params: { vars: { a: { min: 2, max: 9 } } } }] };
+    const drawn = (n: number) => ({ ...test, questions: [{ id: 12, position: 0, type: 'numeric', prompt: `What is ${n} times 3?`, options: null, points: 1, partial_credit: false }] });
+    getTest.mockReset();
+    getTest.mockImplementation((_id: number, version?: string) => Promise.resolve(version ? drawn(version === 'C' ? 7 : 4) : written));
+    const page = await newSpecPage({ components: [PageTestPrint, RichText], html: '<page-test-print test-id="5"></page-test-print>', url: 'http://testing.stenciljs.com/tests/5/print?version=C' });
+    await page.waitForChanges();
+    expect(getTest).toHaveBeenLastCalledWith(5, 'C');
+    expect(deepText(page.root.shadowRoot)).toContain('Version C');
+    expect(deepText(page.root.shadowRoot)).toContain('What is 7 times 3?');
+    expect(deepText(page.root.shadowRoot)).not.toContain('{a}');
+  });
 });

@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\ConnectionController;
 use App\Http\Controllers\Api\CourseBranchController;
 use App\Http\Controllers\Api\CourseCandidatesController;
 use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\QuestionPreviewController;
 use App\Http\Controllers\Api\CourseLibraryController;
 use App\Http\Controllers\Api\CoursePracticeController;
 use App\Http\Controllers\Api\CoursePublishController;
@@ -114,6 +115,7 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
 
     Route::get('tests', [TestController::class, 'index']);
     Route::post('tests', [TestController::class, 'store']);
+    Route::post('questions/preview', QuestionPreviewController::class);
     Route::put('tests/{test}', [TestController::class, 'update']);
     Route::delete('tests/{test}', [TestController::class, 'destroy']);
     Route::post('tests/{test}/publish', [TestPublishController::class, 'publish']);

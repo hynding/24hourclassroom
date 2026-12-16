@@ -7,7 +7,12 @@ use App\Models\Question;
 final class QuestionPayload
 {
     /** @return array<string, mixed> */
-    public static function for(Question $q, bool $withAnswers): array
+    /**
+     * `$withParams` (the author only) adds the question's randomized-number
+     * settings; everyone else gets a question already drawn by the caller
+     * (Params::instance), so `{a}` never reaches a student.
+     */
+    public static function for(Question $q, bool $withAnswers, bool $withParams = false): array
     {
         $base = [
             'id' => $q->id,
@@ -26,6 +31,10 @@ final class QuestionPayload
         // null would still announce that there is something to hide. The
         // per-option rationales are answer-revealing (each says whether its
         // option is the right one), so they travel with the answer.
+        if ($withParams) {
+            $base['params'] = $q->params;
+        }
+
         return $withAnswers
             ? $base + ['answer' => $q->answer, 'explanation' => $q->explanation, 'option_explanations' => $q->option_explanations]
             : $base;

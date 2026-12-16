@@ -13,7 +13,7 @@ class Question extends Model
     /** @use HasFactory<\Database\Factories\QuestionFactory> */
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['position', 'type', 'prompt', 'stimulus', 'figure_id', 'figure_alt', 'options', 'option_explanations', 'answer', 'points', 'partial_credit', 'auto_grade', 'explanation', 'slug'];
+    protected $fillable = ['position', 'type', 'prompt', 'stimulus', 'figure_id', 'figure_alt', 'options', 'option_explanations', 'answer', 'points', 'partial_credit', 'auto_grade', 'explanation', 'slug', 'params'];
 
     protected function casts(): array
     {
@@ -23,6 +23,7 @@ class Question extends Model
             'option_explanations' => 'array',
             // `json`, not `array`: the answer is a scalar for most types.
             'answer' => 'json',
+            'params' => 'array',
             'points' => 'integer',
             'partial_credit' => 'boolean',
             'auto_grade' => 'boolean',

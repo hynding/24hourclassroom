@@ -41,6 +41,8 @@ import type {
   Gradebook,
   MaterialProgress,
   PracticeTest,
+  QuestionInput,
+  QuestionSample,
   Profile,
   PublicProfile,
   RegistrationRole,
@@ -318,8 +320,14 @@ export class ApiClient {
     return this.post<Test>('/api/tests', data);
   }
 
-  async getTest(id: number): Promise<TestView> {
-    return this.get<TestView>(`/api/tests/${id}`);
+  /** `version` (a capital letter) asks the author's print version: randomized numbers drawn the same way every time. */
+  async getTest(id: number, version?: string): Promise<TestView> {
+    return this.get<TestView>(`/api/tests/${id}${version ? `?version=${encodeURIComponent(version)}` : ''}`);
+  }
+
+  /** Three sample draws of a question with randomized numbers (authors only; saves nothing). */
+  async previewQuestion(question: QuestionInput): Promise<{ samples: QuestionSample[] }> {
+    return this.post<{ samples: QuestionSample[] }>('/api/questions/preview', { questions: [question] });
   }
 
   async updateTest(id: number, data: TestInput): Promise<Test> {
@@ -581,13 +589,14 @@ export class ApiClient {
     return this.post<CourseView>(`/api/courses/${id}/branch`);
   }
 
-  async getPracticeTest(courseId: number, testId: number): Promise<PracticeTest> {
-    return this.get<PracticeTest>(`/api/courses/${courseId}/tests/${testId}`);
+  /** `seed` picks the run's randomized numbers; pass the same one to checkPractice. */
+  async getPracticeTest(courseId: number, testId: number, seed?: string): Promise<PracticeTest> {
+    return this.get<PracticeTest>(`/api/courses/${courseId}/tests/${testId}${seed ? `?seed=${encodeURIComponent(seed)}` : ''}`);
   }
 
   /** Grades the run; stores nothing but a signed-in learner's own progress. */
-  async checkPractice(courseId: number, testId: number, responses: Record<number, unknown>): Promise<PracticeResult> {
-    return this.post<PracticeResult>(`/api/courses/${courseId}/tests/${testId}/check`, { responses });
+  async checkPractice(courseId: number, testId: number, responses: Record<number, unknown>, seed?: string): Promise<PracticeResult> {
+    return this.post<PracticeResult>(`/api/courses/${courseId}/tests/${testId}/check`, seed ? { responses, seed } : { responses });
   }
   /** The author's scores for one test, as a table. */
   async testGradebook(testId: number): Promise<Gradebook> {
