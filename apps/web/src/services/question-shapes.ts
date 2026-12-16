@@ -35,6 +35,8 @@ export function blankQuestion(type: QuestionType, from: Partial<QuestionInput> =
       return { ...base, options: ['', ''], answer: [{ block: 0, after: [] }, { block: 1, after: [0] }], partial_credit: false };
     case 'proof_table':
       return { ...base, options: ['Given', ''], answer: [{ statement: '', reason: 'Given' }] };
+    case 'graph':
+      return { ...base, graph: { kind: 'points', x: [-10, 10], y: [-10, 10], step: 1 }, answer: [] };
     case 'long_answer': {
       const inRange = base.points >= LONG_ANSWER_POINTS.min && base.points <= LONG_ANSWER_POINTS.max;
       return { ...base, answer: '', points: inRange ? base.points : LONG_ANSWER_POINTS.default };

@@ -176,7 +176,8 @@ export type QuestionType =
   | 'long_answer'
   | 'expression'
   | 'proof_order'
-  | 'proof_table';
+  | 'proof_table'
+  | 'graph';
 
 export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'multiple_choice', label: 'Multiple choice' },
@@ -189,13 +190,14 @@ export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'expression', label: 'Math expression' },
   { value: 'proof_order', label: 'Proof blocks' },
   { value: 'proof_table', label: 'Two-column proof' },
+  { value: 'graph', label: 'Graph' },
 ];
 
 /** The marker a `fill_blank` prompt must contain; the attempt view replaces it with an input. */
 export const BLANK_MARKER = '____';
 
 /** Types a teacher may grade by hand. Mirrors QuestionType::allowsManualGrade(). */
-export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table'];
+export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table', 'graph'];
 
 /** Types whose `options` are required (QuestionType::hasOptions). */
 export const OPTION_TYPES: QuestionType[] = ['multiple_choice', 'multi_select', 'proof_order', 'proof_table'];
@@ -207,6 +209,33 @@ export const OPTION_TYPES: QuestionType[] = ['multiple_choice', 'multi_select', 
 export interface ProofBlockRule {
   block: number;
   after: number[];
+}
+
+/** What a graph question plots (App\\Support\\Math\\Graph::KINDS). */
+export type GraphKind = 'points' | 'line' | 'number_line';
+export const GRAPH_KINDS: TaxonomyOption<GraphKind>[] = [
+  { value: 'points', label: 'Points on a grid' },
+  { value: 'line', label: 'A line on a grid' },
+  { value: 'number_line', label: 'A number line' },
+];
+
+/** A graph question's window, sent to students: every value is a multiple of `step` inside it. */
+export interface GraphConfig {
+  kind: GraphKind;
+  x: [number, number];
+  /** Grids only. */
+  y?: [number, number];
+  step?: number;
+}
+
+export type GraphPoint = [number, number];
+
+/** A number-line mark: an end of null runs off the line (an arrow); from = to is a dot. */
+export interface NumberLineMark {
+  from: number | null;
+  to: number | null;
+  from_closed: boolean;
+  to_closed: boolean;
 }
 
 /** One row of a two-column proof: the model proof's, or a student's. */
@@ -292,6 +321,8 @@ export interface Question {
   params?: QuestionParams | null;
   /** The student writes steps; null when not. */
   work?: QuestionWork | null;
+  /** Graph questions: the grid or number line. */
+  graph?: GraphConfig | null;
   /** How a grader shares out the points; sent with the answers. */
   rubric?: RubricRow[] | null;
 }
@@ -358,6 +389,8 @@ export interface QuestionInput {
   explanation?: string | null;
   params?: QuestionParams | null;
   work?: QuestionWork | null;
+  /** Graph questions: the grid or number line. */
+  graph?: GraphConfig | null;
   rubric?: RubricRow[] | null;
 }
 

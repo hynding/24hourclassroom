@@ -124,7 +124,7 @@ test('Visibility and QuestionType mirror the shared package in both directions',
     }
 
     expect(array_column(QuestionType::cases(), 'value'))->toBe([
-        'multiple_choice', 'multi_select', 'true_false', 'short_answer', 'numeric', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table',
+        'multiple_choice', 'multi_select', 'true_false', 'short_answer', 'numeric', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table', 'graph',
     ]);
     expect(array_column(Visibility::cases(), 'value'))->toBe(['private', 'public']);
 });
@@ -226,9 +226,9 @@ test('the generation limits in config/generation.php mirror the shared literals'
     expect(config('generation.max_questions'))->toBe(30);
 });
 
-test('expression answer kinds and forms mirror the shared package', function () {
+test('expression answer kinds, forms and graph kinds mirror the shared package', function () {
     $shared = file_get_contents(base_path('../../packages/shared/src/index.ts'));
-    foreach (['EXPRESSION_KINDS' => \App\Support\Math\Equivalence::KINDS, 'EXPRESSION_FORMS' => \App\Support\Math\Equivalence::FORMS] as $const => $php) {
+    foreach (['EXPRESSION_KINDS' => \App\Support\Math\Equivalence::KINDS, 'EXPRESSION_FORMS' => \App\Support\Math\Equivalence::FORMS, 'GRAPH_KINDS' => \App\Support\Math\Graph::KINDS] as $const => $php) {
         expect(preg_match('/export const '.$const.':.*?\];/s', $shared, $m))->toBe(1, "$const not found in packages/shared");
         preg_match_all('/value:\s*[\'"]([^\'"]+)[\'"]/', $m[0], $found);
         expect($found[1])->toBe($php);

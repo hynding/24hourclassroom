@@ -5,9 +5,9 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { CommentTargetType, Layout, MathResponse, Palette, ProofRow, QuestionInput } from "@24hc/shared";
+import { CommentTargetType, GraphConfig, GraphPoint, Layout, MathResponse, NumberLineMark, Palette, ProofRow, QuestionInput } from "@24hc/shared";
 import { Flashcard } from "./services/flashcards";
-export { CommentTargetType, Layout, MathResponse, Palette, ProofRow, QuestionInput } from "@24hc/shared";
+export { CommentTargetType, GraphConfig, GraphPoint, Layout, MathResponse, NumberLineMark, Palette, ProofRow, QuestionInput } from "@24hc/shared";
 export { Flashcard } from "./services/flashcards";
 export namespace Components {
     /**
@@ -118,6 +118,34 @@ export namespace Components {
           * @default false
          */
         "speak": boolean;
+    }
+    /**
+     * A coordinate grid or number line drawn as our own SVG. A click or tap on
+     * the drawing plots (snapped to the step) or removes what is there; every
+     * plot can also be made with the form controls under it, so keyboard and
+     * screen-reader users never need the drawing. Emits `graphChange` with
+     * points `[[x, y], ...]` or number-line marks.
+     */
+    interface GraphInput {
+        /**
+          * Print: the empty drawing only.
+          * @default false
+         */
+        "blank": boolean;
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        "graph": GraphConfig;
+        /**
+          * Names the drawing and its controls ("Question 3").
+          * @default 'Graph'
+         */
+        "label": string;
+        /**
+          * @default null
+         */
+        "value": GraphPoint[] | NumberLineMark[] | null;
     }
     /**
      * A labelled choice of look, grouped by grade band, with "none" first.
@@ -479,6 +507,10 @@ export interface FlashcardDeckCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLFlashcardDeckElement;
 }
+export interface GraphInputCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLGraphInputElement;
+}
 export interface LookSelectCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLLookSelectElement;
@@ -588,6 +620,30 @@ declare global {
     var HTMLFlashcardDeckElement: {
         prototype: HTMLFlashcardDeckElement;
         new (): HTMLFlashcardDeckElement;
+    };
+    interface HTMLGraphInputElementEventMap {
+        "graphChange": GraphPoint[] | NumberLineMark[];
+    }
+    /**
+     * A coordinate grid or number line drawn as our own SVG. A click or tap on
+     * the drawing plots (snapped to the step) or removes what is there; every
+     * plot can also be made with the form controls under it, so keyboard and
+     * screen-reader users never need the drawing. Emits `graphChange` with
+     * points `[[x, y], ...]` or number-line marks.
+     */
+    interface HTMLGraphInputElement extends Components.GraphInput, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLGraphInputElementEventMap>(type: K, listener: (this: HTMLGraphInputElement, ev: GraphInputCustomEvent<HTMLGraphInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLGraphInputElementEventMap>(type: K, listener: (this: HTMLGraphInputElement, ev: GraphInputCustomEvent<HTMLGraphInputElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLGraphInputElement: {
+        prototype: HTMLGraphInputElement;
+        new (): HTMLGraphInputElement;
     };
     interface HTMLLookSelectElementEventMap {
         "lookChange": Palette | null;
@@ -1050,6 +1106,7 @@ declare global {
         "app-root": HTMLAppRootElement;
         "comment-thread": HTMLCommentThreadElement;
         "flashcard-deck": HTMLFlashcardDeckElement;
+        "graph-input": HTMLGraphInputElement;
         "look-select": HTMLLookSelectElement;
         "math-input": HTMLMathInputElement;
         "page-appearance": HTMLPageAppearanceElement;
@@ -1210,6 +1267,35 @@ declare namespace LocalJSX {
           * @default false
          */
         "speak"?: boolean;
+    }
+    /**
+     * A coordinate grid or number line drawn as our own SVG. A click or tap on
+     * the drawing plots (snapped to the step) or removes what is there; every
+     * plot can also be made with the form controls under it, so keyboard and
+     * screen-reader users never need the drawing. Emits `graphChange` with
+     * points `[[x, y], ...]` or number-line marks.
+     */
+    interface GraphInput {
+        /**
+          * Print: the empty drawing only.
+          * @default false
+         */
+        "blank"?: boolean;
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "graph"?: GraphConfig;
+        /**
+          * Names the drawing and its controls ("Question 3").
+          * @default 'Graph'
+         */
+        "label"?: string;
+        "onGraphChange"?: (event: GraphInputCustomEvent<GraphPoint[] | NumberLineMark[]>) => void;
+        /**
+          * @default null
+         */
+        "value"?: GraphPoint[] | NumberLineMark[] | null;
     }
     /**
      * A labelled choice of look, grouped by grade band, with "none" first.
@@ -1599,6 +1685,11 @@ declare namespace LocalJSX {
         "flipped": boolean;
         "speak": boolean;
     }
+    interface GraphInputAttributes {
+        "disabled": boolean;
+        "blank": boolean;
+        "label": string;
+    }
     interface LookSelectAttributes {
         "value": Palette | null;
         "label": string;
@@ -1703,6 +1794,7 @@ declare namespace LocalJSX {
         "app-root": AppRoot;
         "comment-thread": Omit<CommentThread, keyof CommentThreadAttributes> & { [K in keyof CommentThread & keyof CommentThreadAttributes]?: CommentThread[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `attr:${K}`]?: CommentThreadAttributes[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `prop:${K}`]?: CommentThread[K] } & OneOf<"targetType", CommentThread["targetType"], CommentThreadAttributes["targetType"]> & OneOf<"targetId", CommentThread["targetId"], CommentThreadAttributes["targetId"]>;
         "flashcard-deck": Omit<FlashcardDeck, keyof FlashcardDeckAttributes> & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes]?: FlashcardDeck[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `attr:${K}`]?: FlashcardDeckAttributes[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `prop:${K}`]?: FlashcardDeck[K] };
+        "graph-input": Omit<GraphInput, keyof GraphInputAttributes> & { [K in keyof GraphInput & keyof GraphInputAttributes]?: GraphInput[K] } & { [K in keyof GraphInput & keyof GraphInputAttributes as `attr:${K}`]?: GraphInputAttributes[K] } & { [K in keyof GraphInput & keyof GraphInputAttributes as `prop:${K}`]?: GraphInput[K] };
         "look-select": Omit<LookSelect, keyof LookSelectAttributes> & { [K in keyof LookSelect & keyof LookSelectAttributes]?: LookSelect[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `attr:${K}`]?: LookSelectAttributes[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `prop:${K}`]?: LookSelect[K] };
         "math-input": Omit<MathInput, keyof MathInputAttributes> & { [K in keyof MathInput & keyof MathInputAttributes]?: MathInput[K] } & { [K in keyof MathInput & keyof MathInputAttributes as `attr:${K}`]?: MathInputAttributes[K] } & { [K in keyof MathInput & keyof MathInputAttributes as `prop:${K}`]?: MathInput[K] };
         "page-appearance": PageAppearance;
@@ -1795,6 +1887,14 @@ declare module "@stencil/core" {
              * for the page to save. Without it nothing is remembered.
              */
             "flashcard-deck": LocalJSX.IntrinsicElements["flashcard-deck"] & JSXBase.HTMLAttributes<HTMLFlashcardDeckElement>;
+            /**
+             * A coordinate grid or number line drawn as our own SVG. A click or tap on
+             * the drawing plots (snapped to the step) or removes what is there; every
+             * plot can also be made with the form controls under it, so keyboard and
+             * screen-reader users never need the drawing. Emits `graphChange` with
+             * points `[[x, y], ...]` or number-line marks.
+             */
+            "graph-input": LocalJSX.IntrinsicElements["graph-input"] & JSXBase.HTMLAttributes<HTMLGraphInputElement>;
             /**
              * A labelled choice of look, grouped by grade band, with "none" first.
              * Used wherever someone chooses a look for others: a course, a class, a

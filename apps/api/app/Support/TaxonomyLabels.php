@@ -62,6 +62,7 @@ final class TaxonomyLabels
             ['value' => 'expression', 'label' => 'Math expression'],
             ['value' => 'proof_order', 'label' => 'Proof blocks'],
             ['value' => 'proof_table', 'label' => 'Two-column proof'],
+            ['value' => 'graph', 'label' => 'Graph'],
         ];
     }
 }

@@ -211,6 +211,22 @@ describe('test-question-editor: stimulus, rationales and the new types', () => {
     expect(emitted[2].answer).toHaveLength(2);
   });
 
+  it('sets a graph window and kind, clearing a key that may no longer fit', async () => {
+    const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
+    const cmp = page.rootInstance as TestQuestionEditor;
+    cmp.question = { type: 'graph', prompt: 'Plot', graph: { kind: 'points', x: [-10, 10], y: [-10, 10], step: 1 }, answer: [[1, 1]], points: 1 } as any;
+    await page.waitForChanges();
+    expect(page.root.shadowRoot.querySelector('graph-input')).not.toBeNull();
+    const emitted: any[] = [];
+    page.root.addEventListener('questionChange', (e: CustomEvent) => emitted.push(e.detail));
+    cmp.setGraph({ kind: 'number_line' });
+    expect(emitted[0].graph).toEqual({ kind: 'number_line', x: [-10, 10], step: 1 });
+    expect(emitted[0].answer).toEqual([]);
+    cmp.question = { ...emitted[0], answer: [{ from: 1, to: 1, from_closed: true, to_closed: true }] };
+    cmp.setGraph({ kind: 'line' });
+    expect(emitted[1].graph.y).toEqual([-10, 10]);
+  });
+
   it('adds, renames and removes random values, and switches a number answer to a formula', async () => {
     const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
     const cmp = page.rootInstance as TestQuestionEditor;

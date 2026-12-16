@@ -1,6 +1,6 @@
 import { FunctionalComponent, h } from '@stencil/core';
 import { mathLabel, textWithMath } from './rich-text';
-import type { MathResponse, ProofRow, Question } from '@24hc/shared';
+import type { GraphPoint, MathResponse, NumberLineMark, ProofRow, Question } from '@24hc/shared';
 import { assertNever } from './assert-never';
 import { choiceLetter } from './read-aloud';
 
@@ -83,6 +83,8 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       return <proof-builder blocks={q.options ?? []} order={shown} value={Array.isArray(value) ? (value as number[]) : []} onProofChange={(e: CustomEvent<number[]>) => onChange(e.detail)}></proof-builder>;
     case 'proof_table':
       return <proof-table-input name={`q-${q.id}`} reasons={q.options ?? []} value={Array.isArray(value) ? (value as ProofRow[]) : null} onProofChange={(e: CustomEvent<ProofRow[]>) => onChange(e.detail)}></proof-table-input>;
+    case 'graph':
+      return <graph-input graph={q.graph} label="Your answer" value={Array.isArray(value) ? (value as GraphPoint[] | NumberLineMark[]) : null} onGraphChange={(e: CustomEvent<GraphPoint[] | NumberLineMark[]>) => onChange(e.detail)}></graph-input>;
     default:
       return assertNever(q.type, 'question type');
   }

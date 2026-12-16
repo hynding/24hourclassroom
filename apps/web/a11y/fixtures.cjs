@@ -5,7 +5,7 @@ const student = { id: 9, name: 'Ada', email: 'ada@example.com', email_verified_a
 const day = (o) => { const d = new Date(); d.setDate(d.getDate() + o); return d.toISOString().slice(0, 10) + 'T00:00:00.000000Z'; };
 const test = {
   id: 9, title: 'AP Biology · Week 01 · Quiz · Water', description: 'Five questions on water.', subject: 'science', grade_level: '9-12', visibility: 'public',
-  published_at: '2026-09-01', comments_enabled: true, copied_from_id: null, question_count: 8, author, created_at: '', updated_at: '',
+  published_at: '2026-09-01', comments_enabled: true, copied_from_id: null, question_count: 10, author, created_at: '', updated_at: '',
   questions: [
     { id: 10, position: 0, type: 'multiple_choice', prompt: 'Which organelle makes ATP?', stimulus: null, options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Golgi'], points: 2, partial_credit: false, auto_grade: true, answer: 1, explanation: 'Makes ATP.', option_explanations: ['Holds DNA.', 'Right.', 'Makes protein.', 'Packages.'] },
     { id: 11, position: 1, type: 'true_false', prompt: 'Cells divide.', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, answer: true, explanation: null },
@@ -14,6 +14,8 @@ const test = {
     { id: 15, position: 5, type: 'numeric', prompt: 'What is half of 3? A fraction is fine.', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, answer: { value: 1.5, tolerance: 0 }, explanation: null },
     { id: 16, position: 6, type: 'proof_order', prompt: 'Put the proof that \\(\\angle 1 = \\angle 3\\) in order.', stimulus: null, options: ['\\(\\angle 1\\) and \\(\\angle 2\\) are a linear pair (given)', '\\(\\angle 1 + \\angle 2 = 180^\\circ\\) (linear pairs are supplementary)', '\\(\\angle 2 + \\angle 3 = 180^\\circ\\) (linear pairs are supplementary)', '\\(\\angle 1 = \\angle 3\\) (subtraction)', '\\(\\angle 1 = \\angle 2\\) (vertical angles)'], points: 4, partial_credit: true, auto_grade: true, answer: [{ block: 0, after: [] }, { block: 1, after: [0] }, { block: 2, after: [0] }, { block: 3, after: [1, 2] }], explanation: null },
     { id: 17, position: 7, type: 'proof_table', prompt: 'M is the midpoint of AB. Prove AM = MB.', stimulus: null, options: ['Given', 'Definition of midpoint'], points: 2, partial_credit: false, auto_grade: true, answer: [{ statement: 'M is the midpoint of AB', reason: 'Given' }, { statement: 'AM = MB', reason: 'Definition of midpoint' }], explanation: null },
+    { id: 18, position: 8, type: 'graph', prompt: 'Graph the line \\(y = 2x + 1\\).', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, graph: { kind: 'line', x: [-5, 5], y: [-5, 5], step: 1 }, answer: [[0, 1], [1, 3]], explanation: null },
+    { id: 19, position: 9, type: 'graph', prompt: 'Graph \\(x \\ge 2\\).', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, graph: { kind: 'number_line', x: [-5, 5], step: 1 }, answer: [{ from: 2, to: null, from_closed: true, to_closed: false }], explanation: null },
     { id: 12, position: 2, type: 'short_answer', prompt: 'Why is water polar?', stimulus: null, options: null, points: 3, partial_credit: false, auto_grade: true, answer: 'Electronegativity.', explanation: null, rubric: [{ text: 'Names electronegativity', points: 2 }, { text: 'Says oxygen pulls electrons', points: 1 }] },
   ],
 };

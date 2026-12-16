@@ -1239,6 +1239,32 @@ Two question types for proofs (`QuestionType::ProofOrder`/`ProofTable`,
   their own allowed); always hand-graded (`score` returns null); print
   draws an empty two-column table with the reason bank above it.
 
+## Graphs
+
+A `graph` question (`QuestionType::Graph`, "Graph") is answered by
+plotting. Its `questions.graph` (`GraphConfig`, sent to students) is
+`{kind, x: [min, max], y?: [min, max], step?}`, `kind` one of `points`,
+`line`, `number_line` (`GRAPH_KINDS`, mirrored from
+`App\Support\Math\Graph::KINDS`); every value is a multiple of `step`
+(default 1) inside the window, at most 40 steps an axis. The `answer` has
+the shape of a right response: points `[[x, y], ...]` (1–10, any order),
+a line's two points (any two different points on the same line are
+right), or number-line marks `[{from, to, from_closed, to_closed}]`
+(1–5, any order; a null end is an arrow, `from = to` closed is a dot).
+`Graph::matches` grades exactly (no partial credit); a teacher may
+overrule by hand. No random numbers on graph questions yet.
+
+Students plot in `graph-input`, our own SVG (no chart library): a click or
+tap snaps to the step and plots or removes, and everything can also be
+done with the form controls under it (typed x and y with "Plot point";
+per mark, each end's closed dot, open dot or arrow and its value), so the
+drawing is never the only way. The SVG is `role="img"` with the plot read
+out (`formatGraph` in `services/graph.ts`, the same words as
+`Graph::format`). It sits on `--color-figure-surface` and draws with the
+fixed `--color-figure-ink`/`-line`/`-accent` from `tokens.css`, since
+figures are light in every palette. Print draws the empty window
+(`blank`); the editor plots the key in the same component.
+
 ## Shuffled options
 
 Wherever a student answers, multiple-choice and select-all options are shown

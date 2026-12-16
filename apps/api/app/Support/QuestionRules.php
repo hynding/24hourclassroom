@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\QuestionType;
 use App\Support\Math\Equivalence;
 use App\Support\Math\MathExpr;
+use App\Support\Math\Graph;
 use App\Support\Math\Params;
 use Illuminate\Validation\Rule;
 
@@ -72,6 +73,7 @@ final class QuestionRules
             'questions.*.work' => ['nullable', 'array:required,check'],
             'questions.*.work.required' => ['sometimes', 'boolean'],
             'questions.*.work.check' => ['sometimes', 'boolean'],
+            'questions.*.graph' => ['nullable', 'array'],
             'questions.*.rubric' => ['nullable', 'array', 'max:'.self::RUBRIC_MAX],
             'questions.*.rubric.*' => ['array:text,points'],
             'questions.*.rubric.*.text' => ['required', 'string', 'max:'.self::RUBRIC_TEXT_MAX],
@@ -96,6 +98,18 @@ final class QuestionRules
             if (abs($sum - (float) ($q['points'] ?? 1)) > 1e-9) {
                 return 'The rubric\'s points must add up to the question\'s points.';
             }
+        }
+
+        // A graph question carries its window; no other type does.
+        if ($type === QuestionType::Graph) {
+            if ($error = Graph::configError($q['graph'] ?? null)) {
+                return $error;
+            }
+            if (! empty($q['params'])) {
+                return 'Random numbers do not apply to graph questions yet.';
+            }
+        } elseif (! empty($q['graph'])) {
+            return 'Only graph questions take a graph setting.';
         }
 
         // Randomized numbers: the params must hold, and the question must be
@@ -206,6 +220,7 @@ final class QuestionRules
             QuestionType::Expression => self::expressionError($answer),
             QuestionType::ProofOrder => self::proofOrderError($answer, $count),
             QuestionType::ProofTable => self::proofTableError($answer),
+            QuestionType::Graph => Graph::answerError($q['graph'], $answer),
             QuestionType::FillBlank => (
                 is_array($answer)
                 && $answer !== []

@@ -76,7 +76,11 @@ final class TestDraftSchema
                                 'description' => 'Optional, multiple_choice and multi_select only: one entry per option, in order, saying why it is right or wrong.',
                             ],
                             'answer' => [
-                                'description' => 'Shape depends on `type`: an option index, a list of distinct indices, a boolean, a non-empty string, {value, tolerance}, (fill_blank) a list of accepted strings, (expression) {kind, value, vars?, domain?, form?, tolerance?}, (proof_order) a list of {block, after} over the options, or (proof_table) a model proof as a list of {statement, reason}.',
+                                'description' => 'Shape depends on `type`: an option index, a list of distinct indices, a boolean, a non-empty string, {value, tolerance}, (fill_blank) a list of accepted strings, (expression) {kind, value, vars?, domain?, form?, tolerance?}, (proof_order) a list of {block, after} over the options, (proof_table) a model proof as a list of {statement, reason}, or (graph) the plot: points [[x, y], ...], a line\'s two points, or number-line marks [{from, to, from_closed, to_closed}].',
+                            ],
+                            'graph' => [
+                                'type' => ['object', 'null'],
+                                'description' => 'graph only: {kind: points|line|number_line, x: [min, max], y: [min, max] (not for number_line), step} with at most 40 steps per axis.',
                             ],
                             'points' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100],
                             'partial_credit' => [
