@@ -118,3 +118,21 @@ describe('question-format', () => {
     });
   });
 });
+
+describe('expression answers', () => {
+  const q = asQuestion({ type: 'expression', answer: { kind: 'expression', value: '2x + 6', latex: '2x+6' } });
+
+  it('shows a response as LaTeX math when the keyboard sent it, else as typed', () => {
+    expect(formatResponse(q, { ascii: '2(x+3)', latex: '2\\left(x+3\\right)' })).toBe('\\(2\\left(x+3\\right)\\)');
+    expect(formatResponse(q, { ascii: '2(x+3)' })).toBe('2(x+3)');
+  });
+
+  it('shows the key from its LaTeX', () => {
+    expect(formatAnswer(q, q.answer)).toBe('\\(2x+6\\)');
+    expect(keyFor(q, q.answer)).toBe('\\(2x+6\\)');
+  });
+
+  it('is not a free-text response', () => {
+    expect(isTextResponse('expression')).toBe(false);
+  });
+});

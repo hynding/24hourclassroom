@@ -5,9 +5,9 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { CommentTargetType, Layout, Palette, QuestionInput } from "@24hc/shared";
+import { CommentTargetType, Layout, MathResponse, Palette, QuestionInput } from "@24hc/shared";
 import { Flashcard } from "./services/flashcards";
-export { CommentTargetType, Layout, Palette, QuestionInput } from "@24hc/shared";
+export { CommentTargetType, Layout, MathResponse, Palette, QuestionInput } from "@24hc/shared";
 export { Flashcard } from "./services/flashcards";
 export namespace Components {
     /**
@@ -143,6 +143,29 @@ export namespace Components {
           * @default null
          */
         "value": Palette | null;
+    }
+    /**
+     * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+     * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+     * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+     * what views draw back. Until MathLive loads, or if it cannot, a plain text
+     * box takes the same answer typed as 2(x+3) or sqrt(x).
+     */
+    interface MathInput {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * The control's accessible name (the visible prompt is elsewhere).
+          * @default 'Your answer'
+         */
+        "label": string;
+        /**
+          * The current answer: the keyboard's object, or text typed before it loaded.
+          * @default null
+         */
+        "value": MathResponse | string | null;
     }
     /**
      * Anyone picks their own look here. Choosing one repaints the whole page
@@ -381,6 +404,10 @@ export interface LookSelectCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLLookSelectElement;
 }
+export interface MathInputCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMathInputElement;
+}
 export interface TestQuestionEditorCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLTestQuestionEditorElement;
@@ -492,6 +519,30 @@ declare global {
     var HTMLLookSelectElement: {
         prototype: HTMLLookSelectElement;
         new (): HTMLLookSelectElement;
+    };
+    interface HTMLMathInputElementEventMap {
+        "mathChange": MathResponse;
+    }
+    /**
+     * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+     * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+     * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+     * what views draw back. Until MathLive loads, or if it cannot, a plain text
+     * box takes the same answer typed as 2(x+3) or sqrt(x).
+     */
+    interface HTMLMathInputElement extends Components.MathInput, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMathInputElementEventMap>(type: K, listener: (this: HTMLMathInputElement, ev: MathInputCustomEvent<HTMLMathInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMathInputElementEventMap>(type: K, listener: (this: HTMLMathInputElement, ev: MathInputCustomEvent<HTMLMathInputElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLMathInputElement: {
+        prototype: HTMLMathInputElement;
+        new (): HTMLMathInputElement;
     };
     /**
      * Anyone picks their own look here. Choosing one repaints the whole page
@@ -840,6 +891,7 @@ declare global {
         "comment-thread": HTMLCommentThreadElement;
         "flashcard-deck": HTMLFlashcardDeckElement;
         "look-select": HTMLLookSelectElement;
+        "math-input": HTMLMathInputElement;
         "page-appearance": HTMLPageAppearanceElement;
         "page-attempt": HTMLPageAttemptElement;
         "page-class": HTMLPageClassElement;
@@ -1021,6 +1073,30 @@ declare namespace LocalJSX {
           * @default null
          */
         "value"?: Palette | null;
+    }
+    /**
+     * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+     * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+     * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+     * what views draw back. Until MathLive loads, or if it cannot, a plain text
+     * box takes the same answer typed as 2(x+3) or sqrt(x).
+     */
+    interface MathInput {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * The control's accessible name (the visible prompt is elsewhere).
+          * @default 'Your answer'
+         */
+        "label"?: string;
+        "onMathChange"?: (event: MathInputCustomEvent<MathResponse>) => void;
+        /**
+          * The current answer: the keyboard's object, or text typed before it loaded.
+          * @default null
+         */
+        "value"?: MathResponse | string | null;
     }
     /**
      * Anyone picks their own look here. Choosing one repaints the whole page
@@ -1285,6 +1361,11 @@ declare namespace LocalJSX {
         "hint": string;
         "disabled": boolean;
     }
+    interface MathInputAttributes {
+        "value": MathResponse | string | null;
+        "label": string;
+        "disabled": boolean;
+    }
     interface PageAttemptAttributes {
         "attemptId": number;
     }
@@ -1365,6 +1446,7 @@ declare namespace LocalJSX {
         "comment-thread": Omit<CommentThread, keyof CommentThreadAttributes> & { [K in keyof CommentThread & keyof CommentThreadAttributes]?: CommentThread[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `attr:${K}`]?: CommentThreadAttributes[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `prop:${K}`]?: CommentThread[K] } & OneOf<"targetType", CommentThread["targetType"], CommentThreadAttributes["targetType"]> & OneOf<"targetId", CommentThread["targetId"], CommentThreadAttributes["targetId"]>;
         "flashcard-deck": Omit<FlashcardDeck, keyof FlashcardDeckAttributes> & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes]?: FlashcardDeck[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `attr:${K}`]?: FlashcardDeckAttributes[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `prop:${K}`]?: FlashcardDeck[K] };
         "look-select": Omit<LookSelect, keyof LookSelectAttributes> & { [K in keyof LookSelect & keyof LookSelectAttributes]?: LookSelect[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `attr:${K}`]?: LookSelectAttributes[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `prop:${K}`]?: LookSelect[K] };
+        "math-input": Omit<MathInput, keyof MathInputAttributes> & { [K in keyof MathInput & keyof MathInputAttributes]?: MathInput[K] } & { [K in keyof MathInput & keyof MathInputAttributes as `attr:${K}`]?: MathInputAttributes[K] } & { [K in keyof MathInput & keyof MathInputAttributes as `prop:${K}`]?: MathInput[K] };
         "page-appearance": PageAppearance;
         "page-attempt": Omit<PageAttempt, keyof PageAttemptAttributes> & { [K in keyof PageAttempt & keyof PageAttemptAttributes]?: PageAttempt[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `attr:${K}`]?: PageAttemptAttributes[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `prop:${K}`]?: PageAttempt[K] };
         "page-class": Omit<PageClass, keyof PageClassAttributes> & { [K in keyof PageClass & keyof PageClassAttributes]?: PageClass[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `attr:${K}`]?: PageClassAttributes[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `prop:${K}`]?: PageClass[K] };
@@ -1458,6 +1540,14 @@ declare module "@stencil/core" {
              * guardian's student. The chosen look is never forced: a viewer's own wins.
              */
             "look-select": LocalJSX.IntrinsicElements["look-select"] & JSXBase.HTMLAttributes<HTMLLookSelectElement>;
+            /**
+             * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+             * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+             * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+             * what views draw back. Until MathLive loads, or if it cannot, a plain text
+             * box takes the same answer typed as 2(x+3) or sqrt(x).
+             */
+            "math-input": LocalJSX.IntrinsicElements["math-input"] & JSXBase.HTMLAttributes<HTMLMathInputElement>;
             /**
              * Anyone picks their own look here. Choosing one repaints the whole page
              * at once, so the page itself is the preview. A signed-in person's pick is

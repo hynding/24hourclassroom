@@ -86,8 +86,8 @@ class CreateTestDraft extends Tool
                         ->items($schema->string()->max(QuestionRules::OPTION_EXPLANATION_MAX))
                         ->description('Optional, multiple_choice and multi_select only: one entry per option saying why it is right or wrong.'),
                     // No single JSON type fits: an option index, a list of
-                    // indices, a boolean, a string, {value, tolerance}, or a
-                    // list of accepted strings.
+                    // indices, a boolean, a string, {value, tolerance}, a
+                    // list of accepted strings, or an expression object.
                     'answer' => $schema->union(['string', 'integer', 'number', 'boolean', 'array', 'object'])->required()
                         ->description('The correct answer in the shape this type requires -- see list_taxonomies.'),
                     'points' => $schema->integer()->min(1)->max(100)

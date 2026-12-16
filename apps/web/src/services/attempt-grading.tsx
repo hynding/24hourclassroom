@@ -1,4 +1,5 @@
 import { FunctionalComponent, h } from '@stencil/core';
+import { answerView } from './rich-text';
 import { Attempt, AttemptQuestion, MANUAL_GRADE_TYPES } from '@24hc/shared';
 import { formatAnswer, formatResponse, isTextResponse, showsStimulus } from './question-format';
 
@@ -10,9 +11,9 @@ interface Props {
 
 function renderResponse(q: AttemptQuestion) {
   if (isTextResponse(q.type)) {
-    return [<p>Response:</p>, <p class="response">{formatResponse(q, q.response)}</p>];
+    return [<p>Response:</p>, <p class="response">{answerView(q.type, formatResponse(q, q.response))}</p>];
   }
-  return <p>Response: <strong>{formatResponse(q, q.response)}</strong></p>;
+  return <p>Response: <strong>{answerView(q.type, formatResponse(q, q.response))}</strong></p>;
 }
 
 /**
@@ -66,7 +67,7 @@ export const GradedAnswers: FunctionalComponent<Props> = ({ attempt, busy, onGra
           {showsStimulus(attempt.questions, i) && <div class="stimulus"><rich-text text={q.stimulus}></rich-text></div>}
           <div class="prompt"><rich-text text={q.prompt}></rich-text></div>
           {renderResponse(q)}
-          <p class="meta">Expected: {formatAnswer(q, q.graded_answer?.answer ?? q.answer)} · {q.awarded ?? '—'} / {q.graded_answer?.points ?? q.points}</p>
+          <p class="meta">Expected: {answerView(q.type, formatAnswer(q, q.graded_answer?.answer ?? q.answer))} · {q.awarded ?? '—'} / {q.graded_answer?.points ?? q.points}</p>
           {renderGrading(attempt, q, busy, onGrade)}
         </li>
       ))}

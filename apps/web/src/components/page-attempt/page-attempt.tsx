@@ -1,5 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
-import { textWithMath } from '../../services/rich-text';
+import { answerView, textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { Attempt, AttemptQuestion, hasRole, SUPPORTER_ROLES } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -216,7 +216,7 @@ export class PageAttempt {
     // in words; otherwise a skipped item reads as if it was answered.
     const skipped = q.response === null || q.response === undefined || (Array.isArray(q.response) && q.response.length === 0);
     return [
-      skipped && <p>{this.answerLabel()}: <strong>{formatResponse(q, null)}</strong></p>,
+      skipped && <p>{this.answerLabel()}: <strong>{answerView(q.type, formatResponse(q, null))}</strong></p>,
       <ol class="options explained">
         {this.order(q).map((i) => {
           const picked = optionChosen(q.response, i);
@@ -239,13 +239,13 @@ export class PageAttempt {
     if (isTextResponse(q.type)) {
       return [
         <p>{this.answerLabel()}:</p>,
-        <p class="response">{formatResponse(q, q.response)}</p>,
-        <p>{label}: {formatAnswer(q, answer)}</p>,
+        <p class="response">{answerView(q.type, formatResponse(q, q.response))}</p>,
+        <p>{label}: {answerView(q.type, formatAnswer(q, answer))}</p>,
       ];
     }
     return [
-      <p>{this.answerLabel()}: <strong>{formatResponse(q, q.response)}</strong></p>,
-      <p>{label}: {formatAnswer(q, answer)}</p>,
+      <p>{this.answerLabel()}: <strong>{answerView(q.type, formatResponse(q, q.response))}</strong></p>,
+      <p>{label}: {answerView(q.type, formatAnswer(q, answer))}</p>,
     ];
   }
 

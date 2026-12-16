@@ -1,5 +1,5 @@
 import { Component, Event, EventEmitter, h, Prop, State } from '@stencil/core';
-import { BLANK_MARKER, QUESTION_TYPES, QuestionInput, QuestionType } from '@24hc/shared';
+import { BLANK_MARKER, EXPRESSION_FORMS, EXPRESSION_KINDS, ExpressionAnswer, ExpressionForm, ExpressionKind, MathResponse, QUESTION_TYPES, QuestionInput, QuestionType } from '@24hc/shared';
 import { blankQuestion } from '../../services/question-shapes';
 import { testsStore } from '../../services/tests-store';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
@@ -219,6 +219,84 @@ export class TestQuestionEditor {
     );
   }
 
+  private expressionAnswer(): ExpressionAnswer {
+    const a = this.question.answer as ExpressionAnswer | null;
+    return a && typeof a === 'object' ? a : { kind: 'expression', value: '' };
+  }
+
+  /** Change one field of an expression answer; null or '' removes an optional one. */
+  setExpression(patch: Partial<ExpressionAnswer>) {
+    const next: Record<string, unknown> = { ...this.expressionAnswer(), ...patch };
+    for (const key of ['latex', 'vars', 'domain', 'form', 'tolerance']) {
+      const v = next[key];
+      if (v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)) delete next[key];
+    }
+    if (next.kind !== 'expression') delete next.form;
+    this.emit({ ...this.question, answer: next });
+  }
+
+  private setDomain(at: 0 | 1, raw: string) {
+    const a = this.expressionAnswer();
+    const domain: [number, number] = [...(a.domain ?? [-10, 10])] as [number, number];
+    domain[at] = Number(raw);
+    this.setExpression({ domain: domain[0] === -10 && domain[1] === 10 ? undefined : domain });
+  }
+
+  private renderExpression() {
+    const a = this.expressionAnswer();
+    const answerValue: MathResponse = { ascii: a.value, latex: a.latex ?? undefined };
+    return (
+      <fieldset class="expression">
+        <legend>Correct answer</legend>
+        <label>
+          Compare as
+          <select onInput={(e) => this.setExpression({ kind: (e.target as HTMLSelectElement).value as ExpressionKind })}>
+            {EXPRESSION_KINDS.map((k) => <option value={k.value} selected={k.value === a.kind}>{k.label}</option>)}
+          </select>
+        </label>
+        <div class="field">
+          <span class="field-label" aria-hidden="true">Answer</span>
+          <math-input
+            value={answerValue}
+            label="Correct answer"
+            onMathChange={(e: CustomEvent<MathResponse>) => this.setExpression({ value: e.detail.ascii, latex: e.detail.latex ?? null })}
+          ></math-input>
+        </div>
+        <p class="hint">
+          Any equal form is marked right (2(x + 3) for 2x + 6). For a list of solutions, separate them with commas: x = 2, x = −3,
+          or write none. A point is written (2, −5).
+        </p>
+        {a.kind === 'expression' && (
+          <label>
+            Must be written
+            <select onInput={(e) => this.setExpression({ form: ((e.target as HTMLSelectElement).value || null) as ExpressionForm | null })}>
+              <option value="" selected={!a.form}>Any way</option>
+              {EXPRESSION_FORMS.map((f) => <option value={f.value} selected={f.value === a.form}>{f.label}</option>)}
+            </select>
+          </label>
+        )}
+        <details class="advanced">
+          <summary>Test points and tolerance</summary>
+          <div class="numeric">
+            <label>
+              Lowest test value
+              <input type="number" step="any" value={(a.domain ?? [-10, 10])[0]} onChange={(e) => this.setDomain(0, (e.target as HTMLInputElement).value)} />
+            </label>
+            <label>
+              Highest test value
+              <input type="number" step="any" value={(a.domain ?? [-10, 10])[1]} onChange={(e) => this.setDomain(1, (e.target as HTMLInputElement).value)} />
+            </label>
+            <label>
+              Tolerance (±)
+              <input type="number" step="any" min="0" value={a.tolerance ?? 0} onChange={(e) => this.setExpression({ tolerance: Number((e.target as HTMLInputElement).value) || undefined })} />
+            </label>
+          </div>
+          <p class="hint">The answer is checked by trying both at random values in this range. Narrow it when the answer only exists for some values, like √(x − 20).</p>
+        </details>
+      </fieldset>
+    );
+  }
+
   private renderBlanks() {
     const q = this.question;
     const accepted = this.accepted();
@@ -281,6 +359,8 @@ export class TestQuestionEditor {
       }
       case 'fill_blank':
         return this.renderBlanks();
+      case 'expression':
+        return this.renderExpression();
       case 'long_answer':
         return (
           <label>

@@ -178,6 +178,7 @@ test('every question type is either auto-graded or hand-gradable, never silently
             \App\Enums\QuestionType::Numeric => ['numeric'],
             \App\Enums\QuestionType::FillBlank => ['fillBlank'],
             \App\Enums\QuestionType::LongAnswer => ['longAnswer'],
+            \App\Enums\QuestionType::Expression => ['expression'],
         };
         $cases[$type->value] = [$type, q(...$state)];
     }

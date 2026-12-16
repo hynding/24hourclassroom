@@ -160,4 +160,20 @@ describe('test-question-editor: stimulus, rationales and the new types', () => {
     expect(preview.querySelectorAll('.preview-options li').length).toBe(2);
     expect(preview.querySelector('.error').textContent).toBe('A \\( has no matching \\).');
   });
+  it('edits an expression answer and drops empty optional settings', async () => {
+    const page = await newSpecPage({ components: [TestQuestionEditor], html: '<test-question-editor></test-question-editor>' });
+    const cmp = page.rootInstance as TestQuestionEditor;
+    cmp.question = { type: 'expression', prompt: 'Factor', answer: { kind: 'expression', value: '' }, points: 1 } as any;
+    await page.waitForChanges();
+    expect(page.root.shadowRoot.querySelector('math-input')).not.toBeNull();
+    const emitted: any[] = [];
+    page.root.addEventListener('questionChange', (e: CustomEvent) => emitted.push(e.detail));
+
+    cmp.setExpression({ value: '(x+3)(x-3)', latex: '(x+3)(x-3)', form: 'factored' });
+    expect(emitted[0].answer).toEqual({ kind: 'expression', value: '(x+3)(x-3)', latex: '(x+3)(x-3)', form: 'factored' });
+
+    cmp.question = emitted[0];
+    cmp.setExpression({ kind: 'list', latex: null });
+    expect(emitted[1].answer).toEqual({ kind: 'list', value: '(x+3)(x-3)' });
+  });
 });

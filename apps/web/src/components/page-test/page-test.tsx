@@ -1,5 +1,5 @@
 import { Component, h, Prop, State } from '@stencil/core';
-import { textWithMath } from '../../services/rich-text';
+import { answerView, textWithMath } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
 import { AttemptSummary, GRADE_LEVELS, Question, SUBJECTS, TestView } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
@@ -151,7 +151,7 @@ export class PageTest {
             ))}
           </ol>
         )}
-        {hasAnswer && !q.options && <p class="answer">{this.answerLabel(q)}: {formatAnswer(q, q.answer)}</p>}
+        {hasAnswer && !q.options && <p class="answer">{this.answerLabel(q)}: {answerView(q.type, formatAnswer(q, q.answer))}</p>}
         {hasAnswer && q.explanation && <div class="explanation"><rich-text text={q.explanation}></rich-text></div>}
         {this.showsComments && <comment-thread key={`q${q.id}-${this.test.comments_enabled}`} compact targetType="question" targetId={q.id}></comment-thread>}
       </li>

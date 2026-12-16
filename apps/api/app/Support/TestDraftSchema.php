@@ -76,7 +76,7 @@ final class TestDraftSchema
                                 'description' => 'Optional, multiple_choice and multi_select only: one entry per option, in order, saying why it is right or wrong.',
                             ],
                             'answer' => [
-                                'description' => 'Shape depends on `type`: an option index, a list of distinct indices, a boolean, a non-empty string, {value, tolerance}, or (fill_blank) a list of accepted strings.',
+                                'description' => 'Shape depends on `type`: an option index, a list of distinct indices, a boolean, a non-empty string, {value, tolerance}, (fill_blank) a list of accepted strings, or (expression) {kind, value, vars?, domain?, form?, tolerance?}.',
                             ],
                             'points' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100],
                             'partial_credit' => [

@@ -48,6 +48,12 @@ class QuestionFactory extends Factory
         return $this->state(fn () => ['type' => 'long_answer', 'options' => null, 'answer' => 'A model answer.', 'points' => $points]);
     }
 
+    /** @param array<string, mixed> $answer */
+    public function expression(array $answer = ['kind' => 'expression', 'value' => '2x + 6']): static
+    {
+        return $this->state(fn () => ['type' => 'expression', 'prompt' => 'Expand \\(2(x + 3)\\).', 'options' => null, 'answer' => $answer]);
+    }
+
     public function numeric(float $value = 42, float $tolerance = 0): static
     {
         return $this->state(fn () => ['type' => 'numeric', 'options' => null, 'answer' => ['value' => $value, 'tolerance' => $tolerance]]);

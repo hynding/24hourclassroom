@@ -59,6 +59,7 @@ final class TaxonomyLabels
             ['value' => 'numeric', 'label' => 'Numeric'],
             ['value' => 'fill_blank', 'label' => 'Fill in the blank'],
             ['value' => 'long_answer', 'label' => 'Long answer'],
+            ['value' => 'expression', 'label' => 'Math expression'],
         ];
     }
 }
