@@ -134,27 +134,16 @@ quiz:
     the long answer are graded by your teacher against the scoring notes.
   questions:
     - slug: alg1-u02-w06-q01
-      type: multiple_choice
+      type: graph
       topic_code: "2.5"
       source: "IM Algebra 1, Unit 2, Lesson 5"
       points: 1
       prompt: |
-        What is the x-intercept of the graph of 4x + 3y = 24?
-      options:
-        - "(8, 0)"
-        - "(0, 6)"
-        - "(0, 8)"
-        - "(6, 0)"
-      option_explanations:
-        - |
-          4(8) = 32, not 24, so (8, 0) is not on the graph.
-        - |
-          A point with x = 0 lies on the y-axis, and 3(6) = 18, not 24, so it is not even a solution.
-        - |
-          (0, 8) is the y-intercept: setting x = 0 gives 3y = 24, so y = 8.
-        - |
-          Correct. Setting y = 0 gives 4x = 24, so x = 6, and the point is (6, 0).
-      answer: 3
+        Plot the x-intercept and the y-intercept of the graph of 4x + 3y = 24.
+      graph: {"kind": "points", "x": [-2, 10], "y": [-2, 10], "step": 1}
+      answer: [[6, 0], [0, 8]]
+      explanation: |
+        Setting y = 0 gives 4x = 24, so the x-intercept is (6, 0). Setting x = 0 gives 3y = 24, so the y-intercept is (0, 8). A common slip is to swap them and plot (0, 6) and (8, 0).
 
     - slug: alg1-u02-w06-q02
       type: multiple_choice
@@ -313,27 +302,15 @@ quiz:
       answer: 2
 
     - slug: alg1-u02-w06-q08
-      type: multiple_choice
+      type: expression
       topic_code: "2.8"
       source: "IM Algebra 1, Unit 2, Lesson 8"
       points: 1
       prompt: |
-        Solve 2x + 7y = 28 for y.
-      options:
-        - "y = (28 + 2x)/7"
-        - "y = (28 − 2x)/7"
-        - "y = 28 − 2x/7"
-        - "y = 4 − 2x"
-      option_explanations:
-        - |
-          2x must be subtracted, not added, when it moves to the other side.
-        - |
-          Correct. Subtract 2x from both sides to get 7y = 28 − 2x, then divide the entire right side by 7.
-        - |
-          Only the 2x has been divided by 7; the whole of 28 − 2x must be divided.
-        - |
-          Dividing 28 by 7 gives 4, but 2x must also be divided by 7, giving (2/7)x.
-      answer: 1
+        Solve 2x + 7y = 28 for y. Type the expression that y equals, in terms of x.
+      answer: {"kind": "expression", "value": "(28-2x)/7", "latex": "\\frac{28-2x}{7}", "vars": ["x"]}
+      explanation: |
+        Subtract 2x from both sides to get 7y = 28 − 2x, then divide the entire right side by 7: y = (28 − 2x)/7, which is the same as 4 − (2/7)x. Dividing only the 28 by 7 gives 4 − 2x, which is a different line.
 
     - slug: alg1-u02-w06-q09
       type: multiple_choice

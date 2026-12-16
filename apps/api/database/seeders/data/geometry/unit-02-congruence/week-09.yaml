@@ -259,27 +259,33 @@ quiz:
       answer: 2
 
     - slug: geo-u02-w09-q06
-      type: multiple_choice
+      type: proof_order
       topic_code: "2.10"
       source: "IM Geometry, Unit 2, Lesson 10"
       points: 1
       prompt: |
-        Figure description: △PQR and △PSR share side PR. PQ = PS, and ∠QPR = ∠SPR. Which criterion proves △PQR ≅ △PSR?
+        △PQR and △PSR share side PR. PQ = PS and ∠QPR = ∠SPR. Build a proof that △PQR ≅ △PSR. Not every block belongs.
       options:
-        - "SAS, with PQ ≅ PS, ∠QPR ≅ ∠SPR, PR ≅ PR"
-        - "SSA, with PQ ≅ PS, PR ≅ PR, ∠PRQ ≅ ∠PRS"
-        - "SSS, with PQ ≅ PS, QR ≅ SR, PR ≅ PR"
-        - "ASA, with ∠QPR ≅ ∠SPR, PR ≅ PR, ∠PRQ ≅ ∠PRS"
+        - "PQ ≅ PS (given)"
+        - "∠QPR ≅ ∠SPR (given)"
+        - "PR ≅ PR (reflexive property)"
+        - "△PQR ≅ △PSR (SAS)"
+        - "QR ≅ SR (given)"
       option_explanations:
         - |
-          Correct. The congruent angle at P is included between PQ and PR (and between PS and PR), and PR is shared.
+          Needed: the first pair of sides. It is given, so it can be stated at any point before the congruence.
         - |
-          The angles at R are not given, and SSA would not be valid anyway.
+          Needed: the angle at P, which is included between PQ and PR and between PS and PR. It is given.
         - |
-          QR ≅ SR is not given; it is a CPCTC conclusion.
+          Needed: the shared side is the second pair of sides; every segment is congruent to itself.
         - |
-          The angles at R are not given in the figure, so ASA cannot be set up.
-      answer: 0
+          Needed: two sides and the included angle match, so SAS proves the triangles congruent. It comes last.
+        - |
+          Not given: QR ≅ SR is only known after the triangles are proved congruent, so stating it here assumes too much.
+      partial_credit: true
+      answer: [{"block": 0, "after": []}, {"block": 1, "after": []}, {"block": 2, "after": []}, {"block": 3, "after": [0, 1, 2]}]
+      explanation: |
+        SAS needs two pairs of sides and the angle between them: PQ ≅ PS, ∠QPR ≅ ∠SPR and the shared side PR. Those three statements can come in any order, and the congruence comes last.
 
     - slug: geo-u02-w09-q07
       type: multiple_choice

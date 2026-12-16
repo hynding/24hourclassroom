@@ -580,6 +580,18 @@ with a no-LLM clause). The seeded courses write math in plain Unicode (x², √,
 π, ≤), written before `rich-text` drew LaTeX (see Math in text); figures are
 described in words.
 
+Algebra 1 and Geometry also use the math question types: 19 Algebra 1
+quiz items are `expression` (solve for y, systems as points, expand and
+factor with `form`, quadratic-formula solution lists) or `graph`
+(intercepts, a line from slope and intercept, an inequality on a number
+line, vertices), and 12 Geometry items are `graph` (images under
+reflections, rotations, translations and dilations), `proof_order`
+(vertical angles, the perpendicular bisector theorem, SAS) or a
+`proof_table` (diagonals of a parallelogram, hand-graded). Each replaced a
+multiple-choice item in place, keeping its slug, topic and source.
+`ContentLint` asks every such item for an `explanation` and does not ask
+a proof table's reason bank for rationales.
+
 Precalculus is **original writing** (no CC BY precalculus text exists: Lippman
 & Rasmussen is CC BY-SA, Stitz–Zeager NC-SA, OpenStax NC-SA with the no-LLM
 clause). It follows the AP Precalculus CED's four units and topic codes,

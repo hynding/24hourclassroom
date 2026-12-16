@@ -360,7 +360,8 @@ final class ContentLint
                 }
 
                 $type = QuestionType::from($q['type']);
-                if ($type->hasOptions()) {
+                // A two-column proof's options are its reason bank: nothing to explain per option.
+                if ($type->hasOptions() && $type !== QuestionType::ProofTable) {
                     if (! isset($q['option_explanations'])) {
                         $errors[] = "{$where}: option_explanations missing";
                     } elseif (count($q['option_explanations']) !== count($q['options'])) {
@@ -386,7 +387,7 @@ final class ContentLint
                         $errors[] = "{$where}: names an option by letter (options are shuffled)";
                     }
                 }
-                if (in_array($type, [QuestionType::FillBlank, QuestionType::ShortAnswer, QuestionType::LongAnswer, QuestionType::TrueFalse, QuestionType::Numeric], true)
+                if (in_array($type, [QuestionType::FillBlank, QuestionType::ShortAnswer, QuestionType::LongAnswer, QuestionType::TrueFalse, QuestionType::Numeric, QuestionType::Expression, QuestionType::ProofOrder, QuestionType::ProofTable, QuestionType::Graph], true)
                     && trim((string) ($q['explanation'] ?? '')) === '') {
                     $errors[] = "{$where}: explanation missing";
                 }

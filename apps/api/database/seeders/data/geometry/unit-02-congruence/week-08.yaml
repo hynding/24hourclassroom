@@ -326,27 +326,39 @@ quiz:
       answer: 3
 
     - slug: geo-u02-w08-q09
-      type: multiple_choice
+      type: proof_order
       topic_code: "2.8"
       source: "IM Geometry, Unit 2, Lesson 8"
       points: 1
       prompt: |
-        In the proof that a point P on the perpendicular bisector of AB satisfies PA = PB, which triangles are shown congruent and by which criterion?
+        Point P lies on the perpendicular bisector of AB, which meets AB at M. Build a proof that PA = PB. Not every block belongs.
       options:
-        - "△PAB ≅ △PBA by ASA"
-        - "△AMP ≅ △BMP by SSS"
-        - "△AMP ≅ △BMP by SAS, where M is the midpoint of AB"
-        - "△APB ≅ △AMB by AAS"
+        - "M is the midpoint of AB and PM ⊥ AB (given: PM is the perpendicular bisector)"
+        - "AM ≅ BM (definition of midpoint)"
+        - "∠AMP ≅ ∠BMP (both are right angles)"
+        - "PM ≅ PM (reflexive property)"
+        - "△AMP ≅ △BMP (SAS)"
+        - "PA = PB (corresponding parts of congruent triangles)"
+        - "△AMP ≅ △BMP (SSS)"
       option_explanations:
         - |
-          That self-congruence is used in the converse proof, and it needs PA = PB, which is what is being proved here.
+          Needed: the given facts come first, since the midpoint and the right angles both come from them.
         - |
-          PA = PB is the conclusion, so it cannot be used as the third side.
+          Needed: the first side pair for SAS. It follows from M being the midpoint, so it comes after the given.
         - |
-          Correct. AM ≅ BM (midpoint), ∠AMP ≅ ∠BMP (right angles), PM ≅ PM (reflexive): two sides and the included angle.
+          Needed: the included angle for SAS. Perpendicular lines make right angles, so it comes after the given.
         - |
-          These are not a matching pair of triangles in the figure.
-      answer: 2
+          Needed: the shared side PM is the second side pair. It needs nothing before it, so it can come anywhere before the congruence.
+        - |
+          Needed: two sides and the included angle, AM, the right angle at M and PM, so it comes after all three pairs.
+        - |
+          Needed: the conclusion. PA and PB are corresponding sides of the congruent triangles, so it comes last.
+        - |
+          Not usable: SSS needs PA ≅ PB, which is what the proof is trying to show, so citing it would assume the conclusion.
+      partial_credit: true
+      answer: [{"block": 0, "after": []}, {"block": 1, "after": [0]}, {"block": 2, "after": [0]}, {"block": 3, "after": []}, {"block": 4, "after": [1, 2, 3]}, {"block": 5, "after": [4]}]
+      explanation: |
+        The proof shows △AMP ≅ △BMP by SAS (AM ≅ BM, the right angles at M, the shared side PM) and then reads PA = PB off the congruent triangles. The three pairs may come in any order once the given is stated.
 
     - slug: geo-u02-w08-q10
       type: multiple_choice
