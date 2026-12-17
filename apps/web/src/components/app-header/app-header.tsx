@@ -256,7 +256,11 @@ export class AppHeader {
     return [
       <header>
         <div class="top">
-          <a class="wordmark" href="/" onClick={(e) => this.onNav(e, '/')}>{this.site.identity.name}</a>
+          <a class="wordmark" href="/" onClick={(e) => this.onNav(e, '/')}>
+            {/* Decorative: the site's name beside it is the link's text. */}
+            <img class="mark" src="/assets/icons/favicon.svg" alt="" width="28" height="28" />
+            <span class="name">{this.site.identity.name}</span>
+          </a>
           {vertical && (
             <button
               type="button"
