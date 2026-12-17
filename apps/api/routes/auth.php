@@ -41,10 +41,6 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 
-    Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
-
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('verification.send');
@@ -54,6 +50,13 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
 });
+
+// The link in the verification email. Signed, so it needs no session: it is
+// opened from a mail app, usually without the session it was sent from, and
+// the SPA's and the admin panel's sessions are apart (SeparateAdminSession).
+Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
 
 Route::middleware('auth')->post('logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');

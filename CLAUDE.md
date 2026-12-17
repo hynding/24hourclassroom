@@ -231,6 +231,16 @@ The admin UI is Inertia on the **API host** (`/admin/users`,
 `/admin/materials`, `/admin/courses`, `/admin/seeded-courses`, `/admin/comments`, `/admin/slugs`, `/admin/analytics`, `/admin/generations`), not the Stencil SPA. Log in there,
 not on the SPA host.
 
+**The panel's session is apart from the SPA's.** Both live on the API host
+(the SPA signs in with a Sanctum session there), so `SeparateAdminSession`
+(web group, ahead of `StartSession`) renames the session cookie to
+`<SESSION_COOKIE>_admin`, host-only, for every web route except the few the
+SPA uses (`sanctum/csrf-cookie`, Google sign-in), and `ValidateCsrfToken`
+names the panel's XSRF cookie `XSRF-TOKEN-ADMIN` (read by `axios` in
+`resources/js/app.tsx`). Signing in on one never signs in the other, and
+each logs out alone. The email verification link (`verify-email/{id}/{hash}`)
+is signed and needs no session.
+
 Middleware order in `bootstrap/app.php` is load-bearing: `EnsureUserIsAdmin` is
 prepended ahead of `SubstituteBindings` so `/admin/users/{user}` isn't an
 existence oracle, and `active` ahead of `admin` so a deactivated non-admin is
