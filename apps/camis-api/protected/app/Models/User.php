@@ -191,6 +191,28 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(User::class, 'follows', 'followed_id', 'follower_id')->withTimestamps();
     }
 
+    /** The follow rows themselves, which the admin panel lists and removes. */
+    public function followsMade(): HasMany
+    {
+        return $this->hasMany(Follow::class, 'follower_id');
+    }
+
+    public function followsReceived(): HasMany
+    {
+        return $this->hasMany(Follow::class, 'followed_id');
+    }
+
+    /** Connections this account asked for, and the ones asked of it (the panel lists both). */
+    public function connectionsMade(): HasMany
+    {
+        return $this->hasMany(Connection::class, 'requester_id');
+    }
+
+    public function connectionsReceived(): HasMany
+    {
+        return $this->hasMany(Connection::class, 'addressee_id');
+    }
+
     public function tests(): HasMany
     {
         return $this->hasMany(Test::class);

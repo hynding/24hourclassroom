@@ -45,12 +45,16 @@ fi
 # Take away what the last copy put there first, so a file a rebuild no longer writes (a migration
 # whose number moved, say) does not linger.
 record="$app/.camis-api-overlay"
-if [[ -f "$record" ]]; then
-  while IFS= read -r path; do rm -f "$app/$path"; done < "$record"
-fi
+for done_before in "$record" "$app/.legacy-panel"; do
+  if [[ -f "$done_before" ]]; then
+    while IFS= read -r path; do [[ -n "$path" ]] && rm -f "$app/$path"; done < "$done_before"
+  fi
+done
 # The old API's domain code, from apps/api, before the overlay: protected/ wins over both.
 php bin/port-legacy.php ../api "$app"
 cp -R generated/filament/. "$app/"
 (cd generated/filament && find . -type f | sed 's|^\./||') > "$record"
+# The panel's hand-filled handlers, filters, data classes and views, over the stubs camis seeds.
+php bin/port-panel.php ../api "$app"
 (cd "$app" && composer dump-autoload --quiet)
 echo "✓ app at $app"

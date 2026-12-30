@@ -143,3 +143,8 @@ Steps on the server, with the old site taking no writes:
 5. Build the SPA with `API_AUTH=token` and deploy it.
 6. Admins: panel accounts are separate from site accounts. Make one for each person who used
    `/admin`: `php artisan camis:admin you@example.com --name="..."`.
+   Give each one the `super-admin` role: it holds the old admin role's grants (roles.json), and
+   the panel's lists, actions, pages and widgets are the old `/panel`'s (apps/api/camis/ir.json,
+   ported into camis.json; its hand-written handlers come from apps/api through
+   `bin/port-panel.php`). A people action's "not on yourself" is gone: a panel account is never
+   one of the site's people.
