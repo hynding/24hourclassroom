@@ -20,7 +20,13 @@ if [[ -z "${CAMIS_DIR:-}" ]]; then
   if [[ "$(git -C "$CAMIS_DIR" rev-parse HEAD)" != "$ref" ]]; then
     git -C "$CAMIS_DIR" fetch --quiet origin "$ref"
     git -C "$CAMIS_DIR" checkout --quiet --detach "$ref"
+    rm -f "$CAMIS_DIR/.installed"
+  fi
+  # A fresh clone can already sit at the ref (camis master), so install on what is installed, not
+  # on whether the checkout moved.
+  if [[ "$(cat "$CAMIS_DIR/.installed" 2>/dev/null)" != "$ref" ]]; then
     (cd "$CAMIS_DIR" && corepack enable >/dev/null 2>&1 || true; pnpm install --frozen-lockfile --silent)
+    echo "$ref" > "$CAMIS_DIR/.installed"
   fi
 fi
 camis=(node "$CAMIS_DIR/packages/cli/bin/camis.mjs")
