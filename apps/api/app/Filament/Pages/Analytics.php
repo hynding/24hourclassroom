@@ -7,6 +7,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\CamisPanel\Pages\AnalyticsData;
 use App\Filament\CamisPanel\PanelRole;
+use App\Filament\Widgets\DailyTraffic;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
@@ -39,5 +40,12 @@ class Analytics extends Page
     public static function canAccess(): bool
     {
         return in_array(PanelRole::of(Filament::auth()->user()), ['admin'], true);
+    }
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            DailyTraffic::class,
+        ];
     }
 }

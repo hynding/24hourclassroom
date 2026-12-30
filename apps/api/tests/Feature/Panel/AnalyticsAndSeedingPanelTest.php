@@ -86,7 +86,7 @@ it('runs one seed at a time', function () {
     expect(CourseSeedRun::count())->toBe(1)->and($this->launcher->launched)->toHaveCount(1);
 });
 
-it('refuses a teacher the seeder would refuse, and an unknown course', function () {
+it('refuses a teacher the seeder would refuse, and a course it does not offer', function () {
     foreach (Role::cases() as $role) {
         if ($role === Role::Teacher) {
             continue;
@@ -102,7 +102,8 @@ it('refuses a teacher the seeder would refuse, and an unknown course', function 
     Livewire::test(SeededCourses::class)->callAction('seed', ['course' => 'ap-biology', 'teacher' => 'nobody@example.com'])->assertNotified('No account uses that email.');
     Livewire::test(SeededCourses::class)->callAction('seed', ['course' => 'ap-biology', 'teacher' => 'unverified@example.com'])->assertNotified('That account has not verified its email.');
     Livewire::test(SeededCourses::class)->callAction('seed', ['course' => 'ap-biology', 'teacher' => 'gone@example.com'])->assertNotified('That account is deactivated.');
-    Livewire::test(SeededCourses::class)->callAction('seed', ['course' => 'db', 'teacher' => 'me@example.com'])->assertNotified('No seeded course has that key.');
+    // The course is picked from the seedable courses, so a key that is none of them is refused by the form.
+    Livewire::test(SeededCourses::class)->callAction('seed', ['course' => 'db', 'teacher' => 'me@example.com'])->assertHasActionErrors(['course']);
 
     expect(CourseSeedRun::count())->toBe(0)->and($this->launcher->launched)->toBe([]);
 });

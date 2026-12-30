@@ -6,12 +6,14 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Filament\CamisPanel\Actions\SeedCourse;
+use App\Filament\CamisPanel\Choices\SeedableCourses;
 use App\Filament\CamisPanel\Pages\SeededCoursesData;
 use App\Filament\CamisPanel\PanelActions;
 use App\Filament\CamisPanel\PanelRole;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Page;
 
@@ -53,7 +55,7 @@ class SeededCourses extends Page
                 ->requiresConfirmation()
                 ->modalDescription('Seeding runs in the background, one course at a time. It writes or moves the course\'s tests and materials to the teacher.')
                 ->schema([
-                    TextInput::make('course')->required()->label('Course')->helperText('The course\'s key, as the table below lists it (for example ap-biology).'),
+                    Select::make('course')->label('Course')->options(fn (): array => app(SeedableCourses::class)->options())->searchable()->required(),
                     TextInput::make('teacher')->email()->required()->rule('max:255')->label('Teacher\'s email')->helperText('An existing, verified, active teacher.'),
                 ])
                 ->action(function (array $data): void {

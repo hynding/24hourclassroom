@@ -12,7 +12,6 @@ use App\Models\Course;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class CourseResource extends Resource
 {
@@ -35,10 +34,5 @@ class CourseResource extends Resource
         return [
             'index' => ListCourses::route('/'),
         ];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->where('visibility', 'public');
     }
 }

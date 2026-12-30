@@ -14,6 +14,7 @@ use App\Filament\CamisPanel\PanelEnum;
 use App\Models\Material;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 
@@ -24,10 +25,13 @@ class MaterialsTable
         return $table->columns([
             TextColumn::make('title')->searchable()->sortable(),
             TextColumn::make('author.name')->label('Author')->searchable(),
+            TextColumn::make('visibility')->formatStateUsing(fn ($state): string => PanelEnum::label(Visibility::class, $state))->badge(),
             TextColumn::make('subject')->formatStateUsing(fn ($state): string => PanelEnum::label(Subject::class, $state))->badge(),
             TextColumn::make('grade_level')->formatStateUsing(fn ($state): string => PanelEnum::label(GradeLevel::class, $state))->label('Grade')->badge(),
             TextColumn::make('size_bytes')->label('Size')->sortable(),
             TextColumn::make('published_at')->dateTime()->label('Published')->since()->sortable(),
+        ])->filters([
+            SelectFilter::make('visibility')->options(fn (): array => PanelEnum::options(Visibility::class)),
         ])
             ->defaultSort('published_at', 'desc')
             ->paginationPageOptions([20, 50, 100])

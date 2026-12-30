@@ -12,7 +12,6 @@ use App\Models\Material;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class MaterialResource extends Resource
 {
@@ -35,10 +34,5 @@ class MaterialResource extends Resource
         return [
             'index' => ListMaterials::route('/'),
         ];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->where('visibility', 'public');
     }
 }
