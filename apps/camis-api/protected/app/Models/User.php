@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Palette;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
@@ -25,7 +26,7 @@ use Spatie\Permission\Traits\HasRoles;
  * - `deactivated_at` is camis's `blocked` (a blocked account cannot sign in or use a token),
  *   and `email_verified_at` its `confirmed`.
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;

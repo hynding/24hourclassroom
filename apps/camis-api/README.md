@@ -6,10 +6,12 @@ keeps serving the site, until cutover (plan: "Plan: rebuild the 24 Hour Classroo
 
 | File | What |
 |---|---|
-| `camis.json` | The content model (IR): one content type per table of `apps/api`, generated REST off (`apiActions: []`): every route the SPA calls will be an IR endpoint at its old path. |
+| `camis.json` | The content model (IR): one content type per table of `apps/api`, generated REST off (`apiActions: []`), and one IR endpoint per old API route at its old path (written by `bin/legacy-endpoints.php`). |
 | `roles.json` | `public`, `authenticated`, `super-admin` (the admin panel) and the five site roles. New accounts are teachers until the sign-up screen picks the role. |
 | `camis.config.json` | One Filament target into `generated/filament`. |
-| `protected/` | Hand-written code camis copies over every build (Ring 2): migrations the IR cannot state, tests, later the endpoint handlers and domain services. |
+| `protected/` | Hand-written code camis copies over every build (Ring 2): migrations the IR cannot state, the account model, the endpoint handlers, tests. |
+| `bin/port-legacy.php` | Copies the old API's domain code and tests from `apps/api` into the built app (see Domain code). |
+| `bin/legacy-endpoints.php` | Rewrites the endpoints, role lists, handlers and route table from `apps/api`'s routes. |
 | `CAMIS_REF` | The camis commit this app builds with. |
 
 ```bash
@@ -29,9 +31,10 @@ Every domain table keeps its name and columns, so the import copies rows with th
 
 - Every table gains camis's `document_id`, `created_by_id` and `updated_by_id` (admin users), and
   millisecond timestamps; `daily_metrics` gains timestamps too.
-- Renamed: `answers.graded_by` → `graded_by_id`, `url_slugs.reviewed_by` → `reviewed_by_id`, and
-  `published_at` → `made_public_at` on tests, materials and courses (the Strapi API style owns
-  `publishedAt`).
+- Renamed: `published_at` → `made_public_at` on tests, materials and courses (the Strapi API style
+  owns `publishedAt`). `answers.graded_by`, `url_slugs.reviewed_by` and
+  `course_seed_runs.started_by` are plain columns in the IR, keyed to `users` in a protected
+  migration, so they keep their names.
 - `protected/database/migrations`: keys to `users` cascade (or empty) as before, since camis leaves
   a key to the built-in user without `onDelete`; and the old composite unique pairs.
 - `users` keeps the old columns (`protected/database/migrations/…_old_account_columns.php`)
@@ -39,7 +42,9 @@ Every domain table keeps its name and columns, so the import copies rows with th
   keeps `role` and the account's Spatie role in step (camis's grants read the Spatie role, the
   domain code `role`), `deactivated_at` with camis's `blocked`, and `email_verified_at` with
   `confirmed`.
-- Not yet here: `notifications`.
+- `notifications` is the old table, from a protected migration (Laravel's notifications, keyed on
+  `sequence`).
+- `comment_reactions` is the content type `Reaction` (a type may not end in its field's name).
 
 ## Accounts
 
@@ -49,3 +54,31 @@ Sign-in is camis's (Strapi's users-permissions): `POST /api/auth/local/register`
 a role nobody may pick (admin), or anyone who may be under 13, as the old `RegisterController`
 did, for Google sign-ups too. The deployed app needs `CAMIS_REGISTER_ALLOWED_FIELDS=name` so the
 display name is kept.
+
+## Domain code
+
+Until cutover `apps/api` stays the one copy of the domain code. `bin/build-app.sh` runs
+`bin/port-legacy.php` into the built app: `app/Support`, `Services`, `Notifications`, `Ai`, `Mcp`,
+`Enums`, the API controllers, requests and resources, commands, factories, seeders, fonts, and the
+old Pest suite (`tests/Feature/Api`, `tests/Unit`), less the old sign-in code and its tests. Each
+old model becomes a trait (`App\Models\<Model>Legacy`, its fillable, casts, appends, relations
+and methods) that camis's generated model uses (`modelTraits` in `camis.config.json`); `published_at`
+reads and writes `made_public_at`. The old `AppServiceProvider` runs as `LegacyServiceProvider`.
+A path in `protected/` always wins over a ported one.
+
+## Endpoints
+
+Every old route is an IR endpoint at the same path (121 of them), reachable by every role: the
+handler (`protected/app/Hooks/<Endpoint>.php`, all `LegacyRoute`) runs the old route from
+`App\Support\LegacyRoutes` as the old router did, with its route-model binding, its middleware in
+the old order (sign-in, verified, active, teacher-only, throttles) and its controller, and answers
+errors in the old shape (`{message, errors}`, one `Not found.` for every 404). Differences:
+
+- The old sign-in routes (`auth/register`, `login`, `logout`, `forgot-password`, `reset-password`,
+  `oauth/complete`) are camis's own now (Accounts). `auth/verification-notification` stays.
+- `GET /api/users/{user}` (a public profile) moves to `GET /api/profiles/{user}`: Strapi's users
+  routes take the old path.
+- `GET /api/sitemap.xml` has a dot no IR path may carry; `protected/routes/api-custom.php` serves it
+  the same way.
+- Sign-in tokens are Sanctum tokens, so `session-only` became `App\Http\Middleware\RejectMcpToken`:
+  only an MCP token (ability `mcp`) is turned away from the site's routes.

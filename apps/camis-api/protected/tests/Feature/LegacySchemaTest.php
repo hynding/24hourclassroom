@@ -22,9 +22,6 @@ class LegacySchemaTest extends TestCase
 
     /** Old column => new column, per table. */
     private const RENAMED = [
-        'answers' => ['graded_by' => 'graded_by_id'],
-        'url_slugs' => ['reviewed_by' => 'reviewed_by_id'],
-        'course_seed_runs' => ['started_by' => 'started_by_id'],
         'tests' => ['published_at' => 'made_public_at'],
         'materials' => ['published_at' => 'made_public_at'],
         'courses' => ['published_at' => 'made_public_at'],
@@ -78,7 +75,7 @@ class LegacySchemaTest extends TestCase
         $test = $this->row('tests', ['user_id' => $teacher, 'title' => 'T', 'subject' => 'math', 'grade_level' => 'k-2']);
         $question = $this->row('questions', ['test_id' => $test, 'position' => 1, 'type' => 'numeric', 'prompt' => 'P', 'answer' => '1']);
         $attempt = $this->row('attempts', ['test_id' => $test, 'student_id' => $student, 'started_at' => now()]);
-        $answer = $this->row('answers', ['attempt_id' => $attempt, 'question_id' => $question, 'graded_by_id' => $teacher]);
+        $answer = $this->row('answers', ['attempt_id' => $attempt, 'question_id' => $question, 'graded_by' => $teacher]);
         $this->row('follows', ['follower_id' => $student, 'followed_id' => $teacher]);
 
         User::query()->whereKey($student)->delete();
@@ -86,9 +83,9 @@ class LegacySchemaTest extends TestCase
         $this->assertSame(0, DB::table('follows')->count());
 
         $attempt = $this->row('attempts', ['test_id' => $test, 'student_id' => $this->account(), 'started_at' => now()]);
-        $answer = $this->row('answers', ['attempt_id' => $attempt, 'question_id' => $question, 'graded_by_id' => $this->account()]);
-        User::query()->whereKey(DB::table('answers')->value('graded_by_id'))->delete();
-        $this->assertNull(DB::table('answers')->where('id', $answer)->value('graded_by_id'));
+        $answer = $this->row('answers', ['attempt_id' => $attempt, 'question_id' => $question, 'graded_by' => $this->account()]);
+        User::query()->whereKey(DB::table('answers')->value('graded_by'))->delete();
+        $this->assertNull(DB::table('answers')->where('id', $answer)->value('graded_by'));
     }
 
     public function test_a_pair_is_held_once(): void

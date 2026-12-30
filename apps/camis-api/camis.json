@@ -597,10 +597,9 @@
           "name": "rubricMarks"
         },
         {
-          "type": "relation",
+          "type": "bigInteger",
           "name": "gradedBy",
-          "relationKind": "manyToOne",
-          "target": "User"
+          "min": 0
         }
       ],
       "options": {
@@ -1191,7 +1190,7 @@
       }
     },
     {
-      "name": "CommentReaction",
+      "name": "Reaction",
       "kind": "collection",
       "fields": [
         {
@@ -1222,6 +1221,9 @@
       "options": {
         "timestamps": true,
         "apiActions": []
+      },
+      "names": {
+        "plural": "commentReactions"
       }
     },
     {
@@ -1275,10 +1277,9 @@
           "required": true
         },
         {
-          "type": "relation",
+          "type": "bigInteger",
           "name": "reviewedBy",
-          "relationKind": "manyToOne",
-          "target": "User"
+          "min": 0
         },
         {
           "type": "dateTime",
@@ -1438,10 +1439,9 @@
           "target": "User"
         },
         {
-          "type": "relation",
+          "type": "bigInteger",
           "name": "startedBy",
-          "relationKind": "manyToOne",
-          "target": "User"
+          "min": 0
         },
         {
           "type": "enumeration",
@@ -1567,7 +1567,8 @@
         {
           "type": "string",
           "name": "tagline",
-          "maxLength": 160
+          "maxLength": 160,
+          "default": "A place for teachers to connect with other teachers and students — creating and sharing lesson plans, homework, study materials, practice tests, and reports."
         },
         {
           "type": "boolean",
@@ -1609,7 +1610,754 @@
     }
   ],
   "components": [],
-  "endpoints": [],
+  "endpoints": [
+    {
+      "name": "AnswerGrade",
+      "contentType": "Attempt",
+      "method": "PUT",
+      "path": "/attempts/:attempt/answers/:answer"
+    },
+    {
+      "name": "AnthropicKeyDestroy",
+      "contentType": "Integration",
+      "method": "DELETE",
+      "path": "/integrations/anthropic-key"
+    },
+    {
+      "name": "AnthropicKeyUpdate",
+      "contentType": "Integration",
+      "method": "PUT",
+      "path": "/integrations/anthropic-key"
+    },
+    {
+      "name": "AssignmentDestroy",
+      "contentType": "Test",
+      "method": "DELETE",
+      "path": "/tests/:test/assignments/:assignment"
+    },
+    {
+      "name": "AssignmentIndex",
+      "contentType": "Test",
+      "method": "GET",
+      "path": "/tests/:test/assignments"
+    },
+    {
+      "name": "AssignmentStore",
+      "contentType": "Test",
+      "method": "POST",
+      "path": "/tests/:test/assignments"
+    },
+    {
+      "name": "AttemptShow",
+      "contentType": "Attempt",
+      "method": "GET",
+      "path": "/attempts/:attempt"
+    },
+    {
+      "name": "AttemptStore",
+      "contentType": "Test",
+      "method": "POST",
+      "path": "/tests/:test/attempts"
+    },
+    {
+      "name": "AttemptSubmit",
+      "contentType": "Attempt",
+      "method": "POST",
+      "path": "/attempts/:attempt/submit"
+    },
+    {
+      "name": "AttemptUpdate",
+      "contentType": "Attempt",
+      "method": "PUT",
+      "path": "/attempts/:attempt"
+    },
+    {
+      "name": "ClassroomAssignmentDestroy",
+      "contentType": "Classroom",
+      "method": "DELETE",
+      "path": "/classes/:classroom/assignments/:classAssignment"
+    },
+    {
+      "name": "ClassroomAssignmentDestroyCourse",
+      "contentType": "Classroom",
+      "method": "DELETE",
+      "path": "/classes/:classroom/courses/:course"
+    },
+    {
+      "name": "ClassroomAssignmentGradebook",
+      "contentType": "Classroom",
+      "method": "GET",
+      "path": "/classes/:classroom/gradebook"
+    },
+    {
+      "name": "ClassroomAssignmentStore",
+      "contentType": "Classroom",
+      "method": "POST",
+      "path": "/classes/:classroom/assignments"
+    },
+    {
+      "name": "ClassroomAssignmentUpdate",
+      "contentType": "Classroom",
+      "method": "PUT",
+      "path": "/classes/:classroom/assignments/:classAssignment"
+    },
+    {
+      "name": "ClassroomDestroy",
+      "contentType": "Classroom",
+      "method": "DELETE",
+      "path": "/classes/:classroom"
+    },
+    {
+      "name": "ClassroomIndex",
+      "contentType": "Classroom",
+      "method": "GET",
+      "path": "/classes"
+    },
+    {
+      "name": "ClassroomJoin",
+      "contentType": "Classroom",
+      "method": "POST",
+      "path": "/classes/join"
+    },
+    {
+      "name": "ClassroomLeave",
+      "contentType": "Classroom",
+      "method": "DELETE",
+      "path": "/classes/:classroom/membership"
+    },
+    {
+      "name": "ClassroomRemoveStudent",
+      "contentType": "Classroom",
+      "method": "DELETE",
+      "path": "/classes/:classroom/students/:user"
+    },
+    {
+      "name": "ClassroomRotateCode",
+      "contentType": "Classroom",
+      "method": "PUT",
+      "path": "/classes/:classroom/code"
+    },
+    {
+      "name": "ClassroomShow",
+      "contentType": "Classroom",
+      "method": "GET",
+      "path": "/classes/:classroom"
+    },
+    {
+      "name": "ClassroomStore",
+      "contentType": "Classroom",
+      "method": "POST",
+      "path": "/classes"
+    },
+    {
+      "name": "ClassroomUpdate",
+      "contentType": "Classroom",
+      "method": "PUT",
+      "path": "/classes/:classroom"
+    },
+    {
+      "name": "CommentApprove",
+      "contentType": "Comment",
+      "method": "POST",
+      "path": "/comments/:comment/approve"
+    },
+    {
+      "name": "CommentDeny",
+      "contentType": "Comment",
+      "method": "POST",
+      "path": "/comments/:comment/deny"
+    },
+    {
+      "name": "CommentDestroy",
+      "contentType": "Comment",
+      "method": "DELETE",
+      "path": "/comments/:comment"
+    },
+    {
+      "name": "CommentIndex",
+      "contentType": "Comment",
+      "method": "GET",
+      "path": "/comments"
+    },
+    {
+      "name": "CommentReact",
+      "contentType": "Comment",
+      "method": "PUT",
+      "path": "/comments/:comment/reaction"
+    },
+    {
+      "name": "CommentStore",
+      "contentType": "Comment",
+      "method": "POST",
+      "path": "/comments"
+    },
+    {
+      "name": "CommentUpdate",
+      "contentType": "Comment",
+      "method": "PATCH",
+      "path": "/comments/:comment"
+    },
+    {
+      "name": "ConnectionCode",
+      "contentType": "Connection",
+      "method": "GET",
+      "path": "/connections/code"
+    },
+    {
+      "name": "ConnectionDestroy",
+      "contentType": "Connection",
+      "method": "DELETE",
+      "path": "/connections/:connection"
+    },
+    {
+      "name": "ConnectionIndex",
+      "contentType": "Connection",
+      "method": "GET",
+      "path": "/connections"
+    },
+    {
+      "name": "ConnectionPending",
+      "contentType": "Connection",
+      "method": "GET",
+      "path": "/connections/pending"
+    },
+    {
+      "name": "ConnectionRotateCode",
+      "contentType": "Connection",
+      "method": "PUT",
+      "path": "/connections/code"
+    },
+    {
+      "name": "ConnectionStore",
+      "contentType": "Connection",
+      "method": "POST",
+      "path": "/connections/:user"
+    },
+    {
+      "name": "ConnectionStoreByCode",
+      "contentType": "Connection",
+      "method": "POST",
+      "path": "/connections/code/:code"
+    },
+    {
+      "name": "ConnectionUpdate",
+      "contentType": "Connection",
+      "method": "PATCH",
+      "path": "/connections/:connection"
+    },
+    {
+      "name": "CourseBranch",
+      "contentType": "Course",
+      "method": "POST",
+      "path": "/courses/:course/branch"
+    },
+    {
+      "name": "CourseCandidates",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/courses/candidates"
+    },
+    {
+      "name": "CourseCatalog",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/library/catalog",
+      "public": true
+    },
+    {
+      "name": "CourseDestroy",
+      "contentType": "Course",
+      "method": "DELETE",
+      "path": "/courses/:course"
+    },
+    {
+      "name": "CourseIndex",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/courses"
+    },
+    {
+      "name": "CourseLibrary",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/library/courses",
+      "public": true
+    },
+    {
+      "name": "CoursePracticeCheck",
+      "contentType": "Course",
+      "method": "POST",
+      "path": "/courses/:course/tests/:test/check",
+      "public": true
+    },
+    {
+      "name": "CoursePracticeShow",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/courses/:course/tests/:test",
+      "public": true
+    },
+    {
+      "name": "CoursePublishPublish",
+      "contentType": "Course",
+      "method": "POST",
+      "path": "/courses/:course/publish"
+    },
+    {
+      "name": "CoursePublishUnpublish",
+      "contentType": "Course",
+      "method": "POST",
+      "path": "/courses/:course/unpublish"
+    },
+    {
+      "name": "CourseShow",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/courses/:course",
+      "public": true
+    },
+    {
+      "name": "CourseStore",
+      "contentType": "Course",
+      "method": "POST",
+      "path": "/courses"
+    },
+    {
+      "name": "CourseUpdate",
+      "contentType": "Course",
+      "method": "PUT",
+      "path": "/courses/:course"
+    },
+    {
+      "name": "FigureImage",
+      "contentType": "Figure",
+      "method": "GET",
+      "path": "/figures/:figure/image",
+      "public": true
+    },
+    {
+      "name": "FigureStore",
+      "contentType": "Figure",
+      "method": "POST",
+      "path": "/figures"
+    },
+    {
+      "name": "FollowDestroy",
+      "contentType": "Profile",
+      "method": "DELETE",
+      "path": "/users/:user/follow"
+    },
+    {
+      "name": "FollowStore",
+      "contentType": "Profile",
+      "method": "POST",
+      "path": "/users/:user/follow"
+    },
+    {
+      "name": "GenerationCancel",
+      "contentType": "Generation",
+      "method": "POST",
+      "path": "/generations/:generation/cancel"
+    },
+    {
+      "name": "GenerationIndex",
+      "contentType": "Generation",
+      "method": "GET",
+      "path": "/generations"
+    },
+    {
+      "name": "GenerationShow",
+      "contentType": "Generation",
+      "method": "GET",
+      "path": "/generations/:generation"
+    },
+    {
+      "name": "GenerationStore",
+      "contentType": "Generation",
+      "method": "POST",
+      "path": "/generations"
+    },
+    {
+      "name": "GradebookCourse",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/courses/:course/gradebook"
+    },
+    {
+      "name": "GradebookTest",
+      "contentType": "Test",
+      "method": "GET",
+      "path": "/tests/:test/gradebook"
+    },
+    {
+      "name": "GradingQueue",
+      "contentType": "Answer",
+      "method": "GET",
+      "path": "/grading"
+    },
+    {
+      "name": "IntegrationsShow",
+      "contentType": "Integration",
+      "method": "GET",
+      "path": "/integrations"
+    },
+    {
+      "name": "Library",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/library",
+      "public": true
+    },
+    {
+      "name": "LookShowForStudent",
+      "contentType": "User",
+      "method": "GET",
+      "path": "/students/:user/look"
+    },
+    {
+      "name": "LookUpdateForStudent",
+      "contentType": "User",
+      "method": "PUT",
+      "path": "/students/:user/look"
+    },
+    {
+      "name": "LookUpdateOwn",
+      "contentType": "Profile",
+      "method": "PUT",
+      "path": "/profile/look"
+    },
+    {
+      "name": "MaterialDestroy",
+      "contentType": "Material",
+      "method": "DELETE",
+      "path": "/materials/:material"
+    },
+    {
+      "name": "MaterialDoneCards",
+      "contentType": "Material",
+      "method": "PUT",
+      "path": "/materials/:material/cards"
+    },
+    {
+      "name": "MaterialDoneDestroy",
+      "contentType": "Material",
+      "method": "DELETE",
+      "path": "/materials/:material/done"
+    },
+    {
+      "name": "MaterialDoneStore",
+      "contentType": "Material",
+      "method": "PUT",
+      "path": "/materials/:material/done"
+    },
+    {
+      "name": "MaterialFile",
+      "contentType": "Material",
+      "method": "GET",
+      "path": "/materials/:material/file",
+      "public": true
+    },
+    {
+      "name": "MaterialIndex",
+      "contentType": "Material",
+      "method": "GET",
+      "path": "/materials"
+    },
+    {
+      "name": "MaterialPublishPublish",
+      "contentType": "Material",
+      "method": "POST",
+      "path": "/materials/:material/publish"
+    },
+    {
+      "name": "MaterialPublishUnpublish",
+      "contentType": "Material",
+      "method": "POST",
+      "path": "/materials/:material/unpublish"
+    },
+    {
+      "name": "MaterialShareDestroy",
+      "contentType": "Material",
+      "method": "DELETE",
+      "path": "/materials/:material/shares/:share"
+    },
+    {
+      "name": "MaterialShareIndex",
+      "contentType": "Material",
+      "method": "GET",
+      "path": "/materials/:material/shares"
+    },
+    {
+      "name": "MaterialShareStore",
+      "contentType": "Material",
+      "method": "POST",
+      "path": "/materials/:material/shares"
+    },
+    {
+      "name": "MaterialShow",
+      "contentType": "Material",
+      "method": "GET",
+      "path": "/materials/:material",
+      "public": true
+    },
+    {
+      "name": "MaterialStore",
+      "contentType": "Material",
+      "method": "POST",
+      "path": "/materials"
+    },
+    {
+      "name": "MaterialUpdate",
+      "contentType": "Material",
+      "method": "PUT",
+      "path": "/materials/:material"
+    },
+    {
+      "name": "MaterialsLibrary",
+      "contentType": "Course",
+      "method": "GET",
+      "path": "/library/materials",
+      "public": true
+    },
+    {
+      "name": "MathStep",
+      "contentType": "Question",
+      "method": "POST",
+      "path": "/math/step",
+      "public": true
+    },
+    {
+      "name": "McpTokenDestroy",
+      "contentType": "Integration",
+      "method": "DELETE",
+      "path": "/integrations/mcp-tokens/:id"
+    },
+    {
+      "name": "McpTokenStore",
+      "contentType": "Integration",
+      "method": "POST",
+      "path": "/integrations/mcp-tokens"
+    },
+    {
+      "name": "MyAssignments",
+      "contentType": "Assignment",
+      "method": "GET",
+      "path": "/assignments"
+    },
+    {
+      "name": "MyAttempts",
+      "contentType": "Attempt",
+      "method": "GET",
+      "path": "/attempts"
+    },
+    {
+      "name": "NotificationIndex",
+      "contentType": "User",
+      "method": "GET",
+      "path": "/notifications"
+    },
+    {
+      "name": "NotificationRead",
+      "contentType": "User",
+      "method": "POST",
+      "path": "/notifications/read"
+    },
+    {
+      "name": "NotificationUnreadCount",
+      "contentType": "User",
+      "method": "GET",
+      "path": "/notifications/unread-count"
+    },
+    {
+      "name": "PageHead",
+      "contentType": "SiteSetting",
+      "method": "GET",
+      "path": "/page-head",
+      "public": true
+    },
+    {
+      "name": "PageImage",
+      "contentType": "SiteSetting",
+      "method": "GET",
+      "path": "/page-image",
+      "public": true
+    },
+    {
+      "name": "PageView",
+      "contentType": "DailyMetric",
+      "method": "POST",
+      "path": "/analytics/view",
+      "public": true
+    },
+    {
+      "name": "ProfileAvatarDestroy",
+      "contentType": "Profile",
+      "method": "DELETE",
+      "path": "/profile/avatar"
+    },
+    {
+      "name": "ProfileAvatarStore",
+      "contentType": "Profile",
+      "method": "POST",
+      "path": "/profile/avatar"
+    },
+    {
+      "name": "ProfileShow",
+      "contentType": "Profile",
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "name": "ProfileUpdate",
+      "contentType": "Profile",
+      "method": "PUT",
+      "path": "/profile"
+    },
+    {
+      "name": "PublicProfile",
+      "contentType": "Profile",
+      "method": "GET",
+      "path": "/profiles/:user",
+      "public": true
+    },
+    {
+      "name": "QuestionPreview",
+      "contentType": "Question",
+      "method": "POST",
+      "path": "/questions/preview"
+    },
+    {
+      "name": "SharedMaterial",
+      "contentType": "Material",
+      "method": "GET",
+      "path": "/materials/shared"
+    },
+    {
+      "name": "Site",
+      "contentType": "SiteSetting",
+      "method": "GET",
+      "path": "/site",
+      "public": true
+    },
+    {
+      "name": "SlugResolve",
+      "contentType": "UrlSlug",
+      "method": "GET",
+      "path": "/resolve",
+      "public": true
+    },
+    {
+      "name": "SlugShowHandle",
+      "contentType": "Profile",
+      "method": "GET",
+      "path": "/profile/handle"
+    },
+    {
+      "name": "SlugUpdateCourse",
+      "contentType": "Course",
+      "method": "PUT",
+      "path": "/courses/:course/slug"
+    },
+    {
+      "name": "SlugUpdateHandle",
+      "contentType": "Profile",
+      "method": "PUT",
+      "path": "/profile/handle"
+    },
+    {
+      "name": "StudentAssignments",
+      "contentType": "User",
+      "method": "GET",
+      "path": "/students/:user/assignments"
+    },
+    {
+      "name": "TeacherDirectory",
+      "contentType": "Profile",
+      "method": "GET",
+      "path": "/teachers",
+      "public": true
+    },
+    {
+      "name": "TestAttempts",
+      "contentType": "Test",
+      "method": "GET",
+      "path": "/tests/:test/attempts"
+    },
+    {
+      "name": "TestComments",
+      "contentType": "Test",
+      "method": "PUT",
+      "path": "/tests/:test/comments"
+    },
+    {
+      "name": "TestCopy",
+      "contentType": "Test",
+      "method": "POST",
+      "path": "/tests/:test/copy"
+    },
+    {
+      "name": "TestDestroy",
+      "contentType": "Test",
+      "method": "DELETE",
+      "path": "/tests/:test"
+    },
+    {
+      "name": "TestIndex",
+      "contentType": "Test",
+      "method": "GET",
+      "path": "/tests"
+    },
+    {
+      "name": "TestPublishPublish",
+      "contentType": "Test",
+      "method": "POST",
+      "path": "/tests/:test/publish"
+    },
+    {
+      "name": "TestPublishUnpublish",
+      "contentType": "Test",
+      "method": "POST",
+      "path": "/tests/:test/unpublish"
+    },
+    {
+      "name": "TestShow",
+      "contentType": "Test",
+      "method": "GET",
+      "path": "/tests/:test",
+      "public": true
+    },
+    {
+      "name": "TestStore",
+      "contentType": "Test",
+      "method": "POST",
+      "path": "/tests"
+    },
+    {
+      "name": "TestUpdate",
+      "contentType": "Test",
+      "method": "PUT",
+      "path": "/tests/:test"
+    },
+    {
+      "name": "User",
+      "contentType": "User",
+      "method": "GET",
+      "path": "/user"
+    },
+    {
+      "name": "VerificationNotification",
+      "contentType": "User",
+      "method": "POST",
+      "path": "/auth/verification-notification"
+    },
+    {
+      "name": "VisitorCount",
+      "contentType": "DailyMetric",
+      "method": "POST",
+      "path": "/analytics/visitor",
+      "public": true
+    }
+  ],
   "accounts": {
     "signUp": {
       "hook": "SignUpScreen",

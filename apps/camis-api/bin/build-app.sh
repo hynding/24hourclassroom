@@ -31,6 +31,10 @@ app="${1:-}"
 [[ -z "$app" ]] && exit 0
 if [[ ! -f "$app/artisan" ]]; then
   "${camis[@]}" scaffold filament "$app" --name 24hourclassroom-api
+  # The old API's packages its domain code needs (camis brings Sanctum and Spatie), and Pest for
+  # its tests.
+  (cd "$app" && composer require --quiet --no-interaction laravel/mcp:^1.0 laravel/socialite:^5.31 symfony/yaml:^7.2 \
+    && composer require --quiet --no-interaction --dev pestphp/pest:^3.8 pestphp/pest-plugin-laravel:^3.2 -W)
 fi
 # Take away what the last copy put there first, so a file a rebuild no longer writes (a migration
 # whose number moved, say) does not linger.
@@ -38,6 +42,8 @@ record="$app/.camis-api-overlay"
 if [[ -f "$record" ]]; then
   while IFS= read -r path; do rm -f "$app/$path"; done < "$record"
 fi
+# The old API's domain code, from apps/api, before the overlay: protected/ wins over both.
+php bin/port-legacy.php ../api "$app"
 cp -R generated/filament/. "$app/"
 (cd generated/filament && find . -type f | sed 's|^\./||') > "$record"
 (cd "$app" && composer dump-autoload --quiet)

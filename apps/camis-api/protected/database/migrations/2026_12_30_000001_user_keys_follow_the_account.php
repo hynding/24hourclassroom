@@ -14,8 +14,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('answers', function (Blueprint $table): void {
-            $table->dropForeign(['graded_by_id']);
-            $table->foreign('graded_by_id')->references('id')->on('users')->nullOnDelete();
+            // camis writes the plain column signed; a key to users.id must match it.
+            $table->unsignedBigInteger('graded_by')->nullable()->change();
+            $table->foreign('graded_by')->references('id')->on('users')->nullOnDelete();
         });
         Schema::table('assignments', function (Blueprint $table): void {
             $table->dropForeign(['student_id']);
@@ -54,8 +55,9 @@ return new class extends Migration
             $table->foreign('requester_id')->references('id')->on('users')->cascadeOnDelete();
         });
         Schema::table('course_seed_runs', function (Blueprint $table): void {
-            $table->dropForeign(['started_by_id']);
-            $table->foreign('started_by_id')->references('id')->on('users')->nullOnDelete();
+            // camis writes the plain column signed; a key to users.id must match it.
+            $table->unsignedBigInteger('started_by')->nullable()->change();
+            $table->foreign('started_by')->references('id')->on('users')->nullOnDelete();
         });
         Schema::table('course_seed_runs', function (Blueprint $table): void {
             $table->dropForeign(['teacher_id']);
@@ -106,8 +108,9 @@ return new class extends Migration
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
         });
         Schema::table('url_slugs', function (Blueprint $table): void {
-            $table->dropForeign(['reviewed_by_id']);
-            $table->foreign('reviewed_by_id')->references('id')->on('users')->nullOnDelete();
+            // camis writes the plain column signed; a key to users.id must match it.
+            $table->unsignedBigInteger('reviewed_by')->nullable()->change();
+            $table->foreign('reviewed_by')->references('id')->on('users')->nullOnDelete();
         });
         Schema::table('url_slugs', function (Blueprint $table): void {
             $table->dropForeign(['user_id']);
@@ -117,10 +120,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('answers', function (Blueprint $table): void {
-            $table->dropForeign(['graded_by_id']);
-            $table->foreign('graded_by_id')->references('id')->on('users');
-        });
+        Schema::table('answers', fn (Blueprint $table) => $table->dropForeign(['graded_by']));
         Schema::table('assignments', function (Blueprint $table): void {
             $table->dropForeign(['student_id']);
             $table->foreign('student_id')->references('id')->on('users');
@@ -157,10 +157,7 @@ return new class extends Migration
             $table->dropForeign(['requester_id']);
             $table->foreign('requester_id')->references('id')->on('users');
         });
-        Schema::table('course_seed_runs', function (Blueprint $table): void {
-            $table->dropForeign(['started_by_id']);
-            $table->foreign('started_by_id')->references('id')->on('users');
-        });
+        Schema::table('course_seed_runs', fn (Blueprint $table) => $table->dropForeign(['started_by']));
         Schema::table('course_seed_runs', function (Blueprint $table): void {
             $table->dropForeign(['teacher_id']);
             $table->foreign('teacher_id')->references('id')->on('users');
@@ -209,10 +206,7 @@ return new class extends Migration
             $table->dropForeign(['user_id']);
             $table->foreign('user_id')->references('id')->on('users');
         });
-        Schema::table('url_slugs', function (Blueprint $table): void {
-            $table->dropForeign(['reviewed_by_id']);
-            $table->foreign('reviewed_by_id')->references('id')->on('users');
-        });
+        Schema::table('url_slugs', fn (Blueprint $table) => $table->dropForeign(['reviewed_by']));
         Schema::table('url_slugs', function (Blueprint $table): void {
             $table->dropForeign(['user_id']);
             $table->foreign('user_id')->references('id')->on('users');

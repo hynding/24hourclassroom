@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Enums\Role;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * COPPA: a role that screens age (Role::screensAge) asks birth month and year at sign-up and
@@ -30,6 +32,25 @@ final class AgeScreen
         }
 
         return self::oldEnough($year, $month, $today) ? null : self::UNDER_AGE;
+    }
+
+    /** The old API's request rules, kept for the code that still reads the form's snake_case keys. */
+    public static function rules(): array
+    {
+        $year = (int) now()->year;
+
+        return [
+            'birth_month' => ['nullable', 'integer', 'between:1,12'],
+            'birth_year' => ['nullable', 'integer', 'between:'.($year - 120).','.$year],
+        ];
+    }
+
+    public static function assertAllowed(Request $request, Role $role): void
+    {
+        $refusal = self::refusal($role, $request->integer('birth_month') ?: null, $request->integer('birth_year') ?: null);
+        if ($refusal !== null) {
+            throw ValidationException::withMessages(['birth_year' => [$refusal]]);
+        }
     }
 
     public static function oldEnough(int $year, int $month, ?CarbonImmutable $today = null): bool
