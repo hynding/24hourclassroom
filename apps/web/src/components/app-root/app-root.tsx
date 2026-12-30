@@ -252,6 +252,8 @@ export class AppRoot {
         return <page-register></page-register>;
       case 'page-register-role':
         return <page-register-role></page-register-role>;
+      case 'page-oauth-return':
+        return <page-oauth-return></page-oauth-return>;
       case 'page-forgot-password':
         return <page-forgot-password></page-forgot-password>;
       case 'page-reset-password':

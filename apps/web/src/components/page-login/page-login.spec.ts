@@ -17,6 +17,8 @@ describe('page-login', () => {
     expect(root.querySelector('input[type="email"]')).not.toBeNull();
     expect(root.querySelector('input[type="password"]')).not.toBeNull();
     expect(root.textContent).toContain('Google');
+    // The old API's Socialite route unless the build says the API is the camis one.
+    expect(root.querySelector('a[href$="/auth/google/redirect"]')).not.toBeNull();
   });
 
   it('renders field errors from state', async () => {

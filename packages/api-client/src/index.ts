@@ -68,6 +68,48 @@ import type {
 export interface ApiClientOptions {
   baseUrl: string;
   fetchFn?: typeof fetch;
+  /**
+   * How a signed-in browser is known. `session` (the default): the old API's Sanctum cookie
+   * session, with its CSRF cookie. `token`: the API rebuilt on camis (apps/camis-api): a short
+   * access token kept in memory, renewed from an httpOnly refresh cookie the browser holds.
+   */
+  auth?: 'session' | 'token';
+}
+
+/** What a sign-in by a provider (Google) answers in token mode. */
+export type ProviderSignIn = 'signed-in' | 'finish-sign-up';
+
+interface TokenSession {
+  jwt: string | null;
+  refreshing: Promise<boolean> | null;
+}
+
+/**
+ * One access token per API, shared by every client of it on the page (the stores each make their
+ * own ApiClient), never written to storage: a reload renews it from the refresh cookie.
+ */
+const tokenSessions = new Map<string, TokenSession>();
+
+/** Forgets every access token (tests). */
+export const resetTokenSessions = (): void => tokenSessions.clear();
+
+/** camis's field names in its error paths, as the old API named them. */
+const OLD_FIELD_NAMES: Record<string, string> = {
+  birthMonth: 'birth_month',
+  birthYear: 'birth_year',
+  identifier: 'email',
+  passwordConfirmation: 'password_confirmation',
+  code: 'token',
+};
+
+interface StrapiErrorBody {
+  data?: null;
+  error?: {
+    status?: number;
+    name?: string;
+    message?: string;
+    details?: { errors?: { path?: (string | number)[]; message?: string }[]; signUp?: unknown };
+  };
 }
 
 export class ApiError extends Error {
@@ -75,9 +117,37 @@ export class ApiError extends Error {
     public readonly status: number,
     message: string,
     public readonly errors?: Record<string, string[]>,
+    /** A provider sign-in that waits for the sign-up's fields (camis's "Finish signing up"). */
+    public readonly signUp?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
+  }
+
+  /**
+   * The error a body says: the old API's `{message, errors}`, or Strapi's `{data, error}` from
+   * camis's own routes (sign-in), whose ValidationError reads as the old 422 with its fields.
+   */
+  static from(status: number, body: unknown, fallback: string): ApiError {
+    const strapi = (body as StrapiErrorBody | null)?.error;
+    if (strapi !== undefined && strapi !== null && typeof strapi === 'object') {
+      const errors: Record<string, string[]> = {};
+      for (const e of strapi.details?.errors ?? []) {
+        const [first, ...rest] = (e.path ?? []).map(String);
+        if (first === undefined || e.message === undefined) continue;
+        const key = [OLD_FIELD_NAMES[first] ?? first, ...rest].join('.');
+        (errors[key] ??= []).push(e.message);
+      }
+      const validation = strapi.name === 'ValidationError';
+      return new ApiError(
+        validation && status === 400 ? 422 : status,
+        strapi.message ?? fallback,
+        Object.keys(errors).length > 0 ? errors : undefined,
+        strapi.details?.signUp,
+      );
+    }
+    const old = body as { message?: string; errors?: Record<string, string[]> } | null;
+    return new ApiError(status, old?.message ?? fallback, old?.errors);
   }
 }
 
@@ -124,6 +194,29 @@ export class ApiClient {
 
   constructor(private readonly opts: ApiClientOptions) {}
 
+  /** Whether this client signs in with camis's tokens (see ApiClientOptions.auth). */
+  get usesTokens(): boolean {
+    return this.tokenMode;
+  }
+
+  private get tokenMode(): boolean {
+    return this.opts.auth === 'token';
+  }
+
+  private get session(): TokenSession {
+    let session = tokenSessions.get(this.opts.baseUrl);
+    if (session === undefined) {
+      session = { jwt: null, refreshing: null };
+      tokenSessions.set(this.opts.baseUrl, session);
+    }
+    return session;
+  }
+
+  /** Where the Google button sends the browser. */
+  googleSignInUrl(): string {
+    return this.tokenMode ? `${this.opts.baseUrl}/api/connect/google` : `${this.opts.baseUrl}/auth/google/redirect`;
+  }
+
   private get fetchFn(): typeof fetch {
     return this.opts.fetchFn ?? fetch.bind(globalThis);
   }
@@ -158,6 +251,9 @@ export class ApiClient {
   }
 
   async currentUser(): Promise<User | null> {
+    if (this.tokenMode && this.session.jwt === null && !(await this.refresh())) {
+      return null;
+    }
     try {
       return await this.get<User>('/api/user');
     } catch (e) {
@@ -169,31 +265,133 @@ export class ApiClient {
   }
 
   async register(data: RegisterData): Promise<void> {
-    await this.post('/api/auth/register', data);
+    if (!this.tokenMode) {
+      await this.post('/api/auth/register', data);
+      return;
+    }
+    // The old API checked the confirmation; camis's sign-up takes one password.
+    if (data.password !== data.password_confirmation) {
+      const message = 'The password field confirmation does not match.';
+      throw new ApiError(422, message, { password: [message] });
+    }
+    const body: Record<string, unknown> = {
+      // An account's username is its address: the site signs in by address and never shows one.
+      username: data.email,
+      email: data.email,
+      password: data.password,
+      name: data.name,
+      role: data.role,
+    };
+    if (data.birth_month !== undefined) body.birthMonth = data.birth_month;
+    if (data.birth_year !== undefined) body.birthYear = data.birth_year;
+    this.signedIn(await this.post<{ jwt: string }>('/api/auth/local/register', body));
   }
 
   async login(data: { email: string; password: string }): Promise<void> {
-    await this.post('/api/auth/login', data);
+    if (!this.tokenMode) {
+      await this.post('/api/auth/login', data);
+      return;
+    }
+    this.signedIn(await this.post<{ jwt: string }>('/api/auth/local', { identifier: data.email, password: data.password }));
   }
 
   async logout(): Promise<void> {
-    await this.post('/api/auth/logout');
+    if (!this.tokenMode) {
+      await this.post('/api/auth/logout');
+      return;
+    }
+    try {
+      await this.post('/api/auth/logout', {});
+    } finally {
+      this.session.jwt = null;
+    }
   }
 
   async forgotPassword(email: string): Promise<{ message: string }> {
-    return this.post('/api/auth/forgot-password', { email });
+    if (!this.tokenMode) {
+      return this.post('/api/auth/forgot-password', { email });
+    }
+    await this.post('/api/auth/forgot-password', { email });
+    // The old API's sentence: camis answers every address alike, with no words of its own.
+    return { message: 'A reset link will be sent if the account exists.' };
   }
 
   async resetPassword(data: ResetPasswordData): Promise<void> {
-    await this.post('/api/auth/reset-password', data);
+    if (!this.tokenMode) {
+      await this.post('/api/auth/reset-password', data);
+      return;
+    }
+    this.signedIn(
+      await this.post<{ jwt: string }>('/api/auth/reset-password', {
+        code: data.token,
+        password: data.password,
+        passwordConfirmation: data.password_confirmation,
+      }),
+    );
   }
 
   async resendVerification(): Promise<void> {
     await this.post('/api/auth/verification-notification');
   }
 
+  /**
+   * Token mode: the browser is back from Google with its access token; camis signs the account
+   * in, or, for an address it has no account for, waits for the sign-up's role
+   * (`completeOauth`).
+   */
+  async finishProviderSignIn(provider: string, accessToken: string): Promise<ProviderSignIn> {
+    try {
+      this.signedIn(
+        await this.get<{ jwt: string }>(
+          `/api/auth/${encodeURIComponent(provider)}/callback?access_token=${encodeURIComponent(accessToken)}`,
+        ),
+      );
+      return 'signed-in';
+    } catch (e) {
+      if (e instanceof ApiError && e.signUp !== undefined) {
+        return 'finish-sign-up';
+      }
+      throw e;
+    }
+  }
+
   async completeOauth(role: RegistrationRole, birth?: Partial<BirthMonthYear>): Promise<void> {
-    await this.post('/api/auth/oauth/complete', { role, ...(birth ?? {}) });
+    if (!this.tokenMode) {
+      await this.post('/api/auth/oauth/complete', { role, ...(birth ?? {}) });
+      return;
+    }
+    const body: Record<string, unknown> = { role };
+    if (birth?.birth_month !== undefined) body.birthMonth = birth.birth_month;
+    if (birth?.birth_year !== undefined) body.birthYear = birth.birth_year;
+    this.signedIn(await this.post<{ jwt: string }>('/api/auth/google/sign-up', body));
+  }
+
+  private signedIn(answer: { jwt?: string } | undefined): void {
+    this.session.jwt = typeof answer?.jwt === 'string' ? answer.jwt : null;
+  }
+
+  /** Renews the access token from the refresh cookie; one renewal at a time per API. */
+  private refresh(): Promise<boolean> {
+    const session = this.session;
+    session.refreshing ??= (async () => {
+      try {
+        const res = await this.fetchFn(`${this.opts.baseUrl}/api/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'x-strapi-refresh-cookie': 'httpOnly' },
+          body: '{}',
+        });
+        const body = res.ok ? ((await res.json().catch(() => null)) as { jwt?: string } | null) : null;
+        session.jwt = typeof body?.jwt === 'string' ? body.jwt : null;
+        return session.jwt !== null;
+      } catch {
+        session.jwt = null;
+        return false;
+      } finally {
+        session.refreshing = null;
+      }
+    })();
+    return session.refreshing;
   }
 
   async getTeachers(filters: TeacherFilters = {}): Promise<Paginated<TeacherSummary>> {
@@ -208,7 +406,8 @@ export class ApiClient {
   }
 
   async getPublicProfile(id: number): Promise<PublicProfile> {
-    return this.get<PublicProfile>(`/api/users/${id}`);
+    // The API rebuilt on camis moved it: Strapi's own users routes take /api/users/:id.
+    return this.get<PublicProfile>(this.tokenMode ? `/api/profiles/${id}` : `/api/users/${id}`);
   }
 
   /** A vanity path (`/courses/<slug>`, `/teachers/<handle>[/<slug>]`) to what it names; 404 if nothing the viewer can open. */
@@ -789,7 +988,7 @@ export class ApiClient {
   }
 
   private async ensureCsrf(): Promise<void> {
-    if (this.csrfReady) {
+    if (this.csrfReady || this.tokenMode) {
       return;
     }
     await this.fetchFn(`${this.opts.baseUrl}/sanctum/csrf-cookie`, { credentials: 'include' });
@@ -804,16 +1003,26 @@ export class ApiClient {
     return match ? decodeURIComponent(match[1]) : null;
   }
 
-  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  private async request<T>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
     const headers: Record<string, string> = { Accept: 'application/json' };
     // FormData must set its own Content-Type so the browser can add the multipart boundary.
     if (body !== undefined && !isForm) {
       headers['Content-Type'] = 'application/json';
     }
-    const token = this.readXsrfToken();
-    if (token) {
-      headers['X-XSRF-TOKEN'] = token;
+    if (this.tokenMode) {
+      if (this.session.jwt !== null) {
+        headers.Authorization = `Bearer ${this.session.jwt}`;
+      }
+      // Sign-in and sign-out set and clear the refresh cookie rather than answer it in the body.
+      if (path.startsWith('/api/auth/')) {
+        headers['x-strapi-refresh-cookie'] = 'httpOnly';
+      }
+    } else {
+      const token = this.readXsrfToken();
+      if (token) {
+        headers['X-XSRF-TOKEN'] = token;
+      }
     }
 
     const res = await this.fetchFn(`${this.opts.baseUrl}${path}`, {
@@ -823,15 +1032,15 @@ export class ApiClient {
       body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
 
+    // An access token lasts minutes: a refused one is renewed once and the call made again.
+    if (res.status === 401 && this.tokenMode && !retried && !path.startsWith('/api/auth/') && this.session.jwt !== null) {
+      if (await this.refresh()) {
+        return this.request<T>(method, path, body, true);
+      }
+    }
+
     if (!res.ok) {
-      const body = (await res.json().catch(() => null)) as
-        | { message?: string; errors?: Record<string, string[]> }
-        | null;
-      throw new ApiError(
-        res.status,
-        body?.message ?? `${method} ${path} failed with status ${res.status}`,
-        body?.errors,
-      );
+      throw ApiError.from(res.status, (await res.json().catch(() => null)) as unknown, `${method} ${path} failed with status ${res.status}`);
     }
 
     return res.status === 204 ? (undefined as T) : ((await res.json()) as T);

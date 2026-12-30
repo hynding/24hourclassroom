@@ -17,7 +17,8 @@ export class PageResetPassword {
     this.errors = {};
     try {
       await authStore.resetPassword({
-        token: params.get('token') ?? '',
+        // camis mails `?code=`; the old API mailed `?token=&email=`.
+        token: params.get('code') ?? params.get('token') ?? '',
         email: params.get('email') ?? '',
         password: this.password,
         password_confirmation: this.passwordConfirmation,
