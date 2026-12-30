@@ -1,0 +1,1479 @@
+{
+  "version": 1,
+  "contentTypes": [
+    {
+      "name": "User",
+      "kind": "collection",
+      "builtin": "user",
+      "fields": []
+    },
+    {
+      "name": "Profile",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "oneToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "bio"
+        },
+        {
+          "type": "string",
+          "name": "school"
+        },
+        {
+          "type": "string",
+          "name": "specialties"
+        },
+        {
+          "type": "json",
+          "name": "subjects"
+        },
+        {
+          "type": "json",
+          "name": "gradeLevels"
+        },
+        {
+          "type": "string",
+          "name": "avatarPath"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Follow",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "follower",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "followed",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Connection",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "requester",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "addressee",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "pending",
+            "accepted"
+          ],
+          "required": true,
+          "default": "pending"
+        },
+        {
+          "type": "string",
+          "name": "pairKey",
+          "required": true,
+          "unique": true
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Test",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "slug",
+          "maxLength": 120,
+          "unique": true
+        },
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "title",
+          "required": true,
+          "maxLength": 160
+        },
+        {
+          "type": "text",
+          "name": "description"
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ],
+          "required": true
+        },
+        {
+          "type": "json",
+          "name": "standards"
+        },
+        {
+          "type": "enumeration",
+          "name": "visibility",
+          "values": [
+            "private",
+            "public"
+          ],
+          "required": true,
+          "default": "private"
+        },
+        {
+          "type": "boolean",
+          "name": "commentsEnabled",
+          "required": true,
+          "default": true
+        },
+        {
+          "type": "relation",
+          "name": "copiedFrom",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "onDelete": "setNull"
+        },
+        {
+          "type": "dateTime",
+          "name": "madePublicAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Figure",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "slug",
+          "maxLength": 160,
+          "unique": true
+        },
+        {
+          "type": "string",
+          "name": "path",
+          "required": true,
+          "unique": true
+        },
+        {
+          "type": "string",
+          "name": "mimeType",
+          "required": true,
+          "maxLength": 100
+        },
+        {
+          "type": "integer",
+          "name": "sizeBytes",
+          "required": true,
+          "min": 0
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Question",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "slug",
+          "maxLength": 80
+        },
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "integer",
+          "name": "position",
+          "required": true,
+          "min": 0
+        },
+        {
+          "type": "enumeration",
+          "name": "type",
+          "values": [
+            "multiple_choice",
+            "multi_select",
+            "true_false",
+            "short_answer",
+            "numeric",
+            "fill_blank",
+            "long_answer"
+          ],
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "prompt",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "stimulus"
+        },
+        {
+          "type": "relation",
+          "name": "figure",
+          "relationKind": "manyToOne",
+          "target": "Figure",
+          "onDelete": "setNull"
+        },
+        {
+          "type": "string",
+          "name": "figureAlt",
+          "maxLength": 500
+        },
+        {
+          "type": "json",
+          "name": "options"
+        },
+        {
+          "type": "json",
+          "name": "optionExplanations"
+        },
+        {
+          "type": "json",
+          "name": "answer",
+          "required": true
+        },
+        {
+          "type": "integer",
+          "name": "points",
+          "required": true,
+          "default": 1,
+          "min": 0
+        },
+        {
+          "type": "boolean",
+          "name": "partialCredit",
+          "required": true,
+          "default": false
+        },
+        {
+          "type": "boolean",
+          "name": "autoGrade",
+          "required": true,
+          "default": true
+        },
+        {
+          "type": "text",
+          "name": "explanation"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": [],
+        "softDelete": true
+      }
+    },
+    {
+      "name": "Classroom",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "name",
+          "required": true,
+          "maxLength": 100
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ]
+        },
+        {
+          "type": "string",
+          "name": "joinCode",
+          "required": true,
+          "maxLength": 12,
+          "unique": true
+        },
+        {
+          "type": "boolean",
+          "name": "joinOpen",
+          "required": true,
+          "default": true
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Assignment",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "student",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "teacher",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "classroom",
+          "relationKind": "manyToOne",
+          "target": "Classroom",
+          "onDelete": "setNull"
+        },
+        {
+          "type": "dateTime",
+          "name": "dueAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Attempt",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "student",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "assignment",
+          "relationKind": "manyToOne",
+          "target": "Assignment",
+          "onDelete": "setNull"
+        },
+        {
+          "type": "dateTime",
+          "name": "startedAt",
+          "required": true
+        },
+        {
+          "type": "dateTime",
+          "name": "submittedAt"
+        },
+        {
+          "type": "decimal",
+          "name": "score",
+          "precision": 8,
+          "scale": 2
+        },
+        {
+          "type": "decimal",
+          "name": "maxScore",
+          "precision": 8,
+          "scale": 2
+        },
+        {
+          "type": "dateTime",
+          "name": "gradedAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Answer",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "attempt",
+          "relationKind": "manyToOne",
+          "target": "Attempt",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "question",
+          "relationKind": "manyToOne",
+          "target": "Question",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "json",
+          "name": "response"
+        },
+        {
+          "type": "decimal",
+          "name": "awarded",
+          "precision": 8,
+          "scale": 2
+        },
+        {
+          "type": "json",
+          "name": "gradedAnswer"
+        },
+        {
+          "type": "relation",
+          "name": "gradedBy",
+          "relationKind": "manyToOne",
+          "target": "User"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Material",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "slug",
+          "maxLength": 120,
+          "unique": true
+        },
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "title",
+          "required": true,
+          "maxLength": 160
+        },
+        {
+          "type": "text",
+          "name": "description"
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ],
+          "required": true
+        },
+        {
+          "type": "json",
+          "name": "standards"
+        },
+        {
+          "type": "enumeration",
+          "name": "visibility",
+          "values": [
+            "private",
+            "public"
+          ],
+          "required": true,
+          "default": "private"
+        },
+        {
+          "type": "string",
+          "name": "originalName",
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "path",
+          "required": true,
+          "unique": true
+        },
+        {
+          "type": "string",
+          "name": "mimeType",
+          "required": true,
+          "maxLength": 100
+        },
+        {
+          "type": "bigInteger",
+          "name": "sizeBytes",
+          "min": 0,
+          "required": true
+        },
+        {
+          "type": "dateTime",
+          "name": "madePublicAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "MaterialShare",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "material",
+          "relationKind": "manyToOne",
+          "target": "Material",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Integration",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "oneToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "anthropicApiKey",
+          "private": true,
+          "writable": false
+        },
+        {
+          "type": "string",
+          "name": "anthropicKeyHint",
+          "maxLength": 4,
+          "writable": false
+        },
+        {
+          "type": "dateTime",
+          "name": "anthropicKeyVerifiedAt"
+        },
+        {
+          "type": "string",
+          "name": "anthropicEnvironmentId"
+        },
+        {
+          "type": "string",
+          "name": "anthropicAgentId"
+        },
+        {
+          "type": "integer",
+          "name": "anthropicAgentVersion",
+          "min": 0
+        },
+        {
+          "type": "string",
+          "name": "anthropicConfigHash",
+          "maxLength": 64
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Course",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "slug",
+          "maxLength": 120,
+          "unique": true
+        },
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "branchedFrom",
+          "relationKind": "manyToOne",
+          "target": "Course",
+          "onDelete": "setNull"
+        },
+        {
+          "type": "string",
+          "name": "title",
+          "required": true,
+          "maxLength": 160
+        },
+        {
+          "type": "text",
+          "name": "description"
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ],
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "visibility",
+          "values": [
+            "private",
+            "public"
+          ],
+          "required": true,
+          "default": "private"
+        },
+        {
+          "type": "boolean",
+          "name": "commentReactions",
+          "required": true,
+          "default": false
+        },
+        {
+          "type": "dateTime",
+          "name": "madePublicAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "CourseItem",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "course",
+          "relationKind": "manyToOne",
+          "target": "Course",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "integer",
+          "name": "position",
+          "required": true,
+          "min": 0
+        },
+        {
+          "type": "string",
+          "name": "section",
+          "maxLength": 160
+        },
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "material",
+          "relationKind": "manyToOne",
+          "target": "Material",
+          "onDelete": "cascade"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Generation",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "title",
+          "required": true,
+          "maxLength": 160
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ],
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "instructions"
+        },
+        {
+          "type": "integer",
+          "name": "questionCount",
+          "required": true,
+          "min": 0,
+          "max": 255
+        },
+        {
+          "type": "json",
+          "name": "materialIds",
+          "required": true
+        },
+        {
+          "type": "json",
+          "name": "fileIds"
+        },
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "queued",
+            "running",
+            "awaiting_tool",
+            "done",
+            "failed",
+            "cancelled",
+            "budget_reached"
+          ],
+          "required": true,
+          "default": "queued"
+        },
+        {
+          "type": "string",
+          "name": "sessionId"
+        },
+        {
+          "type": "string",
+          "name": "lastEventId"
+        },
+        {
+          "type": "string",
+          "name": "pendingToolEventId"
+        },
+        {
+          "type": "json",
+          "name": "pendingToolResult"
+        },
+        {
+          "type": "integer",
+          "name": "toolFailures",
+          "required": true,
+          "default": 0,
+          "min": 0,
+          "max": 255
+        },
+        {
+          "type": "text",
+          "name": "agentNote"
+        },
+        {
+          "type": "text",
+          "name": "error"
+        },
+        {
+          "type": "integer",
+          "name": "listCostCents",
+          "min": 0
+        },
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "onDelete": "setNull"
+        },
+        {
+          "type": "dateTime",
+          "name": "startedAt"
+        },
+        {
+          "type": "dateTime",
+          "name": "finishedAt"
+        },
+        {
+          "type": "dateTime",
+          "name": "archivedAt"
+        },
+        {
+          "type": "integer",
+          "name": "teardownAttempts",
+          "required": true,
+          "default": 0,
+          "min": 0,
+          "max": 255
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "Comment",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "parent",
+          "relationKind": "manyToOne",
+          "target": "Comment",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "question",
+          "relationKind": "manyToOne",
+          "target": "Question",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "material",
+          "relationKind": "manyToOne",
+          "target": "Material",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "course",
+          "relationKind": "manyToOne",
+          "target": "Course",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "text",
+          "name": "body",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "pending",
+            "approved",
+            "denied"
+          ],
+          "required": true,
+          "default": "approved"
+        },
+        {
+          "type": "dateTime",
+          "name": "editedAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": [],
+        "softDelete": true
+      }
+    },
+    {
+      "name": "CommentReaction",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "comment",
+          "relationKind": "manyToOne",
+          "target": "Comment",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "value",
+          "values": [
+            "up",
+            "down"
+          ],
+          "required": true
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "UrlSlug",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "enumeration",
+          "name": "kind",
+          "values": [
+            "teacher",
+            "teacher_course",
+            "site_course"
+          ],
+          "required": true
+        },
+        {
+          "type": "bigInteger",
+          "name": "scopeId",
+          "min": 0,
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "slug",
+          "required": true,
+          "maxLength": 60
+        },
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User"
+        },
+        {
+          "type": "relation",
+          "name": "course",
+          "relationKind": "manyToOne",
+          "target": "Course",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "pending",
+            "approved",
+            "rejected",
+            "retired"
+          ],
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "reviewedBy",
+          "relationKind": "manyToOne",
+          "target": "User"
+        },
+        {
+          "type": "dateTime",
+          "name": "reviewedAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "DailyMetric",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "date",
+          "name": "day",
+          "required": true
+        },
+        {
+          "type": "string",
+          "name": "metric",
+          "required": true,
+          "maxLength": 24
+        },
+        {
+          "type": "string",
+          "name": "dim",
+          "required": true,
+          "maxLength": 191,
+          "default": ""
+        },
+        {
+          "type": "integer",
+          "name": "count",
+          "required": true,
+          "default": 0,
+          "min": 0
+        }
+      ],
+      "options": {
+        "timestamps": false,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "StudyProgress",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        },
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "material",
+          "relationKind": "manyToOne",
+          "target": "Material",
+          "onDelete": "cascade"
+        },
+        {
+          "type": "decimal",
+          "name": "bestScore",
+          "precision": 8,
+          "scale": 2
+        },
+        {
+          "type": "integer",
+          "name": "bestMax",
+          "min": 0
+        },
+        {
+          "type": "decimal",
+          "name": "lastScore",
+          "precision": 8,
+          "scale": 2
+        },
+        {
+          "type": "integer",
+          "name": "lastMax",
+          "min": 0
+        },
+        {
+          "type": "integer",
+          "name": "runs",
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "type": "json",
+          "name": "knownCards"
+        },
+        {
+          "type": "dateTime",
+          "name": "doneAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      },
+      "names": {
+        "plural": "studyProgress"
+      }
+    },
+    {
+      "name": "ClassroomStudent",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "classroom",
+          "relationKind": "manyToOne",
+          "target": "Classroom",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "user",
+          "relationKind": "manyToOne",
+          "target": "User",
+          "required": true
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "ClassroomAssignment",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "relation",
+          "name": "classroom",
+          "relationKind": "manyToOne",
+          "target": "Classroom",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "test",
+          "relationKind": "manyToOne",
+          "target": "Test",
+          "required": true,
+          "onDelete": "cascade"
+        },
+        {
+          "type": "relation",
+          "name": "course",
+          "relationKind": "manyToOne",
+          "target": "Course",
+          "onDelete": "setNull"
+        },
+        {
+          "type": "dateTime",
+          "name": "dueAt"
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    },
+    {
+      "name": "SiteSetting",
+      "kind": "single",
+      "fields": [
+        {
+          "type": "enumeration",
+          "name": "layout",
+          "values": [
+            "stacked",
+            "rail"
+          ],
+          "required": true,
+          "default": "rail"
+        },
+        {
+          "type": "enumeration",
+          "name": "palette",
+          "values": [
+            "noon",
+            "evening",
+            "slate",
+            "afternoon"
+          ],
+          "required": true,
+          "default": "noon"
+        },
+        {
+          "type": "enumeration",
+          "name": "typeset",
+          "values": [
+            "editorial",
+            "modern"
+          ],
+          "required": true,
+          "default": "editorial"
+        },
+        {
+          "type": "string",
+          "name": "name",
+          "required": true,
+          "maxLength": 60,
+          "default": "24 Hour Classroom"
+        },
+        {
+          "type": "string",
+          "name": "tagline",
+          "maxLength": 160
+        },
+        {
+          "type": "boolean",
+          "name": "registrationOpen",
+          "required": true,
+          "default": true
+        },
+        {
+          "type": "string",
+          "name": "registrationMessage",
+          "maxLength": 300
+        },
+        {
+          "type": "boolean",
+          "name": "bannerEnabled",
+          "required": true,
+          "default": false
+        },
+        {
+          "type": "string",
+          "name": "bannerText",
+          "maxLength": 300
+        },
+        {
+          "type": "integer",
+          "name": "maxMaterialsPerTeacher",
+          "min": 0
+        }
+      ],
+      "options": {
+        "timestamps": true,
+        "apiActions": []
+      }
+    }
+  ],
+  "components": [],
+  "endpoints": []
+}

@@ -9,6 +9,7 @@ that keep types aligned between them.
 | Path | What |
 |---|---|
 | `apps/api` | Laravel 12 API + auth pages. Tests: Pest. |
+| `apps/camis-api` | The API rebuilt on camis (IR + protected code), not served yet. See its README. |
 | `apps/web` | Stencil SPA (web components). Tests: Jest via `stencil test`. |
 | `packages/shared` | `@24hc/shared` — types/constants mirrored from PHP enums. |
 | `packages/api-client` | `@24hc/api-client` — typed fetch wrapper for the API. |
