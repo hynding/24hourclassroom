@@ -61,6 +61,24 @@ Laravel's `Registered` (camis Phase 138), whose listener mails the old verificat
 (`User` is `MustVerifyEmail`; the link's route is in `protected/routes/web.php`). A verified address
 also sets camis's `confirmed`; never the other way round.
 
+Refusals keep the old API's shape for the forms (camis Phase 139): closed registration is a 403,
+a role or birth-date refusal a 400 pointing at `role` or `birthYear`, which the web app's client
+reads as the old 422 on `role` or `birth_year`.
+
+### The web app against this API
+
+Build the SPA with `API_AUTH=token` (beside `API_BASE_URL`): `@24hc/api-client` then signs in with
+camis's routes and keeps the access token in memory, renewed from camis's httpOnly refresh cookie
+(`POST /api/auth/refresh`; the deployed app needs `CAMIS_JWT_MANAGEMENT=refresh`). Without it the
+client is the old Sanctum one, so the live site is unchanged until cutover. Set on the deployed app:
+
+- `CAMIS_EMAIL_RESET_PASSWORD_URL=<site>/reset-password` (the page reads camis's `?code=`).
+- The `google` provider (`/admin` settings, or `StrapiProviders::configure('google', [...])`):
+  enabled, the old `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` as key and secret, and `callback`
+  `<site>/auth/google/return`, the SPA page that finishes the sign-in or sends a new address to
+  `/register/role`. Google's console must list `<api>/api/connect/google/callback` as a redirect URI.
+- A public profile is `GET /api/profiles/{id}`, which the client uses in token mode.
+
 ## Domain code
 
 Until cutover `apps/api` stays the one copy of the domain code. `bin/build-app.sh` runs

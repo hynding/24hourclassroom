@@ -1,6 +1,6 @@
-import { ApiClient, BirthMonthYear, RegisterData, ResetPasswordData } from '@24hc/api-client';
+import { ApiClient, BirthMonthYear, ProviderSignIn, RegisterData, ResetPasswordData } from '@24hc/api-client';
 import type { Palette, RegistrationRole, User } from '@24hc/shared';
-import { Env } from '@stencil/core';
+import { apiOptions } from './api-options';
 
 type Listener = (user: User | null) => void;
 
@@ -85,8 +85,26 @@ export class AuthStore {
     return this.client.forgotPassword(email);
   }
 
-  resetPassword(data: ResetPasswordData): Promise<void> {
-    return this.client.resetPassword(data);
+  /** camis signs the account in on a reset; the old API leaves the person to sign in. */
+  async resetPassword(data: ResetPasswordData): Promise<void> {
+    await this.client.resetPassword(data);
+    if (this.client.usesTokens) {
+      await this.refresh();
+    }
+  }
+
+  /** Where the "Continue with Google" button sends the browser. */
+  get googleSignInUrl(): string {
+    return this.client.googleSignInUrl();
+  }
+
+  /** Back from Google (camis only): signs in, or says the sign-up still needs its role. */
+  async finishProviderSignIn(provider: string, accessToken: string): Promise<ProviderSignIn> {
+    const answer = await this.client.finishProviderSignIn(provider, accessToken);
+    if (answer === 'signed-in') {
+      await this.refresh();
+    }
+    return answer;
   }
 
   resendVerification(): Promise<void> {
@@ -116,5 +134,5 @@ export class AuthStore {
 }
 
 export const authStore = new AuthStore(
-  new ApiClient({ baseUrl: Env?.apiBaseUrl ?? 'http://localhost:8000' }),
+  new ApiClient(apiOptions()),
 );

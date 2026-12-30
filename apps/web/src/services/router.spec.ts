@@ -6,6 +6,7 @@ const unverified = { id: 1, email_verified_at: null } as any;
 describe('resolveRoute', () => {
   it('maps static paths to their page tags', () => {
     expect(resolveRoute('/login').tag).toBe('page-login');
+    expect(resolveRoute('/auth/google/return').tag).toBe('page-oauth-return');
     expect(resolveRoute('/profile').tag).toBe('page-profile');
     expect(resolveRoute('/teachers').tag).toBe('page-teachers');
     expect(resolveRoute('/nonsense').tag).toBe('page-not-found');

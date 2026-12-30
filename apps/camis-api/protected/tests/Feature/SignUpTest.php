@@ -53,7 +53,9 @@ class SignUpTest extends TestCase
             ->assertJsonPath('error.message', 'Choose the month and year you were born.');
         $year = (int) now()->year;
         $this->register(['role' => 'student', 'birthMonth' => 1, 'birthYear' => $year - 10])->assertStatus(400)
-            ->assertJsonPath('error.message', \App\Support\AgeScreen::UNDER_AGE);
+            ->assertJsonPath('error.message', \App\Support\AgeScreen::UNDER_AGE)
+            // Beside the birth year on the form, as the old API's 422 put it.
+            ->assertJsonPath('error.details.errors.0.path', ['birthYear']);
         $this->assertSame(0, User::query()->count());
 
         $this->register(['role' => 'student', 'birthMonth' => 1, 'birthYear' => $year - 20])->assertOk();
@@ -63,7 +65,7 @@ class SignUpTest extends TestCase
 
     public function test_nobody_signs_up_as_admin_or_without_a_role(): void
     {
-        $this->register(['role' => 'admin'])->assertStatus(400);
+        $this->register(['role' => 'admin'])->assertStatus(400)->assertJsonPath('error.details.errors.0.path', ['role']);
         $this->register([])->assertStatus(400);
         $this->assertSame(0, User::query()->count());
     }
@@ -72,7 +74,9 @@ class SignUpTest extends TestCase
     {
         // The settings row exists from the first migration on.
         SiteSetting::query()->findOrFail(1)->update(['registration_open' => false, 'registration_message' => 'Back in January.']);
-        $this->register(['role' => 'teacher'])->assertStatus(400)->assertJsonPath('error.message', 'Back in January.');
+        // 403, as the old API answered: the forms show the closed notice for it.
+        $this->register(['role' => 'teacher'])->assertStatus(403)
+            ->assertJsonPath('error.name', 'ForbiddenError')->assertJsonPath('error.message', 'Back in January.');
     }
 
     public function test_deactivating_blocks_sign_in_and_verifying_confirms(): void

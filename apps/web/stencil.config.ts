@@ -5,6 +5,8 @@ export const config: Config = {
   globalStyle: 'src/global/app.css',
   env: {
     apiBaseUrl: process.env.API_BASE_URL ?? 'http://localhost:8000',
+    // `token` when the API is the one rebuilt on camis (apps/camis-api); see services/api-options.ts.
+    apiAuth: process.env.API_AUTH ?? 'session',
   },
   devServer: {
     // 0.0.0.0 so the dev server is reachable from outside its Docker container

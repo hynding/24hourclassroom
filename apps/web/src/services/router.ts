@@ -279,6 +279,8 @@ export function resolveRoute(rawPath: string): ResolvedRoute {
       return { tag: 'page-register' };
     case '/register/role':
       return { tag: 'page-register-role' };
+    case '/auth/google/return':
+      return { tag: 'page-oauth-return' };
     case '/forgot-password':
       return { tag: 'page-forgot-password' };
     case '/reset-password':

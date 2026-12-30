@@ -372,6 +372,14 @@ export namespace Components {
     }
     interface PageNotifications {
     }
+    /**
+     * Where Google sends the browser back to when the API is the one rebuilt on camis (its google
+     * provider's front-end callback is `<site>/auth/google/return`): camis adds `access_token`, or
+     * `error` when the round trip failed. The old API redirected to the right page itself, so the
+     * same pages and `/login?error=` messages follow from here.
+     */
+    interface PageOauthReturn {
+    }
     interface PageProfile {
     }
     interface PageRegister {
@@ -988,6 +996,18 @@ declare global {
         prototype: HTMLPageNotificationsElement;
         new (): HTMLPageNotificationsElement;
     };
+    /**
+     * Where Google sends the browser back to when the API is the one rebuilt on camis (its google
+     * provider's front-end callback is `<site>/auth/google/return`): camis adds `access_token`, or
+     * `error` when the round trip failed. The old API redirected to the right page itself, so the
+     * same pages and `/login?error=` messages follow from here.
+     */
+    interface HTMLPageOauthReturnElement extends Components.PageOauthReturn, HTMLStencilElement {
+    }
+    var HTMLPageOauthReturnElement: {
+        prototype: HTMLPageOauthReturnElement;
+        new (): HTMLPageOauthReturnElement;
+    };
     interface HTMLPageProfileElement extends Components.PageProfile, HTMLStencilElement {
     }
     var HTMLPageProfileElement: {
@@ -1263,6 +1283,7 @@ declare global {
         "page-material-share": HTMLPageMaterialShareElement;
         "page-materials": HTMLPageMaterialsElement;
         "page-notifications": HTMLPageNotificationsElement;
+        "page-oauth-return": HTMLPageOauthReturnElement;
         "page-profile": HTMLPageProfileElement;
         "page-register": HTMLPageRegisterElement;
         "page-register-role": HTMLPageRegisterRoleElement;
@@ -1651,6 +1672,14 @@ declare namespace LocalJSX {
     interface PageMaterials {
     }
     interface PageNotifications {
+    }
+    /**
+     * Where Google sends the browser back to when the API is the one rebuilt on camis (its google
+     * provider's front-end callback is `<site>/auth/google/return`): camis adds `access_token`, or
+     * `error` when the round trip failed. The old API redirected to the right page itself, so the
+     * same pages and `/login?error=` messages follow from here.
+     */
+    interface PageOauthReturn {
     }
     interface PageProfile {
     }
@@ -2043,6 +2072,7 @@ declare namespace LocalJSX {
         "page-material-share": Omit<PageMaterialShare, keyof PageMaterialShareAttributes> & { [K in keyof PageMaterialShare & keyof PageMaterialShareAttributes]?: PageMaterialShare[K] } & { [K in keyof PageMaterialShare & keyof PageMaterialShareAttributes as `attr:${K}`]?: PageMaterialShareAttributes[K] } & { [K in keyof PageMaterialShare & keyof PageMaterialShareAttributes as `prop:${K}`]?: PageMaterialShare[K] };
         "page-materials": PageMaterials;
         "page-notifications": PageNotifications;
+        "page-oauth-return": PageOauthReturn;
         "page-profile": PageProfile;
         "page-register": PageRegister;
         "page-register-role": PageRegisterRole;
@@ -2221,6 +2251,13 @@ declare module "@stencil/core" {
             "page-material-share": LocalJSX.IntrinsicElements["page-material-share"] & JSXBase.HTMLAttributes<HTMLPageMaterialShareElement>;
             "page-materials": LocalJSX.IntrinsicElements["page-materials"] & JSXBase.HTMLAttributes<HTMLPageMaterialsElement>;
             "page-notifications": LocalJSX.IntrinsicElements["page-notifications"] & JSXBase.HTMLAttributes<HTMLPageNotificationsElement>;
+            /**
+             * Where Google sends the browser back to when the API is the one rebuilt on camis (its google
+             * provider's front-end callback is `<site>/auth/google/return`): camis adds `access_token`, or
+             * `error` when the round trip failed. The old API redirected to the right page itself, so the
+             * same pages and `/login?error=` messages follow from here.
+             */
+            "page-oauth-return": LocalJSX.IntrinsicElements["page-oauth-return"] & JSXBase.HTMLAttributes<HTMLPageOauthReturnElement>;
             "page-profile": LocalJSX.IntrinsicElements["page-profile"] & JSXBase.HTMLAttributes<HTMLPageProfileElement>;
             "page-register": LocalJSX.IntrinsicElements["page-register"] & JSXBase.HTMLAttributes<HTMLPageRegisterElement>;
             "page-register-role": LocalJSX.IntrinsicElements["page-register-role"] & JSXBase.HTMLAttributes<HTMLPageRegisterRoleElement>;

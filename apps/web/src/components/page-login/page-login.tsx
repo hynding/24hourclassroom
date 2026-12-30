@@ -1,4 +1,4 @@
-import { Component, Env, h, Listen, State } from '@stencil/core';
+import { Component, h, Listen, State } from '@stencil/core';
 import { ApiError } from '@24hc/api-client';
 import type { SiteConfig } from '@24hc/shared';
 import { authStore } from '../../services/auth-store';
@@ -19,7 +19,7 @@ export class PageLogin {
   }
 
   private get googleUrl(): string {
-    return `${Env.apiBaseUrl}/auth/google/redirect`;
+    return authStore.googleSignInUrl;
   }
 
   /**

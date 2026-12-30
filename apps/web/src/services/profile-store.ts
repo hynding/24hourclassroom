@@ -9,7 +9,7 @@ import type {
   TeacherSummary,
   User,
 } from '@24hc/shared';
-import { Env } from '@stencil/core';
+import { apiOptions } from './api-options';
 import { authStore } from './auth-store';
 import { StaleIdentityError } from './stale-identity';
 
@@ -165,7 +165,7 @@ export function attachAuthInvalidation(
   return auth.subscribe(() => profile.clear());
 }
 
-export const apiClient = new ApiClient({ baseUrl: Env?.apiBaseUrl ?? 'http://localhost:8000' });
+export const apiClient = new ApiClient(apiOptions());
 
 export const profileStore = new ProfileStore(apiClient);
 

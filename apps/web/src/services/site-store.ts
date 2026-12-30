@@ -1,7 +1,7 @@
 import { ApiClient } from '@24hc/api-client';
 import { DEFAULT_SITE, type SiteConfig } from '@24hc/shared';
-import { Env } from '@stencil/core';
 import { applyTheme, cachedTheme, normalizeTheme } from './theme-store';
+import { apiOptions } from './api-options';
 
 /**
  * The whole /api/site config, cached beside the theme cache so the wordmark,
@@ -13,7 +13,7 @@ export const SITE_CACHE_KEY = '24hc.site.v1';
 
 // No module-scope side effects: constructing a client is fine (auth-store
 // does the same); touching document/localStorage/network at import is not.
-const defaultClient = new ApiClient({ baseUrl: Env?.apiBaseUrl ?? 'http://localhost:8000' });
+const defaultClient = new ApiClient(apiOptions());
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});

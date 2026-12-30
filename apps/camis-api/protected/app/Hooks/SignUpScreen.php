@@ -21,15 +21,16 @@ final class SignUpScreen implements SignUpScreenHook
     public function screen(CamisSignUpRequest $signUp): ?string
     {
         if (! Registration::isOpen()) {
-            throw new CamisSignUpRefused(Registration::closedMessage());
+            // The old API's 403: the forms show the closed notice, not a field error.
+            throw new CamisSignUpRefused(Registration::closedMessage(), forbidden: true);
         }
         $role = Role::tryFrom((string) $signUp->field('role'));
         if ($role === null || ! in_array($role, Role::selfAssignable(), true)) {
-            throw new CamisSignUpRefused('Choose who you are: '.implode(', ', Role::selfAssignableValues()).'.');
+            throw new CamisSignUpRefused('Choose who you are: '.implode(', ', Role::selfAssignableValues()).'.', field: 'role');
         }
         $refusal = AgeScreen::refusal($role, $signUp->field('birthMonth'), $signUp->field('birthYear'));
         if ($refusal !== null) {
-            throw new CamisSignUpRefused($refusal);
+            throw new CamisSignUpRefused($refusal, field: 'birthYear');
         }
 
         return $role->value;
