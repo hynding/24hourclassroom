@@ -4,10 +4,13 @@
 declare(strict_types=1);
 
 use App\Models\Comment;
+use App\Models\Connection;
 use App\Models\Course;
+use App\Models\Follow;
 use App\Models\Material;
 use App\Models\Test;
 use App\Models\UrlSlug;
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 require_once __DIR__.'/../../CamisPanel.php';
@@ -19,6 +22,46 @@ it('refuses an action to a role without its grant', function (string $role, stri
     $record = camisPanelRecord($model);
     expect(Gate::forUser(camisPanelUser($role))->allows($ability, $record))->toBeFalse();
 })->with([
+    ['teacher', User::class, 'changeRoleAction'],
+    ['student', User::class, 'changeRoleAction'],
+    ['tutor', User::class, 'changeRoleAction'],
+    ['assistant', User::class, 'changeRoleAction'],
+    ['guardian', User::class, 'changeRoleAction'],
+    ['teacher', User::class, 'deactivateAction'],
+    ['student', User::class, 'deactivateAction'],
+    ['tutor', User::class, 'deactivateAction'],
+    ['assistant', User::class, 'deactivateAction'],
+    ['guardian', User::class, 'deactivateAction'],
+    ['teacher', User::class, 'reactivateAction'],
+    ['student', User::class, 'reactivateAction'],
+    ['tutor', User::class, 'reactivateAction'],
+    ['assistant', User::class, 'reactivateAction'],
+    ['guardian', User::class, 'reactivateAction'],
+    ['teacher', User::class, 'resendVerificationAction'],
+    ['student', User::class, 'resendVerificationAction'],
+    ['tutor', User::class, 'resendVerificationAction'],
+    ['assistant', User::class, 'resendVerificationAction'],
+    ['guardian', User::class, 'resendVerificationAction'],
+    ['teacher', User::class, 'forceVerifyAction'],
+    ['student', User::class, 'forceVerifyAction'],
+    ['tutor', User::class, 'forceVerifyAction'],
+    ['assistant', User::class, 'forceVerifyAction'],
+    ['guardian', User::class, 'forceVerifyAction'],
+    ['teacher', User::class, 'clearProfileAction'],
+    ['student', User::class, 'clearProfileAction'],
+    ['tutor', User::class, 'clearProfileAction'],
+    ['assistant', User::class, 'clearProfileAction'],
+    ['guardian', User::class, 'clearProfileAction'],
+    ['teacher', User::class, 'clearAnthropicKeyAction'],
+    ['student', User::class, 'clearAnthropicKeyAction'],
+    ['tutor', User::class, 'clearAnthropicKeyAction'],
+    ['assistant', User::class, 'clearAnthropicKeyAction'],
+    ['guardian', User::class, 'clearAnthropicKeyAction'],
+    ['teacher', User::class, 'deleteAccountAction'],
+    ['student', User::class, 'deleteAccountAction'],
+    ['tutor', User::class, 'deleteAccountAction'],
+    ['assistant', User::class, 'deleteAccountAction'],
+    ['guardian', User::class, 'deleteAccountAction'],
     ['teacher', Test::class, 'unpublishAction'],
     ['student', Test::class, 'unpublishAction'],
     ['tutor', Test::class, 'unpublishAction'],
@@ -79,4 +122,14 @@ it('refuses an action to a role without its grant', function (string $role, stri
     ['tutor', UrlSlug::class, 'rejectAction'],
     ['assistant', UrlSlug::class, 'rejectAction'],
     ['guardian', UrlSlug::class, 'rejectAction'],
+    ['teacher', Follow::class, 'removeAction'],
+    ['student', Follow::class, 'removeAction'],
+    ['tutor', Follow::class, 'removeAction'],
+    ['assistant', Follow::class, 'removeAction'],
+    ['guardian', Follow::class, 'removeAction'],
+    ['teacher', Connection::class, 'removeAction'],
+    ['student', Connection::class, 'removeAction'],
+    ['tutor', Connection::class, 'removeAction'],
+    ['assistant', Connection::class, 'removeAction'],
+    ['guardian', Connection::class, 'removeAction'],
 ]);

@@ -5,11 +5,14 @@ declare(strict_types=1);
 
 use App\Filament\Pages\CourseAddresses;
 use App\Filament\Resources\Comments\CommentResource;
+use App\Filament\Resources\Connections\ConnectionResource;
 use App\Filament\Resources\Courses\CourseResource;
+use App\Filament\Resources\Follows\FollowResource;
 use App\Filament\Resources\Materials\MaterialResource;
 use App\Filament\Resources\SiteSettings\SiteSettingResource;
 use App\Filament\Resources\Tests\TestResource;
 use App\Filament\Resources\UrlSlugs\UrlSlugResource;
+use App\Filament\Resources\Users\UserResource;
 
 require_once __DIR__.'/../../CamisPanel.php';
 
@@ -21,12 +24,15 @@ if (! function_exists('camisPanelUrls')) {
     {
         return [
             '/panel',
+            UserResource::getUrl('index', panel: 'panel'),
             SiteSettingResource::getUrl('index', panel: 'panel'),
             TestResource::getUrl('index', panel: 'panel'),
             MaterialResource::getUrl('index', panel: 'panel'),
             CourseResource::getUrl('index', panel: 'panel'),
             CommentResource::getUrl('index', panel: 'panel'),
             UrlSlugResource::getUrl('index', panel: 'panel'),
+            FollowResource::getUrl('index', panel: 'panel'),
+            ConnectionResource::getUrl('index', panel: 'panel'),
             CourseAddresses::getUrl(panel: 'panel'),
         ];
     }

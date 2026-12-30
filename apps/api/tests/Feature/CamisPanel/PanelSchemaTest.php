@@ -12,12 +12,15 @@ require_once __DIR__.'/../../CamisPanel.php';
 
 it('finds every column the panel reads in the app\'s tables', function () {
     $columns = [
+        'users' => ['name', 'email', 'role', 'email_verified_at', 'deactivated_at'],
         'site_settings' => ['name', 'tagline', 'contact_email', 'registration_open', 'registration_message', 'banner_enabled', 'banner_text', 'max_materials_per_teacher', 'layout', 'palette', 'typeset'],
         'tests' => ['title', 'subject', 'grade_level', 'visibility', 'published_at'],
         'materials' => ['title', 'subject', 'grade_level', 'visibility', 'published_at', 'size_bytes'],
         'courses' => ['title', 'subject', 'grade_level', 'visibility', 'published_at'],
         'comments' => ['body', 'status', 'course_id', 'parent_id', 'edited_at'],
         'url_slugs' => ['slug', 'kind', 'status', 'reviewed_at'],
+        'follows' => [],
+        'connections' => ['status'],
     ];
     expect($columns)->toBeArray();
     foreach ($columns as $table => $names) {
@@ -28,11 +31,14 @@ it('finds every column the panel reads in the app\'s tables', function () {
 
 it('finds every relation the panel reads on the app\'s models', function () {
     $relations = [
+        \App\Models\User::class => ['connectionsMade', 'connectionsReceived', 'followsMade', 'followsReceived', 'materials', 'tests'],
         \App\Models\Test::class => ['author', 'questions'],
         \App\Models\Material::class => ['author'],
         \App\Models\Course::class => ['author', 'items'],
         \App\Models\Comment::class => ['author', 'course', 'material', 'question', 'test'],
         \App\Models\UrlSlug::class => ['course', 'user'],
+        \App\Models\Follow::class => ['followed', 'follower'],
+        \App\Models\Connection::class => ['addressee', 'requester'],
     ];
     foreach ($relations as $model => $names) {
         foreach ($names as $name) {

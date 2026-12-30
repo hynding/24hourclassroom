@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Resources\Users\Pages;
+
+use App\Enums\Role;
+use App\Filament\CamisPanel\Actions\ChangeRole;
+use App\Filament\CamisPanel\Actions\ClearAnthropicKey;
+use App\Filament\CamisPanel\Actions\ClearProfile;
+use App\Filament\CamisPanel\Actions\DeactivateUser;
+use App\Filament\CamisPanel\Actions\DeleteAccount;
+use App\Filament\CamisPanel\Actions\ForceVerify;
+use App\Filament\CamisPanel\Actions\ReactivateUser;
+use App\Filament\CamisPanel\Actions\ResendVerification;
+use App\Filament\CamisPanel\PanelActions;
+use App\Filament\CamisPanel\PanelEnum;
+use App\Filament\Resources\Users\UserResource;
+use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Gate;
+
+class ViewUser extends ViewRecord
+{
+    protected static string $resource = UserResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('changeRole')
+                ->label('Change role')
+                ->schema([
+                    Select::make('role')->options(fn (): array => PanelEnum::options(Role::class, 'selfAssignableValues'))->required()->label('New role'),
+                ])
+                ->authorize(fn (User $record): bool => Gate::allows('changeRoleAction', $record))
+                ->action(fn (User $record, array $data) => PanelActions::run(ChangeRole::class, $record, $data, 'changeRoleAction')),
+            Action::make('deactivate')
+                ->label('Deactivate')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->modalDescription('They are signed out of everything and can no longer sign in. You can reactivate them.')
+                ->authorize(fn (User $record): bool => Gate::allows('deactivateAction', $record))
+                ->action(fn (User $record, array $data) => PanelActions::run(DeactivateUser::class, $record, $data, 'deactivateAction')),
+            Action::make('reactivate')
+                ->label('Reactivate')
+                ->color('success')
+                ->authorize(fn (User $record): bool => Gate::allows('reactivateAction', $record))
+                ->action(fn (User $record, array $data) => PanelActions::run(ReactivateUser::class, $record, $data, 'reactivateAction')),
+            Action::make('resendVerification')
+                ->label('Resend verification email')
+                ->color('gray')
+                ->authorize(fn (User $record): bool => Gate::allows('resendVerificationAction', $record))
+                ->action(fn (User $record, array $data) => PanelActions::run(ResendVerification::class, $record, $data, 'resendVerificationAction')),
+            Action::make('forceVerify')
+                ->label('Mark email verified')
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalDescription('Their address is treated as verified without the link being clicked.')
+                ->authorize(fn (User $record): bool => Gate::allows('forceVerifyAction', $record))
+                ->action(fn (User $record, array $data) => PanelActions::run(ForceVerify::class, $record, $data, 'forceVerifyAction')),
+            Action::make('clearProfile')
+                ->label('Clear profile content')
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalDescription('Their bio, specialties and avatar are removed, and they are told.')
+                ->authorize(fn (User $record): bool => Gate::allows('clearProfileAction', $record))
+                ->action(fn (User $record, array $data) => PanelActions::run(ClearProfile::class, $record, $data, 'clearProfileAction')),
+            Action::make('clearAnthropicKey')
+                ->label('Remove Anthropic key')
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalDescription('Their key is removed and every running generation is cancelled; they are told.')
+                ->authorize(fn (User $record): bool => Gate::allows('clearAnthropicKeyAction', $record))
+                ->action(fn (User $record, array $data) => PanelActions::run(ClearAnthropicKey::class, $record, $data, 'clearAnthropicKeyAction')),
+            Action::make('deleteAccount')
+                ->label('Delete account')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->modalDescription('Deletes the account and everything it owns, for good.')
+                ->schema([
+                    TextInput::make('confirmation')->label('Type the email to confirm')->trim()->required()->in(fn (User $record): array => [(string) $record->email])->validationMessages(['in' => 'That is not its email.']),
+                ])
+                ->authorize(fn (User $record): bool => Gate::allows('deleteAccountAction', $record))
+                ->action(function (User $record, array $data): void {
+                    if (PanelActions::run(DeleteAccount::class, $record, $data, 'deleteAccountAction')) {
+                        $this->redirect(UserResource::getUrl('index'));
+                    }
+                }),
+        ];
+    }
+}

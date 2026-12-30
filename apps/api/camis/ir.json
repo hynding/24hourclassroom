@@ -2,6 +2,1002 @@
   "version": 1,
   "contentTypes": [
     {
+      "name": "User",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "name",
+          "required": true
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "role",
+          "values": [
+            "teacher",
+            "student",
+            "admin",
+            "tutor",
+            "assistant",
+            "guardian"
+          ],
+          "source": {
+            "enum": "Role"
+          }
+        },
+        {
+          "type": "dateTime",
+          "name": "emailVerifiedAt"
+        },
+        {
+          "type": "dateTime",
+          "name": "deactivatedAt"
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "name",
+            "searchable": true,
+            "sortable": true
+          },
+          {
+            "path": "email",
+            "searchable": true
+          },
+          {
+            "path": "role",
+            "format": "badge"
+          },
+          {
+            "path": "emailVerifiedAt",
+            "label": "Verified",
+            "format": "since"
+          },
+          {
+            "path": "deactivatedAt",
+            "label": "Deactivated",
+            "format": "since"
+          },
+          {
+            "path": "createdAt",
+            "label": "Joined",
+            "format": "since",
+            "sortable": true
+          }
+        ],
+        "sort": {
+          "by": "name",
+          "direction": "asc"
+        },
+        "filters": [
+          {
+            "name": "role",
+            "field": "role"
+          },
+          {
+            "name": "unverified",
+            "label": "Unverified",
+            "query": "UnverifiedUsers"
+          },
+          {
+            "name": "deactivated",
+            "label": "Deactivated",
+            "query": "DeactivatedUsers"
+          }
+        ],
+        "perPage": 20,
+        "readOnly": true
+      },
+      "detail": {
+        "fields": [
+          {
+            "path": "name"
+          },
+          {
+            "path": "email"
+          },
+          {
+            "path": "role",
+            "format": "badge"
+          },
+          {
+            "path": "emailVerifiedAt",
+            "label": "Verified",
+            "format": "dateTime"
+          },
+          {
+            "path": "deactivatedAt",
+            "label": "Deactivated",
+            "format": "dateTime"
+          },
+          {
+            "path": "createdAt",
+            "label": "Joined",
+            "format": "dateTime"
+          },
+          {
+            "path": "profile.school",
+            "label": "School"
+          },
+          {
+            "path": "profile.bio",
+            "label": "Bio"
+          },
+          {
+            "path": "integration.anthropicKeyHint",
+            "label": "Anthropic key"
+          }
+        ],
+        "relations": [
+          {
+            "relation": "tests",
+            "target": "Test",
+            "label": "Tests",
+            "columns": [
+              {
+                "path": "title"
+              },
+              {
+                "path": "visibility"
+              }
+            ]
+          },
+          {
+            "relation": "materials",
+            "target": "Material",
+            "label": "Materials",
+            "columns": [
+              {
+                "path": "title"
+              },
+              {
+                "path": "visibility"
+              }
+            ]
+          },
+          {
+            "relation": "followsMade",
+            "target": "Follow",
+            "label": "Following",
+            "columns": [
+              {
+                "path": "followed.name"
+              },
+              {
+                "path": "createdAt",
+                "format": "since",
+                "label": "Since"
+              }
+            ]
+          },
+          {
+            "relation": "followsReceived",
+            "target": "Follow",
+            "label": "Followers",
+            "columns": [
+              {
+                "path": "follower.name"
+              },
+              {
+                "path": "createdAt",
+                "format": "since",
+                "label": "Since"
+              }
+            ]
+          },
+          {
+            "relation": "connectionsMade",
+            "target": "Connection",
+            "label": "Connections asked",
+            "columns": [
+              {
+                "path": "addressee.name"
+              },
+              {
+                "path": "status",
+                "format": "badge"
+              },
+              {
+                "path": "createdAt",
+                "format": "since",
+                "label": "Since"
+              }
+            ]
+          },
+          {
+            "relation": "connectionsReceived",
+            "target": "Connection",
+            "label": "Connections received",
+            "columns": [
+              {
+                "path": "requester.name"
+              },
+              {
+                "path": "status",
+                "format": "badge"
+              },
+              {
+                "path": "createdAt",
+                "format": "since",
+                "label": "Since"
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "name": "changeRole",
+          "label": "Change role",
+          "handler": "ChangeRole",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "ne",
+                "left": {
+                  "kind": "var",
+                  "name": "record.id"
+                },
+                "right": {
+                  "kind": "var",
+                  "name": "user.id"
+                }
+              },
+              {
+                "kind": "or",
+                "args": [
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "teacher"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "student"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "tutor"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "assistant"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "guardian"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "input": [
+            {
+              "type": "enumeration",
+              "name": "role",
+              "values": [
+                "teacher",
+                "student",
+                "admin",
+                "tutor",
+                "assistant",
+                "guardian"
+              ],
+              "required": true,
+              "label": "New role",
+              "source": {
+                "enum": "Role",
+                "allowedBy": "selfAssignableValues"
+              }
+            }
+          ]
+        },
+        {
+          "name": "deactivate",
+          "label": "Deactivate",
+          "handler": "DeactivateUser",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "and",
+                "args": [
+                  {
+                    "kind": "ne",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.id"
+                    },
+                    "right": {
+                      "kind": "var",
+                      "name": "user.id"
+                    }
+                  },
+                  {
+                    "kind": "or",
+                    "args": [
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "teacher"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "student"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "tutor"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "assistant"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "guardian"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "call",
+                "fn": "isNull",
+                "args": [
+                  {
+                    "kind": "var",
+                    "name": "record.deactivatedAt"
+                  }
+                ]
+              }
+            ]
+          },
+          "color": "danger",
+          "confirm": "They are signed out of everything and can no longer sign in. You can reactivate them."
+        },
+        {
+          "name": "reactivate",
+          "label": "Reactivate",
+          "handler": "ReactivateUser",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "and",
+                "args": [
+                  {
+                    "kind": "ne",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.id"
+                    },
+                    "right": {
+                      "kind": "var",
+                      "name": "user.id"
+                    }
+                  },
+                  {
+                    "kind": "or",
+                    "args": [
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "teacher"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "student"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "tutor"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "assistant"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "guardian"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "arg": {
+                  "kind": "call",
+                  "fn": "isNull",
+                  "args": [
+                    {
+                      "kind": "var",
+                      "name": "record.deactivatedAt"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "color": "success"
+        },
+        {
+          "name": "resendVerification",
+          "label": "Resend verification email",
+          "handler": "ResendVerification",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "and",
+                "args": [
+                  {
+                    "kind": "ne",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.id"
+                    },
+                    "right": {
+                      "kind": "var",
+                      "name": "user.id"
+                    }
+                  },
+                  {
+                    "kind": "or",
+                    "args": [
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "teacher"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "student"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "tutor"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "assistant"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "guardian"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "call",
+                "fn": "isNull",
+                "args": [
+                  {
+                    "kind": "var",
+                    "name": "record.emailVerifiedAt"
+                  }
+                ]
+              }
+            ]
+          },
+          "color": "gray"
+        },
+        {
+          "name": "forceVerify",
+          "label": "Mark email verified",
+          "handler": "ForceVerify",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "and",
+                "args": [
+                  {
+                    "kind": "ne",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.id"
+                    },
+                    "right": {
+                      "kind": "var",
+                      "name": "user.id"
+                    }
+                  },
+                  {
+                    "kind": "or",
+                    "args": [
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "teacher"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "student"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "tutor"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "assistant"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "guardian"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "call",
+                "fn": "isNull",
+                "args": [
+                  {
+                    "kind": "var",
+                    "name": "record.emailVerifiedAt"
+                  }
+                ]
+              }
+            ]
+          },
+          "color": "warning",
+          "confirm": "Their address is treated as verified without the link being clicked."
+        },
+        {
+          "name": "clearProfile",
+          "label": "Clear profile content",
+          "handler": "ClearProfile",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "ne",
+                "left": {
+                  "kind": "var",
+                  "name": "record.id"
+                },
+                "right": {
+                  "kind": "var",
+                  "name": "user.id"
+                }
+              },
+              {
+                "kind": "or",
+                "args": [
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "teacher"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "student"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "tutor"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "assistant"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "guardian"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "color": "warning",
+          "confirm": "Their bio, specialties and avatar are removed, and they are told."
+        },
+        {
+          "name": "clearAnthropicKey",
+          "label": "Remove Anthropic key",
+          "handler": "ClearAnthropicKey",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "ne",
+                "left": {
+                  "kind": "var",
+                  "name": "record.id"
+                },
+                "right": {
+                  "kind": "var",
+                  "name": "user.id"
+                }
+              },
+              {
+                "kind": "or",
+                "args": [
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "teacher"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "student"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "tutor"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "assistant"
+                    }
+                  },
+                  {
+                    "kind": "eq",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.role"
+                    },
+                    "right": {
+                      "kind": "lit",
+                      "value": "guardian"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "color": "warning",
+          "confirm": "Their key is removed and every running generation is cancelled; they are told."
+        },
+        {
+          "name": "deleteAccount",
+          "label": "Delete account",
+          "handler": "DeleteAccount",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "and",
+                "args": [
+                  {
+                    "kind": "ne",
+                    "left": {
+                      "kind": "var",
+                      "name": "record.id"
+                    },
+                    "right": {
+                      "kind": "var",
+                      "name": "user.id"
+                    }
+                  },
+                  {
+                    "kind": "or",
+                    "args": [
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "teacher"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "student"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "tutor"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "assistant"
+                        }
+                      },
+                      {
+                        "kind": "eq",
+                        "left": {
+                          "kind": "var",
+                          "name": "record.role"
+                        },
+                        "right": {
+                          "kind": "lit",
+                          "value": "guardian"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "arg": {
+                  "kind": "call",
+                  "fn": "isNull",
+                  "args": [
+                    {
+                      "kind": "var",
+                      "name": "record.deactivatedAt"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "requires": "delete",
+          "color": "danger",
+          "confirmWith": "email",
+          "confirm": "Deletes the account and everything it owns, for good."
+        }
+      ]
+    },
+    {
       "name": "SiteSetting",
       "kind": "single",
       "fields": [
@@ -918,6 +1914,88 @@
               }
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "Follow",
+      "kind": "collection",
+      "fields": [],
+      "list": {
+        "columns": [
+          {
+            "path": "follower.name",
+            "label": "Follower"
+          },
+          {
+            "path": "followed.name",
+            "label": "Follows"
+          },
+          {
+            "path": "createdAt",
+            "format": "since"
+          }
+        ],
+        "readOnly": true,
+        "hidden": true
+      },
+      "actions": [
+        {
+          "name": "remove",
+          "label": "Remove",
+          "requires": "delete",
+          "handler": "RemoveFollow",
+          "color": "danger",
+          "confirm": "Neither of them is told."
+        }
+      ]
+    },
+    {
+      "name": "Connection",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "pending",
+            "accepted"
+          ],
+          "source": {
+            "enum": "ConnectionStatus"
+          }
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "requester.name",
+            "label": "Asked by"
+          },
+          {
+            "path": "addressee.name",
+            "label": "Asked of"
+          },
+          {
+            "path": "status",
+            "format": "badge"
+          },
+          {
+            "path": "createdAt",
+            "format": "since"
+          }
+        ],
+        "readOnly": true,
+        "hidden": true
+      },
+      "actions": [
+        {
+          "name": "remove",
+          "label": "Remove",
+          "requires": "delete",
+          "handler": "RemoveConnection",
+          "color": "danger",
+          "confirm": "Neither of them is told; either may ask again."
         }
       ]
     }
