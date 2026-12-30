@@ -54,6 +54,8 @@ export const AGE_SCREEN_ROLES: Role[] = ['student', 'assistant'];
 
 /** Mirrors `Role::joinsClasses()`: joins a class with its code. Classes belong to AUTHOR_ROLES. */
 export const CLASS_MEMBER_ROLES: Role[] = ['student'];
+/** May choose a look for a connected student (Role::setsLooksForStudents). */
+export const LOOK_SETTER_ROLES: Role[] = ['guardian'];
 
 /** Absent or unknown roles answer false. */
 export function hasRole(list: readonly Role[], role: Role | null | undefined): boolean {
@@ -70,6 +72,25 @@ export interface User {
   email: string;
   email_verified_at: string | null;
   role: Role;
+  /** Their own look (a Palette value); null or absent follows the site. */
+  look?: Palette | null;
+  /** A look someone else set for them, shown while they have none of their own. */
+  assigned_look?: AssignedLook | null;
+}
+
+/** GET /api/user `assigned_look`: a guardian's pick, else their latest class's. */
+export interface AssignedLook {
+  look: Palette;
+  from: 'guardian' | 'class';
+  /** The guardian's name or the class's name. */
+  name: string;
+}
+
+/** GET|PUT /api/students/{id}/look, for a connected guardian. */
+export interface StudentLook {
+  look: Palette | null;
+  chosen_by_you: boolean;
+  student_has_own: boolean;
 }
 
 export type Subject =
@@ -152,7 +173,11 @@ export type QuestionType =
   | 'short_answer'
   | 'numeric'
   | 'fill_blank'
-  | 'long_answer';
+  | 'long_answer'
+  | 'expression'
+  | 'proof_order'
+  | 'proof_table'
+  | 'graph';
 
 export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'multiple_choice', label: 'Multiple choice' },
@@ -162,13 +187,62 @@ export const QUESTION_TYPES: TaxonomyOption<QuestionType>[] = [
   { value: 'numeric', label: 'Numeric' },
   { value: 'fill_blank', label: 'Fill in the blank' },
   { value: 'long_answer', label: 'Long answer' },
+  { value: 'expression', label: 'Math expression' },
+  { value: 'proof_order', label: 'Proof blocks' },
+  { value: 'proof_table', label: 'Two-column proof' },
+  { value: 'graph', label: 'Graph' },
 ];
 
 /** The marker a `fill_blank` prompt must contain; the attempt view replaces it with an input. */
 export const BLANK_MARKER = '____';
 
 /** Types a teacher may grade by hand. Mirrors QuestionType::allowsManualGrade(). */
-export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer'];
+export const MANUAL_GRADE_TYPES: QuestionType[] = ['short_answer', 'fill_blank', 'long_answer', 'expression', 'proof_order', 'proof_table', 'graph'];
+
+/** Types whose `options` are required (QuestionType::hasOptions). */
+export const OPTION_TYPES: QuestionType[] = ['multiple_choice', 'multi_select', 'proof_order', 'proof_table'];
+
+/**
+ * A proof_order answer row: a block (option index) that belongs in the proof
+ * and the blocks that must come before it. Blocks not listed are distractors.
+ */
+export interface ProofBlockRule {
+  block: number;
+  after: number[];
+}
+
+/** What a graph question plots (App\\Support\\Math\\Graph::KINDS). */
+export type GraphKind = 'points' | 'line' | 'number_line';
+export const GRAPH_KINDS: TaxonomyOption<GraphKind>[] = [
+  { value: 'points', label: 'Points on a grid' },
+  { value: 'line', label: 'A line on a grid' },
+  { value: 'number_line', label: 'A number line' },
+];
+
+/** A graph question's window, sent to students: every value is a multiple of `step` inside it. */
+export interface GraphConfig {
+  kind: GraphKind;
+  x: [number, number];
+  /** Grids only. */
+  y?: [number, number];
+  step?: number;
+}
+
+export type GraphPoint = [number, number];
+
+/** A number-line mark: an end of null runs off the line (an arrow); from = to is a dot. */
+export interface NumberLineMark {
+  from: number | null;
+  to: number | null;
+  from_closed: boolean;
+  to_closed: boolean;
+}
+
+/** One row of a two-column proof: the model proof's, or a student's. */
+export interface ProofRow {
+  statement: string;
+  reason: string;
+}
 
 export interface TestAuthor {
   id: number;
@@ -178,6 +252,46 @@ export interface TestAuthor {
 export interface NumericAnswer {
   value: number;
   tolerance?: number;
+}
+
+/** What an `expression` answer is compared as. Mirrors App\Support\Math\Equivalence::KINDS. */
+export type ExpressionKind = 'expression' | 'equation' | 'point' | 'list';
+export const EXPRESSION_KINDS: TaxonomyOption<ExpressionKind>[] = [
+  { value: 'expression', label: 'Expression (any equal form)' },
+  { value: 'equation', label: 'Equation' },
+  { value: 'point', label: 'Point or ordered pair' },
+  { value: 'list', label: 'List of solutions (any order)' },
+];
+
+/** A way of writing the answer the teacher may require. Mirrors Equivalence::FORMS. */
+export type ExpressionForm = 'exact' | 'factored' | 'expanded' | 'lowest_terms';
+export const EXPRESSION_FORMS: TaxonomyOption<ExpressionForm>[] = [
+  { value: 'exact', label: 'Exact (no decimals)' },
+  { value: 'factored', label: 'Factored' },
+  { value: 'expanded', label: 'Expanded' },
+  { value: 'lowest_terms', label: 'Fraction in lowest terms' },
+];
+
+/**
+ * An `expression` question's answer. `value` is plain math (2x + 6,
+ * y = 2x + 1, (2, -5), x = 2 or x = -3, none) and is what the server
+ * grades; `latex` is the same answer for display. Graded by evaluating
+ * both at random points in `domain` (default [-10, 10]).
+ */
+export interface ExpressionAnswer {
+  kind: ExpressionKind;
+  value: string;
+  latex?: string | null;
+  vars?: string[];
+  domain?: [number, number];
+  form?: ExpressionForm | null;
+  tolerance?: number;
+}
+
+/** A student's answer from the math keyboard: `ascii` is graded, `latex` is shown back. */
+export interface MathResponse {
+  ascii: string;
+  latex?: string;
 }
 
 /**
@@ -203,6 +317,52 @@ export interface Question {
   answer?: unknown;
   explanation?: string | null;
   option_explanations?: (string | null)[] | null;
+  /** Randomized numbers; sent to the test's author only (everyone else gets a draw). */
+  params?: QuestionParams | null;
+  /** The student writes steps; null when not. */
+  work?: QuestionWork | null;
+  /** Graph questions: the grid or number line. */
+  graph?: GraphConfig | null;
+  /** How a grader shares out the points; sent with the answers. */
+  rubric?: RubricRow[] | null;
+}
+
+/** Shown work: `required` asks for it, `check` marks each step against the one before. */
+export interface QuestionWork {
+  required: boolean;
+  check: boolean;
+}
+
+/** One rubric row: what the answer shows, and its points (the rows add up to the question's). */
+export interface RubricRow {
+  text: string;
+  points: number;
+}
+
+/** `POST /api/math/step`: is a step equal to the one before it? */
+export type StepVerdict = 'equal' | 'different' | 'unknown';
+
+/** One random value: a range (with an optional step) or a list to pick from. */
+export type ParamVar = { min: number; max: number; step?: number } | { choices: number[] };
+
+/**
+ * Randomized numbers (App\Support\Math\Params): one-letter names, written
+ * `{a}` (or `{+a}` for a signed term) in the question's text. `let` works
+ * values out from earlier ones; `when` lists conditions every draw meets.
+ */
+export interface QuestionParams {
+  vars: Record<string, ParamVar>;
+  let?: Record<string, string>;
+  when?: string[];
+}
+
+/** One preview draw from `POST /api/questions/preview`. */
+export interface QuestionSample {
+  values: Record<string, string>;
+  prompt: string;
+  stimulus: string | null;
+  options: string[] | null;
+  answer: unknown;
 }
 
 export interface QuestionFigure {
@@ -227,6 +387,11 @@ export interface QuestionInput {
   partial_credit?: boolean;
   auto_grade?: boolean;
   explanation?: string | null;
+  params?: QuestionParams | null;
+  work?: QuestionWork | null;
+  /** Graph questions: the grid or number line. */
+  graph?: GraphConfig | null;
+  rubric?: RubricRow[] | null;
 }
 
 export interface TestSummary {
@@ -290,7 +455,13 @@ export interface AttemptQuestion extends Question {
   /** Present after submit. */
   answer_id?: number;
   awarded?: string | null;
-  graded_answer?: { answer: unknown; points: number } | null;
+  graded_answer?: { answer: unknown; points: number; rubric?: RubricRow[] } | null;
+  /** The student's written steps. */
+  steps?: MathResponse[] | null;
+  /** Rubric rows the grader ticked (indices). */
+  rubric_marks?: number[] | null;
+  /** After submit: whether a grader may set the points by hand. */
+  gradable_by_hand?: boolean;
 }
 
 export interface AttemptTestRef {
@@ -348,6 +519,8 @@ export interface ClassSummary {
   id: number;
   name: string;
   grade_level: GradeLevel | null;
+  /** The look its students see until they pick their own; null follows the site. */
+  look: Palette | null;
 }
 
 /** `GET /api/classes` for an author: the classes they teach. */
@@ -398,6 +571,7 @@ export interface ClassInput {
   name: string;
   grade_level: GradeLevel | null;
   join_open?: boolean;
+  look?: Palette | null;
 }
 
 /** `POST /api/classes/{id}/assignments`: tests newly assigned, students given new work. */
@@ -557,6 +731,37 @@ export interface MaterialUpdate {
  * library). The counts are of what the VIEWER can see: on the shelf every
  * item, in the library only the public ones.
  */
+/**
+ * One public course in GET /api/library/catalog: every course a guest can
+ * open, unpaginated, at its canonical address (the home page's course list).
+ */
+export interface CatalogCourse {
+  id: number;
+  title: string;
+  subject: Subject;
+  grade_level: GradeLevel;
+  path: string;
+  test_count: number;
+  material_count: number;
+}
+
+/**
+ * What a visitor tells the home page about themselves. Kept in their own
+ * browser only; the API is sent one anonymous count per answer. Mirrors
+ * App\Enums\VisitorType.
+ */
+export type VisitorType = 'teacher' | 'student-k-2' | 'student-3-5' | 'student-6-8' | 'student-9-12' | 'parent' | 'browsing';
+
+export const VISITOR_TYPES: TaxonomyOption<VisitorType>[] = [
+  { value: 'teacher', label: 'Teacher or tutor' },
+  { value: 'student-k-2', label: 'Student, grades K-2' },
+  { value: 'student-3-5', label: 'Student, grades 3-5' },
+  { value: 'student-6-8', label: 'Student, grades 6-8' },
+  { value: 'student-9-12', label: 'Student, grades 9-12' },
+  { value: 'parent', label: 'Parent or guardian' },
+  { value: 'browsing', label: 'Just looking' },
+];
+
 export interface CourseSummary {
   id: number;
   title: string;
@@ -621,6 +826,8 @@ export interface CourseView extends CourseSummary {
   my_branch_id: number | null;
   /** Thumbs up and down on the course discussion's approved comments. */
   comment_reactions: boolean;
+  /** The look its pages show visitors with no look of their own; null follows the site. */
+  look: Palette | null;
   items: CourseItem[];
   /** Where the course lives: `/courses/<slug>`, `/teachers/<handle>/<slug>` or `/courses/<id>`. */
   path: string;
@@ -680,6 +887,8 @@ export interface CourseInput {
   grade_level: GradeLevel;
   /** Left out, the course keeps its setting. */
   comment_reactions?: boolean;
+  /** Left out, the course keeps its look; null follows the site. */
+  look?: Palette | null;
   items: CourseItemInput[];
 }
 
@@ -696,7 +905,8 @@ export interface CourseCandidates {
  */
 export interface PracticeTest extends Test {
   /** `path`: the course's canonical address (see CourseView.path). */
-  course: { id: number; title: string; path: string; author: TestAuthor };
+  /** `look`: the course's look, shown on its pages to visitors with none of their own. */
+  course: { id: number; title: string; path: string; look: Palette | null; author: TestAuthor };
   /** The viewer's own runs; null when nothing is kept for them. */
   progress: PracticeProgress | null;
 }
@@ -829,8 +1039,19 @@ export interface GenerationInput {
 }
 
 export type Layout = 'stacked' | 'rail';
-export type Palette = 'noon' | 'evening' | 'slate' | 'afternoon';
-export type Typeset = 'editorial' | 'modern';
+export type Palette =
+  | 'noon'
+  | 'evening'
+  | 'slate'
+  | 'afternoon'
+  | 'crayon'
+  | 'night-sky'
+  | 'field-trip'
+  | 'coral-reef'
+  | 'graph-paper'
+  | 'arcade'
+  | 'study-hall';
+export type Typeset = 'editorial' | 'modern' | 'storybook' | 'adventure' | 'studio';
 
 /**
  * `scheme` and `surface` are NOT tokens. They exist so the SPA's inline boot
@@ -852,11 +1073,59 @@ export const PALETTES: PaletteOption[] = [
   { value: 'evening', label: 'Evening', scheme: 'dark', surface: '#15191e' },
   { value: 'slate', label: 'Slate', scheme: 'light', surface: '#ffffff' },
   { value: 'afternoon', label: 'Afternoon', scheme: 'light', surface: '#f6f9f4' },
+  { value: 'crayon', label: 'Crayon Box', scheme: 'light', surface: '#fffaf0' },
+  { value: 'night-sky', label: 'Night Sky', scheme: 'dark', surface: '#141a33' },
+  { value: 'field-trip', label: 'Field Trip', scheme: 'light', surface: '#fbf6ea' },
+  { value: 'coral-reef', label: 'Coral Reef', scheme: 'light', surface: '#f4fbfb' },
+  { value: 'graph-paper', label: 'Graph Paper', scheme: 'light', surface: '#ffffff' },
+  { value: 'arcade', label: 'Arcade', scheme: 'dark', surface: '#12101c' },
+  { value: 'study-hall', label: 'Study Hall', scheme: 'light', surface: '#fffdf7' },
 ];
 
 export const TYPESETS: TaxonomyOption<Typeset>[] = [
   { value: 'editorial', label: 'Editorial' },
   { value: 'modern', label: 'Modern' },
+  { value: 'storybook', label: 'Storybook' },
+  { value: 'adventure', label: 'Adventure' },
+  { value: 'studio', label: 'Studio' },
+];
+
+/** The grade bands a look is suggested for (a look can be used anywhere). */
+export type LookBand = 'k-2' | '3-5' | '6-8' | '9-12';
+
+export const LOOK_BANDS: TaxonomyOption<LookBand>[] = [
+  { value: 'k-2', label: 'Kindergarten to Grade 2' },
+  { value: '3-5', label: 'Grades 3 to 5' },
+  { value: '6-8', label: 'Grades 6 to 8' },
+  { value: '9-12', label: 'High school and AP' },
+];
+
+/**
+ * A look is a named palette + typeset pair, grouped by the grade band it
+ * suits. Its value is its palette's (one look per palette), so a stored
+ * palette always names its look. Mirrors `App\Enums\Palette::look*()`;
+ * TaxonomyMirrorTest checks both directions.
+ */
+export interface LookOption {
+  value: Palette;
+  label: string;
+  band: LookBand;
+  typeset: Typeset;
+  description: string;
+}
+
+export const LOOKS: LookOption[] = [
+  { value: 'crayon', label: 'Crayon Box', band: 'k-2', typeset: 'storybook', description: 'Cream paper, crayon colours and confetti dots.' },
+  { value: 'night-sky', label: 'Night Sky', band: 'k-2', typeset: 'storybook', description: 'A dark sky full of stars.' },
+  { value: 'field-trip', label: 'Field Trip', band: '3-5', typeset: 'adventure', description: 'Trail maps and parchment.' },
+  { value: 'coral-reef', label: 'Coral Reef', band: '3-5', typeset: 'adventure', description: 'Sea-glass blues and bubbles.' },
+  { value: 'graph-paper', label: 'Graph Paper', band: '6-8', typeset: 'studio', description: 'A notebook grid in ink blue.' },
+  { value: 'arcade', label: 'Arcade', band: '6-8', typeset: 'studio', description: 'Neon on a dark grid.' },
+  { value: 'noon', label: 'Noon', band: '9-12', typeset: 'editorial', description: 'Warm, quiet and bookish.' },
+  { value: 'study-hall', label: 'Study Hall', band: '9-12', typeset: 'editorial', description: 'Ruled lines and oxblood ink.' },
+  { value: 'slate', label: 'Slate', band: '9-12', typeset: 'modern', description: 'Crisp and clean.' },
+  { value: 'afternoon', label: 'Afternoon', band: '9-12', typeset: 'modern', description: 'Soft greens.' },
+  { value: 'evening', label: 'Evening', band: '9-12', typeset: 'editorial', description: 'Dark and calm.' },
 ];
 
 export interface SiteTheme {
@@ -884,11 +1153,17 @@ export interface SiteBanner {
   text: string | null;
 }
 
+export interface SiteContact {
+  /** A public address for questions about the site and privacy; set at /admin/site. */
+  email: string | null;
+}
+
 export interface SiteConfig {
   theme: SiteTheme;
   identity: SiteIdentity;
   registration: SiteRegistration;
   banner: SiteBanner;
+  contact: SiteContact;
 }
 
 /**
@@ -903,6 +1178,7 @@ export const DEFAULT_SITE: SiteConfig = {
   identity: { name: '24 Hour Classroom', tagline: 'A place for teachers to connect with other teachers and students — creating and sharing lesson plans, homework, study materials, practice tests, and reports.' },
   registration: { open: true, message: null },
   banner: { enabled: false, text: null },
+  contact: { email: null },
 };
 
 export interface Profile {

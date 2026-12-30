@@ -1,0 +1,132 @@
+# The Grade 3 Science course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 3 Science
+prefix: Grade 3 Science
+slug: g3sci
+# The course's site-wide address, /courses/grade-3-science (App\Support\Slugs).
+site_slug: grade-3-science
+description: >
+  A full school year of third-grade science, one week at a time, built around
+  the Next Generation Science Standards for Grade 3. Every week has a short
+  guide for students and the grown-ups who help them (with a hands-on
+  investigation to try at home or in class), a flashcard deck of science
+  words, and a quiz with pictures, data tables and graphs to read. Each of
+  the eight units (forces and motion; magnets and static electricity; life
+  cycles; traits and inheritance; living in groups and surviving; fossils and
+  changing environments; weather and climate; and engineering design) ends
+  with a summary and a unit check, followed by a year review guide and an
+  end-of-year check. Every passage, question and card can be read aloud on
+  the device, and every test and material is tagged with the standards it
+  teaches. Original writing, with facts from NASA, NOAA, the National Park
+  Service, USGS and other U.S. government sources. Free to copy, adapt and
+  share under CC BY 4.0, crediting 24 Hour Classroom.
+teacher: { name: "Grade 3 Science Teacher", email: g3sci@example.com }
+student: { name: "Grade 3 Science Student", email: g3sci-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: science
+grade_level: grade-3
+# Topic codes are NGSS performance expectations for Grade 3 (and the 3–5
+# engineering band), so the seeder tags every test and material with them.
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Elementary science sizes: short guides, decks and quizzes built on
+# investigation and data sets, pictures in every test, one written
+# explanation a week for the teacher (see Curriculum\ContentLint).
+lint:
+  cards: [12, 20]
+  quiz_items: [10, 14]
+  type_mix: { multiple_choice: 5, numeric: 1, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 3
+  unit_exam_items: [15, 22]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 2
+  unit_exam_set_size: 3
+  guide_min_words: 400
+  figures_per_test: 2
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the science ideas and words to know, how the end-of-year check is laid out, and a two-week practice plan for students and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["24 Hour Classroom", "CC BY 4.0"]
+attribution: |
+  Original writing for this course: guides, articles, investigations,
+  pictures, questions and flashcards, © 2026 24 Hour Classroom, licensed
+  under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Facts come
+  from U.S. government sources (NASA, NOAA and the National Weather Service,
+  the National Park Service, USGS, the U.S. Fish and Wildlife Service, the
+  USDA) and the Smithsonian Institution; data in investigations is invented
+  and labelled as a class's own results. Standards codes are the Next
+  Generation Science Standards (NGSS Lead States, 2013; © Achieve), cited by
+  code with paraphrased titles. NGSS is a registered trademark of WestEd.
+  Neither WestEd nor the lead states and partners that developed the NGSS
+  were involved in the production of this course, and they do not endorse it.
+# Eight units in a common Grade 3 order. Topic codes are NGSS performance
+# expectations with paraphrased titles; a code recurs in later units.
+units:
+  - number: 1
+    slug: unit-01-forces-and-motion
+    title: Forces and Motion
+    weeks: [1, 2, 3, 4]
+    topics:
+      "3-PS2-1": Plan an investigation of balanced and unbalanced forces on an object's motion
+      "3-PS2-2": Use observations of an object's motion to predict a pattern of future motion
+  - number: 2
+    slug: unit-02-magnets-and-static-electricity
+    title: Magnets and Static Electricity
+    weeks: [5, 6, 7]
+    topics:
+      "3-PS2-3": Ask questions about electric and magnetic forces between objects not touching
+      "3-PS2-4": Define a simple design problem that magnets can solve
+  - number: 3
+    slug: unit-03-life-cycles
+    title: Life Cycles
+    weeks: [8, 9, 10, 11]
+    topics:
+      "3-LS1-1": Model how different organisms have different life cycles that share birth, growth, reproduction and death
+  - number: 4
+    slug: unit-04-traits-and-inheritance
+    title: Traits and Inheritance
+    weeks: [12, 13, 14, 15]
+    topics:
+      "3-LS3-1": Use data to show that plants and animals inherit traits from parents and vary within a group
+      "3-LS3-2": Use evidence that traits can be influenced by the environment
+      "3-LS4-2": Explain how differences among individuals of a species can help them survive, find mates and reproduce
+  - number: 5
+    slug: unit-05-groups-and-survival
+    title: Living in Groups and Surviving
+    weeks: [16, 17, 18, 19]
+    topics:
+      "3-LS2-1": Argue that some animals form groups that help members survive
+      "3-LS4-3": Argue that in a habitat some organisms survive well, some less well and some not at all
+  - number: 6
+    slug: unit-06-fossils-and-changing-environments
+    title: Fossils and Changing Environments
+    weeks: [20, 21, 22, 23]
+    topics:
+      "3-LS4-1": Use fossil evidence about organisms and the environments they lived in long ago
+      "3-LS4-4": Judge a solution to a problem caused by a change in an environment
+  - number: 7
+    slug: unit-07-weather-and-climate
+    title: Weather and Climate
+    weeks: [24, 25, 26, 27, 28]
+    topics:
+      "3-ESS2-1": Show weather data in tables and graphs to describe typical weather in a season
+      "3-ESS2-2": Use information to describe climates in different regions of the world
+      "3-ESS3-1": Judge a design solution that reduces the impact of a weather-related hazard
+  - number: 8
+    slug: unit-08-engineering-design
+    title: Engineering Design
+    weeks: [29, 30, 31]
+    topics:
+      "3-5-ETS1-1": Define a simple design problem with criteria for success and constraints
+      "3-5-ETS1-2": Generate and compare several possible solutions to a problem
+      "3-5-ETS1-3": Plan and carry out fair tests to find what can be improved in a model or prototype

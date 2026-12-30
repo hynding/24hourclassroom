@@ -1,6 +1,6 @@
 import { Component, h, Prop, State, Watch } from '@stencil/core';
 import { ApiError } from '@24hc/api-client';
-import { ClassAssignment, ClassDetail, CourseSummary, GRADE_LEVELS, GradeLevel } from '@24hc/shared';
+import { ClassAssignment, ClassDetail, CourseSummary, GRADE_LEVELS, GradeLevel, Palette } from '@24hc/shared';
 import { classesStore } from '../../services/classes-store';
 import { gradeLabel, spacedCode } from '../../services/class-format';
 import { coursesStore } from '../../services/courses-store';
@@ -26,6 +26,7 @@ export class PageClass {
   @State() name = '';
   @State() grade: GradeLevel | '' = '';
   @State() joinOpen = true;
+  @State() look: Palette | null = null;
   @State() courseId = '';
   /** Due dates being edited, by class assignment id (yyyy-mm-dd or ''). */
   @State() dues: Record<number, string> = {};
@@ -75,6 +76,7 @@ export class PageClass {
     this.name = klass.name;
     this.grade = klass.grade_level ?? '';
     this.joinOpen = klass.join_open;
+    this.look = klass.look ?? null;
     this.dues = Object.fromEntries(klass.assignments.map((a) => [a.id, a.due_at ? a.due_at.slice(0, 10) : '']));
   }
 
@@ -98,7 +100,7 @@ export class PageClass {
   };
 
   private save = () => this.run(async () => {
-    this.show(await classesStore.updateClass(this.klass.id, { name: this.name.trim(), grade_level: this.grade || null, join_open: this.joinOpen }));
+    this.show(await classesStore.updateClass(this.klass.id, { name: this.name.trim(), grade_level: this.grade || null, join_open: this.joinOpen, look: this.look }));
     this.notice = 'Saved.';
   }, 'We could not save this class.');
 
@@ -299,6 +301,13 @@ export class PageClass {
             <input type="checkbox" checked={this.joinOpen} onChange={(e) => (this.joinOpen = (e.target as HTMLInputElement).checked)} />
             Let students join with the code
           </label>
+          <look-select
+            value={this.look}
+            label="Look for this class"
+            hint="Your students see it until they pick their own look (a parent's choice comes first)."
+            disabled={this.busy}
+            onLookChange={(e) => (this.look = e.detail)}
+          ></look-select>
           <button type="submit" class="btn-primary" disabled={this.busy || !this.name.trim()}>Save</button>
         </form>
 

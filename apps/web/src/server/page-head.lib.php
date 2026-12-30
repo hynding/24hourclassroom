@@ -13,7 +13,7 @@ function page_head_wanted(string $path): bool
     // `new` is the one SPA route that shares the shape.
     $seg = '(?!new/?$)[a-z0-9-]{1,60}';
 
-    return (bool) preg_match("#^/(library(/(courses|tests|materials))?|teachers(/{$seg}(/{$seg}(/tests/\\d{1,10})?)?)?|(tests|materials)/\\d{1,10}|courses/{$seg}(/tests/\\d{1,10})?)?/?$#", $path);
+    return (bool) preg_match("#^/(about|privacy|terms|for-(teachers|students|parents)|library(/(courses|tests|materials))?|teachers(/{$seg}(/{$seg}(/tests/\\d{1,10})?)?)?|(tests|materials)/\\d{1,10}|courses/{$seg}(/tests/\\d{1,10})?)?/?$#", $path);
 }
 
 /** The fragment from GET {api}/api/page-head, or null on any failure. */

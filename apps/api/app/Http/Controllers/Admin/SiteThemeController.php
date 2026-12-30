@@ -18,9 +18,18 @@ class SiteThemeController extends Controller
     public function edit(): Response
     {
         $values = fn (string $enum) => array_map(
-            fn ($case) => ['value' => $case->value, 'label' => ucfirst($case->value)],
+            fn ($case) => ['value' => $case->value, 'label' => method_exists($case, 'label') ? $case->label() : ucfirst($case->value)],
             $enum::cases(),
         );
+
+        // A look is a palette with the typeset and grade band it was drawn
+        // for; picking one in the form fills in both fields.
+        $looks = array_map(fn (Palette $p) => [
+            'value' => $p->value,
+            'label' => $p->label(),
+            'band' => $p->band(),
+            'typeset' => $p->typeset()->value,
+        ], Palette::cases());
 
         return Inertia::render('admin/site-theme', [
             'theme' => SiteSetting::current()->theme(),
@@ -28,6 +37,7 @@ class SiteThemeController extends Controller
                 'layouts' => $values(Layout::class),
                 'palettes' => $values(Palette::class),
                 'typesets' => $values(Typeset::class),
+                'looks' => $looks,
             ],
         ]);
     }

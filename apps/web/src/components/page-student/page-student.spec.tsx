@@ -4,9 +4,15 @@ import { ApiError } from '@24hc/api-client';
 
 const studentAssignments = jest.fn();
 const recoverFromExpiredSession = jest.fn();
+const getStudentLook = jest.fn();
+const setStudentLook = jest.fn();
 
 jest.mock('../../services/tests-store', () => ({
-  testsStore: { studentAssignments: (...a: unknown[]) => studentAssignments(...a) },
+  testsStore: {
+    studentAssignments: (...a: unknown[]) => studentAssignments(...a),
+    getStudentLook: (...a: unknown[]) => getStudentLook(...a),
+    setStudentLook: (...a: unknown[]) => setStudentLook(...a),
+  },
 }));
 
 jest.mock('../../services/session-recovery', () => ({
@@ -28,6 +34,8 @@ const summary = (score: string) => ({
 describe('page-student', () => {
   beforeEach(() => {
     studentAssignments.mockReset();
+    getStudentLook.mockReset().mockResolvedValue({ look: null, chosen_by_you: false, student_has_own: false });
+    setStudentLook.mockReset();
     recoverFromExpiredSession.mockReset().mockReturnValue(false);
   });
 
@@ -84,5 +92,39 @@ describe('page-student', () => {
 
     expect(studentAssignments).not.toHaveBeenCalled();
     expect(page.root.shadowRoot.textContent).toContain('Not found');
+  });
+
+  it('lets a parent or guardian, and nobody else, choose a look for the student', async () => {
+    const data = { student: { id: 40, name: 'Sam' }, data: [] };
+    for (const [role, shown] of [['guardian', true], ['tutor', false], ['assistant', false]] as const) {
+      studentAssignments.mockResolvedValue(data);
+      getStudentLook.mockClear();
+      me.value = { id: 99, role };
+      const page = await mount(40);
+      expect(page.root.shadowRoot.querySelector('look-select') !== null).toBe(shown);
+      expect(getStudentLook).toHaveBeenCalledTimes(shown ? 1 : 0);
+    }
+
+    me.value = { id: 99, role: 'guardian' };
+    studentAssignments.mockResolvedValue(data);
+    setStudentLook.mockResolvedValue({ look: 'crayon', chosen_by_you: true, student_has_own: false });
+    const page = await mount(40);
+    page.root.shadowRoot.querySelector('look-select').dispatchEvent(new CustomEvent('lookChange', { detail: 'crayon' }));
+    await page.waitForChanges();
+    await new Promise((r) => setTimeout(r, 0));
+    await page.waitForChanges();
+    expect(setStudentLook).toHaveBeenCalledWith(40, 'crayon');
+    expect(page.root.shadowRoot.querySelector('[role="status"]').textContent).toBe('Saved.');
+    me.value = null;
+  });
+
+  it('keeps the assignments when the look cannot load', async () => {
+    me.value = { id: 99, role: 'guardian' };
+    studentAssignments.mockResolvedValue({ student: { id: 40, name: 'Sam' }, data: [] });
+    getStudentLook.mockRejectedValue(new Error('500'));
+    const page = await mount(40);
+    expect(page.root.shadowRoot.textContent).toContain('Nothing assigned yet.');
+    expect(page.root.shadowRoot.querySelector('look-select')).toBeNull();
+    me.value = null;
   });
 });

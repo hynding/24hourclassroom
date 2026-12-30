@@ -1,0 +1,111 @@
+:host {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.drawing {
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  background: var(--color-figure-surface);
+  border: 1px solid var(--color-ink-muted);
+  border-radius: var(--radius);
+}
+.drawing.live {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+/* The drawing sits on the light figure surface in every palette, so it is
+   drawn in the figure's dark ink, not the page's. */
+.grid {
+  stroke: var(--color-figure-line);
+  stroke-width: 1;
+}
+.axis {
+  stroke: var(--color-figure-ink);
+  stroke-width: 1.5;
+}
+.axis-head {
+  fill: var(--color-figure-ink);
+}
+.tick {
+  fill: var(--color-figure-ink);
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+.plot-line {
+  stroke: var(--color-figure-accent);
+  stroke-width: 3;
+}
+.plot-head,
+.dot {
+  fill: var(--color-figure-accent);
+  stroke: var(--color-figure-accent);
+  stroke-width: 2;
+}
+.dot.open {
+  fill: var(--color-figure-surface);
+}
+.controls {
+  display: grid;
+  gap: var(--space-2);
+}
+.points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.points li {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.typed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: end;
+}
+.typed label,
+.end label {
+  display: grid;
+  gap: var(--space-1);
+}
+.typed input {
+  width: 6rem;
+}
+.mark {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: end;
+  margin: 0;
+  border: 1px solid var(--color-ink-muted);
+  border-radius: var(--radius);
+}
+.end {
+  display: flex;
+  gap: var(--space-1);
+  align-items: end;
+}
+.end input {
+  width: 5rem;
+}
+.controls > .btn {
+  justify-self: start;
+}
+.hint,
+.shown {
+  margin: 0;
+}
+.hint {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+.error {
+  margin: 0;
+  color: var(--color-danger);
+}

@@ -1,6 +1,6 @@
 import { QUESTION_TYPES, Question } from '@24hc/shared';
 import { blankQuestion } from './question-shapes';
-import { formatAnswer, formatResponse, isTextResponse, keyFor, optionChosen, showsStimulus } from './question-format';
+import { formatAnswer, formatResponse, isTextResponse, keyFor, optionChosen, proofOrder, showsStimulus } from './question-format';
 
 const asQuestion = (partial: Partial<Question>): Question => ({
   id: 1, position: 0, type: 'short_answer', prompt: 'p', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, ...partial,
@@ -116,5 +116,60 @@ describe('question-format', () => {
       expect(blankQuestion('long_answer', { points: 8 }).points).toBe(8);
       expect(blankQuestion('long_answer', { points: 11 }).points).toBe(6);
     });
+  });
+});
+
+describe('expression answers', () => {
+  const q = asQuestion({ type: 'expression', answer: { kind: 'expression', value: '2x + 6', latex: '2x+6' } });
+
+  it('shows a response as LaTeX math when the keyboard sent it, else as typed', () => {
+    expect(formatResponse(q, { ascii: '2(x+3)', latex: '2\\left(x+3\\right)' })).toBe('\\(2\\left(x+3\\right)\\)');
+    expect(formatResponse(q, { ascii: '2(x+3)' })).toBe('2(x+3)');
+  });
+
+  it('shows the key from its LaTeX', () => {
+    expect(formatAnswer(q, q.answer)).toBe('\\(2x+6\\)');
+    expect(keyFor(q, q.answer)).toBe('\\(2x+6\\)');
+  });
+
+  it('is not a free-text response', () => {
+    expect(isTextResponse('expression')).toBe(false);
+  });
+});
+
+describe('proof answers', () => {
+  const blocks = ['Given', 'Step A', 'Step B', 'Conclusion', 'Distractor'];
+  const rules = [{ block: 3, after: [1, 2] }, { block: 0, after: [] }, { block: 2, after: [0] }, { block: 1, after: [0] }];
+  const q = asQuestion({ type: 'proof_order', options: blocks, answer: rules });
+
+  it('orders the blocks so every rule holds, lowest block first where free', () => {
+    expect(proofOrder(rules)).toEqual([0, 1, 2, 3]);
+    expect(proofOrder([{ block: 1, after: [] }, { block: 0, after: [1] }])).toEqual([1, 0]);
+  });
+
+  it('shows a response and the key as steps, and the key as letters', () => {
+    expect(formatResponse(q, [0, 2, 1, 3])).toBe('Given → Step B → Step A → Conclusion');
+    expect(formatAnswer(q, rules)).toBe('Given → Step A → Step B → Conclusion');
+    expect(keyFor(q, rules)).toBe('A, B, C, D');
+  });
+
+  it('shows a two-column proof as numbered rows and treats it as free text', () => {
+    const t = asQuestion({ type: 'proof_table', options: ['Given'], answer: [{ statement: 'AB = CD', reason: 'Given' }] });
+    expect(formatAnswer(t, t.answer)).toBe('1. AB = CD (Given)');
+    expect(formatResponse(t, [{ statement: 'x', reason: '' }, { statement: '', reason: '' }])).toBe('1. x (no reason)');
+    expect(isTextResponse('proof_table')).toBe(true);
+  });
+});
+
+describe('graph answers', () => {
+  it('reads points, a line and number-line marks', () => {
+    const pts = asQuestion({ type: 'graph', graph: { kind: 'points', x: [-5, 5], y: [-5, 5] }, answer: [[2, 3], [-1, 4]] });
+    expect(formatAnswer(pts, pts.answer)).toBe('(2, 3), (−1, 4)');
+    expect(formatResponse(pts, [])).toBe('(nothing plotted)');
+    const line = asQuestion({ type: 'graph', graph: { kind: 'line', x: [-5, 5], y: [-5, 5] }, answer: [[0, 1], [1, 3]] });
+    expect(keyFor(line, line.answer)).toBe('the line through (0, 1) and (1, 3)');
+    const nl = asQuestion({ type: 'graph', graph: { kind: 'number_line', x: [-5, 5] }, answer: [{ from: null, to: 1, from_closed: false, to_closed: false }, { from: 3, to: 3, from_closed: true, to_closed: true }] });
+    expect(formatAnswer(nl, nl.answer)).toBe('(−∞, 1) and {3}');
+    expect(isTextResponse('graph')).toBe(false);
   });
 });

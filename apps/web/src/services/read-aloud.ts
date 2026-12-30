@@ -1,4 +1,5 @@
 import type { GradeLevel } from '@24hc/shared';
+import { speakMathIn } from './math';
 
 /**
  * Read-aloud through the browser's own speech engine (Web Speech API,
@@ -166,10 +167,12 @@ const SYMBOLS: [RegExp, string][] = [
 /**
  * Author markdown (rich-text's subset) as words to speak: marks and table
  * rules dropped, cells and lines turned into pauses, a fill-in's ____ read
- * as "blank", and the math signs a voice might skip or misread spelled out.
+ * as "blank", formulas read as words (services/math), and the math signs a
+ * voice might skip or misread spelled out.
  */
 export function speechText(markdown: string): string {
-  const lines = (markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
+  // Formulas first, as words ("x squared"), before any mark is stripped.
+  const lines = speakMathIn(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
   const spoken = lines
     .filter((line) => !/^\s*\|?\s*:?-{3,}/.test(line) && !/^```/.test(line) && !/^(-{3,}|\*{3,})$/.test(line.trim()))
     .map((line) => {

@@ -16,6 +16,7 @@ import type {
   CommentTargetType,
   CommentThread,
   Connection,
+  CatalogCourse,
   CourseCandidates,
   CourseInput,
   CourseSummary,
@@ -41,6 +42,10 @@ import type {
   Gradebook,
   MaterialProgress,
   PracticeTest,
+  QuestionInput,
+  QuestionSample,
+  MathResponse,
+  StepVerdict,
   Profile,
   PublicProfile,
   RegistrationRole,
@@ -56,6 +61,8 @@ import type {
   TestSummary,
   TestView,
   User,
+  Palette,
+  StudentLook,
 } from '@24hc/shared';
 
 export interface ApiClientOptions {
@@ -218,6 +225,11 @@ export class ApiClient {
     return this.put<HandleState>('/api/profile/handle', { handle });
   }
 
+  /** Sets or clears (null) the signed-in person's own look. */
+  async updateLook(look: Palette | null): Promise<{ look: Palette | null }> {
+    return this.put<{ look: Palette | null }>('/api/profile/look', { look });
+  }
+
   async getProfile(): Promise<Profile> {
     return this.get<Profile>('/api/profile');
   }
@@ -311,8 +323,14 @@ export class ApiClient {
     return this.post<Test>('/api/tests', data);
   }
 
-  async getTest(id: number): Promise<TestView> {
-    return this.get<TestView>(`/api/tests/${id}`);
+  /** `version` (a capital letter) asks the author's print version: randomized numbers drawn the same way every time. */
+  async getTest(id: number, version?: string): Promise<TestView> {
+    return this.get<TestView>(`/api/tests/${id}${version ? `?version=${encodeURIComponent(version)}` : ''}`);
+  }
+
+  /** Three sample draws of a question with randomized numbers (authors only; saves nothing). */
+  async previewQuestion(question: QuestionInput): Promise<{ samples: QuestionSample[] }> {
+    return this.post<{ samples: QuestionSample[] }>('/api/questions/preview', { questions: [question] });
   }
 
   async updateTest(id: number, data: TestInput): Promise<Test> {
@@ -370,6 +388,15 @@ export class ApiClient {
   }
 
   /** A connected student's assignments, for a tutor, assistant or guardian. */
+  /** A connected guardian's choice of look for a student. */
+  async getStudentLook(studentId: number): Promise<StudentLook> {
+    return this.get<StudentLook>(`/api/students/${studentId}/look`);
+  }
+
+  async setStudentLook(studentId: number, look: Palette | null): Promise<StudentLook> {
+    return this.put<StudentLook>(`/api/students/${studentId}/look`, { look });
+  }
+
   async studentAssignments(studentId: number): Promise<StudentAssignments> {
     return this.get<StudentAssignments>(`/api/students/${studentId}/assignments`);
   }
@@ -386,8 +413,14 @@ export class ApiClient {
     return this.get<Attempt>(`/api/attempts/${id}`);
   }
 
-  async saveAttempt(id: number, responses: Record<number, unknown>): Promise<Attempt> {
-    return this.put<Attempt>(`/api/attempts/${id}`, { responses });
+  /** `work`: each question's written steps, when it asks for them. */
+  async saveAttempt(id: number, responses: Record<number, unknown>, work?: Record<number, MathResponse[]>): Promise<Attempt> {
+    return this.put<Attempt>(`/api/attempts/${id}`, work ? { responses, work } : { responses });
+  }
+
+  /** Compares two of a student's own steps (never the key). */
+  async checkStep(before: string, after: string): Promise<{ verdict: StepVerdict }> {
+    return this.post<{ verdict: StepVerdict }>('/api/math/step', { before, after });
   }
 
   async submitAttempt(id: number): Promise<Attempt> {
@@ -400,8 +433,12 @@ export class ApiClient {
     return this.get<Paginated<GradingQueueItem>>(`/api/grading${query}`);
   }
 
-  async gradeAnswer(attemptId: number, answerId: number, awarded: number): Promise<Attempt> {
-    return this.put<Attempt>(`/api/attempts/${attemptId}/answers/${answerId}`, { awarded });
+  /** Points typed, or rubric rows ticked (the server adds them up), or both (the typed points win). */
+  async gradeAnswer(attemptId: number, answerId: number, awarded: number | null, rubricMarks?: number[]): Promise<Attempt> {
+    const body: { awarded?: number; rubric_marks?: number[] } = {};
+    if (awarded !== null) body.awarded = awarded;
+    if (rubricMarks) body.rubric_marks = rubricMarks;
+    return this.put<Attempt>(`/api/attempts/${attemptId}/answers/${answerId}`, body);
   }
 
   async library(filters: LibraryFilters = {}): Promise<Paginated<TestSummary>> {
@@ -525,6 +562,11 @@ export class ApiClient {
     return this.get<Paginated<CourseSummary>>(`/api/library/courses${query ? `?${query}` : ''}`);
   }
 
+  /** Every public course at its canonical address, unpaginated (the home page's list). */
+  async courseCatalog(): Promise<{ data: CatalogCourse[] }> {
+    return this.get<{ data: CatalogCourse[] }>('/api/library/catalog');
+  }
+
   async courseCandidates(): Promise<CourseCandidates> {
     return this.get<CourseCandidates>('/api/courses/candidates');
   }
@@ -565,13 +607,14 @@ export class ApiClient {
     return this.post<CourseView>(`/api/courses/${id}/branch`);
   }
 
-  async getPracticeTest(courseId: number, testId: number): Promise<PracticeTest> {
-    return this.get<PracticeTest>(`/api/courses/${courseId}/tests/${testId}`);
+  /** `seed` picks the run's randomized numbers; pass the same one to checkPractice. */
+  async getPracticeTest(courseId: number, testId: number, seed?: string): Promise<PracticeTest> {
+    return this.get<PracticeTest>(`/api/courses/${courseId}/tests/${testId}${seed ? `?seed=${encodeURIComponent(seed)}` : ''}`);
   }
 
   /** Grades the run; stores nothing but a signed-in learner's own progress. */
-  async checkPractice(courseId: number, testId: number, responses: Record<number, unknown>): Promise<PracticeResult> {
-    return this.post<PracticeResult>(`/api/courses/${courseId}/tests/${testId}/check`, { responses });
+  async checkPractice(courseId: number, testId: number, responses: Record<number, unknown>, seed?: string): Promise<PracticeResult> {
+    return this.post<PracticeResult>(`/api/courses/${courseId}/tests/${testId}/check`, seed ? { responses, seed } : { responses });
   }
   /** The author's scores for one test, as a table. */
   async testGradebook(testId: number): Promise<Gradebook> {

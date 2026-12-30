@@ -277,27 +277,33 @@ quiz:
       answer: 1
 
     - slug: geo-u01-w05-q07
-      type: multiple_choice
+      type: proof_order
       topic_code: "1.19"
       source: "IM Geometry, Unit 1, Lesson 19"
       points: 1
       prompt: |
-        Which of the following is a proof, rather than evidence, that vertical angles are congruent?
+        Lines AB and CD cross at V. ∠1 and ∠3 are vertical angles, and ∠2 sits between them, forming a linear pair with each. Build a proof that m∠1 = m∠3. Not every block belongs.
       options:
-        - "Measuring the vertical angles in six different drawings and finding each pair equal"
-        - "Observing that the figure looks symmetric"
-        - "Drawing the figure accurately in software and reading off equal angle measures"
-        - "Noting that both vertical angles form a linear pair with the same angle, so each is 180° minus that angle"
+        - "∠1 and ∠2 form a linear pair, so m∠1 + m∠2 = 180° (linear pairs are supplementary)"
+        - "∠2 and ∠3 form a linear pair, so m∠2 + m∠3 = 180° (linear pairs are supplementary)"
+        - "m∠1 + m∠2 = m∠2 + m∠3 (substitution: both equal 180°)"
+        - "m∠1 = m∠3 (subtract m∠2 from both sides)"
+        - "m∠1 = m∠3 (they measure the same with a protractor)"
       option_explanations:
         - |
-          Measurement in examples is evidence; it cannot cover every case and is never exact.
+          Needed: this links ∠1 to the shared angle ∠2. It can come first or second, since it depends only on the figure.
         - |
-          An observation about appearance is not a justified statement.
+          Needed: this links ∠3 to the same shared angle ∠2. It does not depend on the first block, so either order works.
         - |
-          Software measurement is still measurement of particular examples.
+          Needed: both sums equal 180°, so they equal each other. It can only come after both linear-pair facts.
         - |
-          Correct. This is a chain of justified statements that applies to every pair of crossing lines.
-      answer: 3
+          Needed: subtracting the same measure from equal amounts keeps them equal. This is the conclusion, so it comes last.
+        - |
+          Not part of a proof: a measurement is evidence about one drawing, not a reason that holds for every pair of crossing lines.
+      partial_credit: true
+      answer: [{"block": 0, "after": []}, {"block": 1, "after": []}, {"block": 2, "after": [0, 1]}, {"block": 3, "after": [2]}]
+      explanation: |
+        Both vertical angles are supplementary to the same angle ∠2, so each is 180° − m∠2 and they are equal. The two linear-pair facts may come in either order; the substitution needs both, and the conclusion comes last.
 
     - slug: geo-u01-w05-q08
       type: multiple_choice

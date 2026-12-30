@@ -173,13 +173,15 @@ class ClassroomController extends Controller
             'name' => [$required, 'string', 'max:100', 'regex:/\S/'],
             'grade_level' => ['sometimes', 'nullable', Rule::enum(GradeLevel::class)],
             'join_open' => ['sometimes', 'boolean'],
+            // The look the class's students see until they pick their own.
+            'look' => ['sometimes', 'nullable', Rule::enum(\App\Enums\Palette::class)],
         ]);
     }
 
     /** @return array<string, mixed> */
     private function summary(Classroom $c): array
     {
-        return ['id' => $c->id, 'name' => $c->name, 'grade_level' => $c->grade_level];
+        return ['id' => $c->id, 'name' => $c->name, 'grade_level' => $c->grade_level, 'look' => $c->look?->value];
     }
 
     /** The owner's view: code, roster and assignments. @return array<string, mixed> */

@@ -30,8 +30,8 @@ class SitemapController extends Controller
     /** The protocol's per-file limit; past it this needs a sitemap index. */
     private const MAX_URLS = 50000;
 
-    /** Listings and directories: always present, no lastmod. */
-    private const STATIC_PATHS = ['/', '/library', '/library/courses', '/library/tests', '/library/materials', '/teachers'];
+    /** Listings, directories and the site's own pages (PageHead::LISTINGS): always present, no lastmod. */
+    private const STATIC_PATHS = ['/', '/library', '/library/courses', '/library/tests', '/library/materials', '/teachers', '/about', '/for-teachers', '/for-students', '/for-parents', '/privacy', '/terms'];
 
     public function __invoke(): Response
     {

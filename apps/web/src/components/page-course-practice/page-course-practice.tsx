@@ -1,6 +1,7 @@
 import { Component, h, Prop, State } from '@stencil/core';
+import { answerView, textWithMath, unwrapLines } from '../../services/rich-text';
 import { ApiError } from '@24hc/api-client';
-import { PracticeResult, PracticeTest, Question } from '@24hc/shared';
+import { MathResponse, PracticeResult, PracticeTest, Question } from '@24hc/shared';
 import { renderFigure } from '../../services/question-figure';
 import { coursesStore } from '../../services/courses-store';
 import { authStore } from '../../services/auth-store';
@@ -8,6 +9,7 @@ import { adoptCanonicalPath, navigate } from '../../services/navigate';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { courseItemTitle } from '../../services/course-format';
 import { practiceMeta, setPageMeta } from '../../services/page-meta';
+import { setLooks } from '../../services/theme-store';
 import { newSeed, optionOrder } from '../../services/option-order';
 import { QuestionInput } from '../../services/question-input';
 import { isYoungGrade, questionSpeech, readingPrefs, stopSpeaking, subscribeReading } from '../../services/read-aloud';
@@ -36,12 +38,17 @@ export class PageCoursePractice {
   @State() responses: Record<number, unknown> = {};
   /** Question ids whose answer the visitor has shown. */
   @State() revealed: Record<number, boolean> = {};
+  /** Written steps, kept on the page only (practice saves nothing). */
+  @State() work: Record<number, MathResponse[]> = {};
   @State() result: PracticeResult | null = null;
   @State() notFound = false;
   @State() loadError = false;
   @State() busy = false;
   @State() error = '';
-  /** One shuffle of the options per practice run (option-order.ts). */
+  /**
+   * One run: its shuffle of the options (option-order.ts) and its randomized
+   * numbers, which the server draws from this seed and grades by it.
+   */
   private seed = newSeed();
   /** Bumped when a reading switch or the speaking state changes, to re-render. */
   @State() readingTick = 0;
@@ -52,6 +59,7 @@ export class PageCoursePractice {
   }
 
   disconnectedCallback() {
+    setLooks({ page: null });
     this.unsubscribeReading?.();
     stopSpeaking();
   }
@@ -62,9 +70,10 @@ export class PageCoursePractice {
       return;
     }
     try {
-      this.test = await coursesStore.getPracticeTest(this.courseId, this.testId);
+      this.test = await coursesStore.getPracticeTest(this.courseId, this.testId, this.seed);
       adoptCanonicalPath(`${this.test.course.path}/tests/${this.testId}`, `/courses/${this.courseId}/tests/${this.testId}`);
       setPageMeta(practiceMeta(this.test));
+      setLooks({ page: this.test.course.look ?? null });
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         this.notFound = true;
@@ -86,7 +95,7 @@ export class PageCoursePractice {
     this.busy = true;
     this.error = '';
     try {
-      this.result = await coursesStore.checkPractice(this.test.course.id, this.test.id, this.responses);
+      this.result = await coursesStore.checkPractice(this.test.course.id, this.test.id, this.responses, this.seed);
       if (this.result.progress) {
         this.test = { ...this.test, progress: this.result.progress };
       }
@@ -103,9 +112,20 @@ export class PageCoursePractice {
     }
   }
 
-  retry() {
+  /** A new run: new option order and, where the test has them, new numbers. */
+  async retry() {
+    const seed = newSeed();
+    try {
+      const next = await coursesStore.getPracticeTest(this.test.course.id, this.test.id, seed);
+      this.seed = seed;
+      this.test = { ...next, progress: next.progress ?? this.test.progress };
+    } catch (e) {
+      // Keep the current numbers: the run can still be taken again as it is.
+      recoverFromExpiredSession(e);
+    }
     this.responses = {};
     this.revealed = {};
+    this.work = {};
     this.result = null;
     this.error = '';
     window.scrollTo?.(0, 0);
@@ -141,7 +161,7 @@ export class PageCoursePractice {
 
   /** The label beside a non-option answer; only two types word it differently. */
   private answerLabel(q: Question): string {
-    return q.type === 'fill_blank' ? 'Accepted answers' : q.type === 'long_answer' ? 'Model answer' : 'Correct answer';
+    return q.type === 'fill_blank' ? 'Accepted answers' : q.type === 'long_answer' ? 'Model answer' : q.type === 'proof_table' ? 'Model proof' : q.type === 'proof_order' ? 'A correct order' : 'Correct answer';
   }
 
   /**
@@ -157,14 +177,14 @@ export class PageCoursePractice {
       <div class="key" id={`key-${q.id}`}>
         {explained
           ? [
-              finished && skipped && <p>Your answer: <strong>{formatResponse(q, null)}</strong></p>,
+              finished && skipped && <p>Your answer: <strong>{answerView(q.type, formatResponse(q, null))}</strong></p>,
               <ol class="options explained">
                 {optionOrder(q, this.seed).map((i) => {
                   const picked = finished && optionChosen(response, i);
                   const correct = optionChosen(q.answer, i);
                   return (
                     <li class={{ picked, correct }}>
-                      <span class="option-text">{q.options[i]}</span>
+                      <span class="option-text">{textWithMath(q.options[i])}</span>
                       {picked && <span class="meta"> (your answer)</span>}
                       {correct && <span class="meta"> (correct)</span>}
                       {q.option_explanations?.[i] && <div class="rationale"><rich-text text={q.option_explanations[i]}></rich-text></div>}
@@ -175,10 +195,16 @@ export class PageCoursePractice {
             ]
           : [
               finished && (isTextResponse(q.type)
-                ? [<p>Your answer:</p>, <p class="response">{formatResponse(q, skipped ? null : response)}</p>]
-                : <p>Your answer: <strong>{formatResponse(q, skipped ? null : response)}</strong></p>),
-              <p>{this.answerLabel(q)}: {formatAnswer(q, q.answer)}</p>,
+                ? [<p>Your answer:</p>, <p class="response">{answerView(q.type, formatResponse(q, skipped ? null : response))}</p>]
+                : <p>Your answer: <strong>{answerView(q.type, formatResponse(q, skipped ? null : response))}</strong></p>),
+              <p>{this.answerLabel(q)}: {answerView(q.type, formatAnswer(q, q.answer))}</p>,
             ]}
+        {q.rubric?.length > 0 && (
+          <div class="rubric">
+            <p>How it is marked:</p>
+            <ul>{q.rubric.map((row) => <li>{row.text} ({row.points} pt{row.points === 1 ? '' : 's'})</li>)}</ul>
+          </div>
+        )}
         {q.explanation && (
           <div class="explanation">
             {speak && <read-aloud-button text={q.explanation} label="Read the explanation aloud"></read-aloud-button>}
@@ -207,6 +233,16 @@ export class PageCoursePractice {
         </div>
         {renderFigure(q.figure)}
         {!finished && <QuestionInput question={q} value={this.responses[q.id]} order={optionOrder(q, this.seed)} speak={speak} onChange={(value) => this.setResponse(q.id, value)} />}
+        {q.work && (
+          <work-steps
+            steps={this.work[q.id] ?? []}
+            check={q.work.check}
+            required={q.work.required}
+            readonly={finished}
+            label={`Question ${index + 1}`}
+            onStepsChange={(e: CustomEvent<MathResponse[]>) => (this.work = { ...this.work, [q.id]: e.detail })}
+          ></work-steps>
+        )}
         {!finished && (
           <button type="button" class="btn reveal" aria-expanded={shown ? 'true' : 'false'} aria-controls={`key-${q.id}`} onClick={() => this.toggleReveal(q.id)}>
             {shown ? 'Hide answer' : 'Show answer'}
@@ -246,7 +282,7 @@ export class PageCoursePractice {
           {t.question_count} question{t.question_count === 1 ? '' : 's'} · practice mode, {t.progress ? 'your best score is saved for you' : 'nothing is saved'}
           {t.progress?.runs > 0 && t.progress.best_max > 0 && ` · your best so far: ${t.progress.best_score} / ${t.progress.best_max}`}
         </p>
-        {t.description && <rich-text blocks text={t.description}></rich-text>}
+        {t.description && <rich-text blocks text={unwrapLines(t.description)}></rich-text>}
         <reading-tools young={young}></reading-tools>
 
         {r

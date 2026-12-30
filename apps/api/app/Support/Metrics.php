@@ -34,6 +34,9 @@ class Metrics
 
     public const BRANCH = 'branch';
 
+    /** The home page's "who's visiting?" answers (VisitorType), as anonymous daily totals. */
+    public const VISITOR = 'visitor';
+
     /** Crawlers, link-preview fetchers and headless browsers are not visitors. */
     private const BOT = '/bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|python|curl|wget|httpclient|java\//i';
 
@@ -57,7 +60,8 @@ class Metrics
         '/', '/login', '/register', '/register/role', '/forgot-password', '/reset-password', '/verify-email',
         '/profile', '/connections', '/notifications', '/teachers', '/tests', '/tests/new', '/tests/generate',
         '/integrations', '/grading', '/classes', '/materials', '/materials/new', '/courses', '/courses/new',
-        '/library', '/library/tests', '/library/materials', '/library/courses',
+        '/library', '/library/tests', '/library/materials', '/library/courses', '/appearance',
+        '/about', '/for-teachers', '/for-students', '/for-parents', '/privacy', '/terms',
     ];
 
     /** SPA routes with an id: counted by kind (`:id`) unless a guest could open the record. */

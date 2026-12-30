@@ -1,5 +1,5 @@
 import { ApiClient, BirthMonthYear, RegisterData, ResetPasswordData } from '@24hc/api-client';
-import type { RegistrationRole, User } from '@24hc/shared';
+import type { Palette, RegistrationRole, User } from '@24hc/shared';
 import { Env } from '@stencil/core';
 
 type Listener = (user: User | null) => void;
@@ -59,6 +59,15 @@ export class AuthStore {
   async register(data: RegisterData): Promise<void> {
     await this.client.register(data);
     await this.refresh();
+  }
+
+  /** Saves the signed-in person's own look and keeps the cached user in step. */
+  async saveLook(look: Palette | null): Promise<Palette | null> {
+    const saved = (await this.client.updateLook(look)).look;
+    if (this.user) {
+      this.user = { ...this.user, look: saved };
+    }
+    return saved;
   }
 
   async logout(): Promise<void> {

@@ -221,10 +221,14 @@ describe('the web host\'s index.php helpers', function () {
     });
 
     test('wants exactly the paths PageHead resolves', function () {
-        foreach (['/', '/library', '/library/tests', '/teachers', '/teachers/3', '/courses/7', '/courses/7/tests/9', '/tests/9', '/materials/2', '/materials/2/'] as $path) {
+        foreach (['/', '/library', '/library/tests', '/teachers', '/teachers/3', '/courses/7', '/courses/7/tests/9', '/tests/9', '/materials/2', '/materials/2/', '/about', '/privacy', '/terms', '/for-teachers', '/for-students', '/for-parents/'] as $path) {
             expect(page_head_wanted($path))->toBeTrue($path);
         }
-        foreach (['/login', '/tests/new', '/courses/new', '/courses/7/edit', '/library/other', '/attempts/1'] as $path) {
+        // Every listing PageHead describes is asked for.
+        foreach (array_keys(\App\Support\PageHead::LISTINGS) as $path) {
+            expect(page_head_wanted($path))->toBeTrue($path);
+        }
+        foreach (['/login', '/tests/new', '/courses/new', '/courses/7/edit', '/library/other', '/attempts/1', '/for-admins', '/about/x'] as $path) {
             expect(page_head_wanted($path))->toBeFalse($path);
         }
     });

@@ -75,7 +75,7 @@ describe('page-grading', () => {
     await (page.rootInstance as PageGrading).grade(7, 99, 4);
     await page.waitForChanges();
 
-    expect(gradeAnswer).toHaveBeenCalledWith(7, 99, 4);
+    expect(gradeAnswer).toHaveBeenCalledWith(7, 99, 4, undefined);
     expect(page.root.shadowRoot.textContent).toContain('all graded');
   });
 });

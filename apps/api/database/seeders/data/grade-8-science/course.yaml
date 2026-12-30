@@ -1,0 +1,135 @@
+# The Grade 8 Science course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 8 Science
+prefix: Grade 8 Science
+slug: g8sci
+# The course's site-wide address, /courses/grade-8-science (App\Support\Slugs).
+site_slug: grade-8-science
+description: >
+  A full school year of eighth-grade science, one week at a time, built around
+  the Next Generation Science Standards for middle school. Every week has a
+  study guide for students and the grown-ups who help them (with an
+  investigation to try at home or in class), a flashcard deck of science
+  words and ideas, and a quiz built on investigations, data tables, graphs
+  and models. Each of the six units (contact forces and collisions; sound
+  waves; forces at a distance; Earth in space; genetics; and natural
+  selection and common ancestry) ends with a summary and a unit check,
+  followed by a year review guide and an end-of-year check. It leads into
+  high-school physics and biology. Every test and material is tagged with
+  the standards it teaches. The units follow the sequence of the OpenSciEd
+  Middle School Grade 8 units (CC BY 4.0), written in our own words with
+  original investigations, data, pictures, questions and cards; facts come
+  from NASA, NOAA, the NIH, the CDC and other U.S. government sources. Free
+  to copy, adapt and share under CC BY 4.0, crediting 24 Hour Classroom.
+teacher: { name: "Grade 8 Science Teacher", email: g8sci@example.com }
+student: { name: "Grade 8 Science Student", email: g8sci-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: science
+grade_level: grade-8
+# Topic codes are NGSS middle-school performance expectations, so the seeder
+# tags every test and material with them.
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Middle-school science sizes, between Grade 5 Science and the high-school
+# courses (see Curriculum\ContentLint).
+lint:
+  cards: [15, 25]
+  quiz_items: [12, 18]
+  type_mix: { multiple_choice: 5, numeric: 1, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 3
+  unit_exam_items: [18, 25]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 2
+  unit_exam_set_size: 3
+  guide_min_words: 600
+  figures_per_test: 2
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the science ideas, models and words to know, how the end-of-year check is laid out, and a two-week practice plan that leads into high-school physics and biology.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["24 Hour Classroom", "CC BY 4.0"]
+attribution: |
+  Original writing for this course: guides, articles, investigations,
+  pictures, questions and flashcards, © 2026 24 Hour Classroom, licensed
+  under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The six
+  units follow the sequence and standards of the OpenSciEd Middle School
+  Grade 8 units 8.1–8.6 (© OpenSciEd, licensed under CC BY 4.0); no
+  OpenSciEd text, activity, picture or media is copied, and OpenSciEd did
+  not review or endorse this course. Facts come from U.S. government sources
+  (NASA, NOAA and the National Weather Service, the National Institutes of
+  Health and its NIDCD and NHGRI, the CDC, the FDA, the USDA, the Consumer
+  Product Safety Commission and the National Park Service) and the
+  Smithsonian Institution; data in investigations is invented and labelled
+  as a class's own results. Standards codes are the Next Generation Science
+  Standards (NGSS Lead States, 2013; © Achieve), cited by code with
+  paraphrased titles. NGSS is a registered trademark of WestEd. Neither
+  WestEd nor the lead states and partners that developed the NGSS were
+  involved in the production of this course, and they do not endorse it.
+# Six units in OpenSciEd's Grade 8 order. Topic codes are NGSS middle-school
+# performance expectations with paraphrased titles; a code recurs in later units.
+units:
+  - number: 1
+    slug: unit-01-contact-forces
+    title: Contact Forces and Collisions
+    weeks: [1, 2, 3, 4, 5]
+    topics:
+      "MS-PS2-2": Plan an investigation showing that an object's change in motion depends on the net force on it and its mass
+      "MS-PS2-1": Apply Newton's third law to design a solution to a problem about colliding objects
+      "MS-PS3-1": Use data to describe how kinetic energy depends on an object's mass and speed
+      "MS-ETS1-1": Define the criteria and constraints of a design problem precisely
+      "MS-ETS1-2": Evaluate competing design solutions with a systematic process
+  - number: 2
+    slug: unit-02-sound-waves
+    title: Sound Waves
+    weeks: [6, 7, 8, 9, 10]
+    topics:
+      "MS-PS4-1": Use a simple wave model to show that a wave's energy depends on its amplitude
+      "MS-PS4-2": Model how waves are reflected, absorbed or transmitted through different materials
+      "MS-LS1-8": Gather information that sensory receptors send messages to the brain for behavior or storage as memories
+  - number: 3
+    slug: unit-03-forces-at-a-distance
+    title: Forces at a Distance
+    weeks: [11, 12, 13, 14, 15]
+    topics:
+      "MS-PS2-5": Investigate evidence that fields exist between objects that exert forces on each other without touching
+      "MS-PS2-3": Ask questions about the factors that affect the strength of electric and magnetic forces
+      "MS-PS3-2": Model how the potential energy stored in a system changes when the distance between interacting objects changes
+      "MS-PS4-3": Support the claim that digitized signals are a more reliable way to send information than analog signals
+  - number: 4
+    slug: unit-04-earth-in-space
+    title: Earth in Space
+    weeks: [16, 17, 18, 19, 20]
+    topics:
+      "MS-ESS1-1": Model the Earth-Sun-Moon system to explain lunar phases, eclipses and seasons
+      "MS-PS2-4": Argue that gravitational interactions are attractive and depend on the masses of the objects
+      "MS-ESS1-2": Model the role of gravity in the motions within galaxies and the solar system
+      "MS-ESS1-3": Analyze data to find the scale properties of objects in the solar system
+  - number: 5
+    slug: unit-05-genetics
+    title: Genetics
+    weeks: [21, 22, 23, 24, 25]
+    topics:
+      "MS-LS3-2": Model how asexual reproduction gives identical offspring and sexual reproduction gives offspring with genetic variation
+      "MS-LS3-1": Model why changes to genes (mutations) may harm, help or have no effect on an organism's structure and function
+      "MS-LS1-5": Explain how environmental and genetic factors affect the growth of organisms
+      "MS-LS4-5": Gather information about how technologies have changed the way people influence inheritance of traits
+  - number: 6
+    slug: unit-06-natural-selection
+    title: Natural Selection and Common Ancestry
+    weeks: [26, 27, 28, 29, 30, 31]
+    topics:
+      "MS-LS1-4": Argue how animal behaviors and plant structures increase the chance of successful reproduction
+      "MS-LS4-4": Explain how genetic variations of traits in a population raise some individuals' chances of surviving and reproducing
+      "MS-LS4-6": Use mathematical representations to explain how natural selection changes trait frequencies in populations over time
+      "MS-LS4-1": Analyze patterns in the fossil record that document life's existence, diversity, extinction and change
+      "MS-LS4-2": Explain evolutionary relationships from anatomical similarities and differences among modern and fossil organisms
+      "MS-LS4-3": Compare patterns of similarities in embryological development across species

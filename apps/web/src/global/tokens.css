@@ -26,10 +26,18 @@
   /* Behind question pictures, which are drawn dark on light in every
    * palette, so a line drawing stays readable on a dark theme. */
   --color-figure-surface: #ffffff;
+  /* Drawn graphs (graph-input) sit on the figure surface, light in every
+   * palette, so their ink is fixed too rather than following the page's. */
+  --color-figure-ink: #1f2328;
+  --color-figure-line: #c4c9d0;
+  --color-figure-accent: #1d4ed8;
 
   --font-heading: 'Literata', Georgia, serif;
   --font-body: 'Literata', Georgia, serif;
   --font-weight-heading: 600;
+  /* Formulas (MathML): a font with an OpenType MATH table where the device
+   * has one, else the browser's own math font. Same in every typeset. */
+  --font-math: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', math;
   --tracking-heading: 0;
 
   --text-sm: 0.875rem;
@@ -45,4 +53,19 @@
   --space-6: 1.5rem;
 
   --radius: 0.375rem;
+
+  /* Looks (palettes drawn for a grade band) also set these. The frame is
+   * the page behind the content; a motif is a decorative pattern drawn on
+   * it, never behind text: the content sits on a solid panel over it. The
+   * base has no motif and no panel, so Noon and its siblings look as they
+   * always have. */
+  --frame-background: var(--color-surface);
+  --motif: none;
+  --motif-size: auto;
+  --motif-position: 0 0;
+  --panel-background: transparent;
+  --panel-border: 0 solid transparent;
+  --panel-shadow: none;
+  --panel-radius: 0;
+  --panel-gap: 0rem;
 }

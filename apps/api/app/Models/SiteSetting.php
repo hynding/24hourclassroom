@@ -15,7 +15,7 @@ class SiteSetting extends Model
     protected $fillable = [
         'layout', 'palette', 'typeset',
         'name', 'tagline', 'registration_open', 'registration_message', 'banner_enabled', 'banner_text',
-        'max_materials_per_teacher',
+        'max_materials_per_teacher', 'contact_email',
     ];
 
     protected function casts(): array
@@ -52,6 +52,7 @@ class SiteSetting extends Model
             'banner_enabled' => false,
             'banner_text' => null,
             'max_materials_per_teacher' => null,
+            'contact_email' => null,
         ]);
     }
 
@@ -86,6 +87,7 @@ class SiteSetting extends Model
                 'enabled' => $this->banner_enabled,
                 'text' => $this->banner_enabled ? $this->banner_text : null,
             ],
+            'contact' => ['email' => $this->contact_email],
         ];
     }
 }

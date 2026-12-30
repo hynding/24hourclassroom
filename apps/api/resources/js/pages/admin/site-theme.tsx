@@ -11,7 +11,15 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Site theme', href: '/admin/site
 
 type Option = { value: string; label: string };
 type Theme = { layout: string; palette: string; typeset: string };
-type Options = { layouts: Option[]; palettes: Option[]; typesets: Option[] };
+type Look = Option & { band: string; typeset: string };
+type Options = { layouts: Option[]; palettes: Option[]; typesets: Option[]; looks: Look[] };
+
+const BANDS: Record<string, string> = {
+    'k-2': 'Kindergarten to Grade 2',
+    '3-5': 'Grades 3 to 5',
+    '6-8': 'Grades 6 to 8',
+    '9-12': 'High school and AP',
+};
 
 const SELECT_CLASS =
     'border-input bg-background h-9 w-64 rounded-md border px-3 text-sm shadow-xs focus-visible:ring-ring/50 focus-visible:ring-[3px] outline-none';
@@ -46,6 +54,31 @@ export default function SiteTheme({ theme, options }: { theme: Theme; options: O
                 <HeadingSmall title="Site theme" description="The layout, palette and typeset every visitor sees on the public site." />
 
                 <form onSubmit={submit} className="space-y-6">
+                    <div className="grid gap-2">
+                        <Label htmlFor="look">Start from a look</Label>
+                        <select
+                            id="look"
+                            className={SELECT_CLASS}
+                            value=""
+                            onChange={(e) => {
+                                const look = options.looks.find((l) => l.value === e.target.value);
+                                if (look) setData({ ...data, palette: look.value, typeset: look.typeset });
+                            }}
+                        >
+                            <option value="">Choose a look to fill in palette and typeset</option>
+                            {Object.entries(BANDS).map(([band, label]) => (
+                                <optgroup key={band} label={label}>
+                                    {options.looks
+                                        .filter((l) => l.band === band)
+                                        .map((l) => (
+                                            <option key={l.value} value={l.value}>
+                                                {l.label}
+                                            </option>
+                                        ))}
+                                </optgroup>
+                            ))}
+                        </select>
+                    </div>
                     {field('layout', 'Layout', options.layouts)}
                     {field('palette', 'Palette', options.palettes)}
                     {field('typeset', 'Typeset', options.typesets)}

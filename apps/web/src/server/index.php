@@ -22,4 +22,9 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-cache');
+// Staging (built with SITE_NOINDEX): every page, so search engines never
+// list a copy of production.
+if (is_array($config) && ! empty($config['noindex'])) {
+    header('X-Robots-Tag: noindex, nofollow');
+}
 echo page_head_render($html, is_string($path) ? $path : '/', $api, 'page_head_fetch', page_head_origin($_SERVER));

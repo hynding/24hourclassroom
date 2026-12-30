@@ -21,7 +21,8 @@ import type { Question } from '@24hc/shared';
 const POSITIONAL = /\b(?:of the above|of these|of those)\b|\b(?:both|neither|only)\s+[A-E]\b|\b[A-E]\s+(?:and|or|nor)\s+[A-E]\b/i;
 
 export function isShuffled(q: Question): boolean {
-  return (q.type === 'multiple_choice' || q.type === 'multi_select')
+  // Proof blocks are shuffled too: their written order would give the proof away.
+  return (q.type === 'multiple_choice' || q.type === 'multi_select' || q.type === 'proof_order')
     && Array.isArray(q.options)
     && q.options.length > 1
     && !q.options.some((option) => POSITIONAL.test(option));

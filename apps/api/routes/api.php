@@ -17,7 +17,10 @@ use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ConnectionController;
 use App\Http\Controllers\Api\CourseBranchController;
 use App\Http\Controllers\Api\CourseCandidatesController;
+use App\Http\Controllers\Api\CourseCatalogController;
 use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\QuestionPreviewController;
+use App\Http\Controllers\Api\MathStepController;
 use App\Http\Controllers\Api\CourseLibraryController;
 use App\Http\Controllers\Api\CoursePracticeController;
 use App\Http\Controllers\Api\CoursePublishController;
@@ -30,6 +33,7 @@ use App\Http\Controllers\Api\GradebookController;
 use App\Http\Controllers\Api\GradingQueueController;
 use App\Http\Controllers\Api\IntegrationsController;
 use App\Http\Controllers\Api\LibraryController;
+use App\Http\Controllers\Api\LookController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\MaterialDoneController;
 use App\Http\Controllers\Api\MaterialFileController;
@@ -59,10 +63,15 @@ use App\Http\Controllers\Api\TestController;
 use App\Http\Controllers\Api\TestCopyController;
 use App\Http\Controllers\Api\TestPublishController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\VisitorCountController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(['auth:sanctum', 'session-only', 'active'])->get('/user', UserController::class);
+
+// Not behind `verified`: a look only changes what its owner sees.
+Route::middleware(['auth:sanctum', 'session-only', 'active', 'throttle:60,1'])
+    ->put('/profile/look', [LookController::class, 'updateOwn']);
 
 Route::prefix('auth')->group(function () {
     Route::post('register', RegisterController::class)->middleware('throttle:6,1');
@@ -109,6 +118,7 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
 
     Route::get('tests', [TestController::class, 'index']);
     Route::post('tests', [TestController::class, 'store']);
+    Route::post('questions/preview', QuestionPreviewController::class);
     Route::put('tests/{test}', [TestController::class, 'update']);
     Route::delete('tests/{test}', [TestController::class, 'destroy']);
     Route::post('tests/{test}/publish', [TestPublishController::class, 'publish']);
@@ -121,6 +131,8 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
     Route::delete('tests/{test}/assignments/{assignment}', [AssignmentController::class, 'destroy']);
     Route::get('assignments', MyAssignmentsController::class);
     Route::get('students/{user}/assignments', StudentAssignmentsController::class);
+    Route::get('students/{user}/look', [LookController::class, 'showForStudent']);
+    Route::put('students/{user}/look', [LookController::class, 'updateForStudent']);
 
     // Classes (App\Support\Classrooms): a teacher's roster with a join code
     // and tests assigned to the whole class.
@@ -216,6 +228,9 @@ Route::middleware(['auth:sanctum', 'session-only', 'verified', 'active', 'thrott
 // middleware passes a null user straight through -- but a DEACTIVATED session
 // must not keep the authenticated-viewer privileges the payload carries
 // (a student's name behind an accepted connection, is_following, connection).
+// Compares a student's own two steps; no question, no answer, guests too.
+Route::post('math/step', MathStepController::class)->middleware('throttle:math-step');
+
 Route::middleware(['throttle:60,1', 'active'])->group(function () {
     Route::get('teachers', TeacherDirectoryController::class);
     Route::get('users/{user}', PublicProfileController::class);
@@ -243,6 +258,10 @@ Route::middleware(['throttle:60,1', 'active'])->group(function () {
 // whose password changed, correct on any route.
 Route::middleware('throttle:60,1')->get('site', SiteController::class);
 
+// Every public course, unpaginated, for the home page's course list. Nothing
+// viewer-dependent, so no `active` (like `site`).
+Route::middleware('throttle:60,1')->get('library/catalog', CourseCatalogController::class);
+
 // Every page a guest can open, as SPA URLs; the SPA's robots.txt names it.
 // No `active`: it carries nothing viewer-dependent.
 Route::middleware('throttle:60,1')->get('sitemap.xml', SitemapController::class);
@@ -261,6 +280,9 @@ Route::middleware('throttle:page-image')->get('page-image', PageImageController:
 // Not stateful: the SPA sends it without cookies, and Sanctum's SPA pipeline
 // would demand a CSRF token and write a session row (IP, user agent) per view.
 Route::middleware('throttle:analytics')->post('analytics/view', PageViewController::class)
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
+// The home page's "who's visiting?" answer, one anonymous daily count; same rules.
+Route::middleware('throttle:analytics')->post('analytics/visitor', VisitorCountController::class)
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
 
 // The file stream: `signed:relative` and its own limiter, deliberately with

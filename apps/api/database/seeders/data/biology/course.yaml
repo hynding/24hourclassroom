@@ -1,0 +1,142 @@
+# The Biology course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Biology
+prefix: Biology
+slug: bio
+# The course's site-wide address, /courses/biology (App\Support\Slugs).
+site_slug: biology
+description: >
+  A full school year of high-school biology, one week at a time, built around
+  the Next Generation Science Standards for high-school life science. Every
+  week has a study guide (with an investigation to try at home or in class),
+  a flashcard deck of terms and ideas, and a quiz built on experiments, data
+  tables, graphs and models. Each of the seven units (the molecules and cells
+  of life; energy in organisms; body systems and homeostasis; cell growth and
+  DNA; inheritance and variation; evolution; and ecosystems and human impact)
+  ends with a summary and a unit exam, followed by a final exam prep guide and
+  a practice final. It is a first biology course, usually taken in ninth or
+  tenth grade, and a step before AP Biology. Every test and material is
+  tagged with the standards it teaches. Original material written for this
+  course; facts come from the National Institutes of Health, the National
+  Human Genome Research Institute, the CDC, USGS, NOAA, the National Park
+  Service and other U.S. government sources and the Smithsonian, and
+  experiment data is invented.
+  Free to copy, adapt and share under CC BY 4.0, crediting 24 Hour Classroom.
+teacher: { name: "Biology Teacher", email: bio@example.com }
+student: { name: "Biology Student", email: bio-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: science
+grade_level: "9-12"
+# Topic codes are NGSS high-school performance expectations, so the seeder
+# tags every test and material with them.
+topics_are_standards: true
+labels:
+  topics: Standards
+  practice_exam: Practice Final
+  prep_guide: Final Exam Prep Guide
+  review_section: Final review
+# A first high-school course: between the middle-school science courses and
+# the AP courses (see Curriculum\ContentLint).
+lint:
+  cards: [18, 30]
+  quiz_items: [15, 20]
+  type_mix: { multiple_choice: 8, numeric: 1, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 3
+  unit_exam_items: [25, 35]
+  unit_exam_needs: [short_answer, long_answer]
+  unit_exam_stimulus_sets: 3
+  unit_exam_set_size: 3
+  guide_min_words: 800
+  figures_per_test: 2
+review:
+  prep_guide_week: 33
+  practice_exam_week: 34
+  prep_guide_description: The practice final's layout, what each of the seven units contributes, the models, processes and terms to know, how to write a claim with evidence and reasoning, and a two-week review plan.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["24 Hour Classroom", "CC BY 4.0"]
+attribution: |
+  Original writing for this course: guides, articles, experiments, pictures,
+  questions and flashcards, © 2026 24 Hour Classroom, licensed under CC BY
+  4.0 (https://creativecommons.org/licenses/by/4.0/). No textbook or
+  published curriculum is adapted. Facts come from U.S. government sources
+  (the National Institutes of Health, including the National Human Genome
+  Research Institute, the National Cancer Institute and MedlinePlus; the
+  CDC; the FDA; USGS; NOAA; the National Park Service; the U.S. Fish and
+  Wildlife Service; the EPA; and NASA) and the Smithsonian Institution;
+  experiment data is invented and labelled as a class's or a research
+  team's own results. Standards codes are the Next Generation Science
+  Standards (NGSS Lead States, 2013; © Achieve), cited by code with
+  paraphrased titles. NGSS is a registered trademark of WestEd. Neither
+  WestEd nor the lead states and partners that developed the NGSS were
+  involved in the production of this course, and they do not endorse it.
+# Seven units. Topic codes are NGSS high-school performance expectations with
+# paraphrased titles; a code is listed in every unit that teaches it.
+units:
+  - number: 1
+    slug: unit-01-molecules-and-cells
+    title: The Molecules and Cells of Life
+    weeks: [1, 2, 3, 4]
+    topics:
+      "HS-LS1-6": Explain how carbon, hydrogen and oxygen from sugars combine with other elements to form amino acids and other large carbon-based molecules
+      "HS-LS1-2": Model the hierarchical organization of interacting systems that carry out functions in many-celled organisms
+      "HS-LS1-3": Investigate how feedback mechanisms keep conditions inside living things stable
+  - number: 2
+    slug: unit-02-energy-in-organisms
+    title: Energy in Organisms
+    weeks: [5, 6, 7, 8]
+    topics:
+      "HS-LS1-5": Model how photosynthesis changes light energy into stored chemical energy
+      "HS-LS1-6": Explain how carbon, hydrogen and oxygen from sugars combine with other elements to form amino acids and other large carbon-based molecules
+      "HS-LS1-7": Model how cellular respiration breaks and re-forms bonds, transferring energy as food molecules and oxygen become new compounds
+      "HS-LS2-3": Explain the cycling of matter and flow of energy in aerobic and anaerobic conditions
+  - number: 3
+    slug: unit-03-body-systems-and-homeostasis
+    title: Body Systems and Homeostasis
+    weeks: [9, 10, 11, 12]
+    topics:
+      "HS-LS1-2": Model the hierarchical organization of interacting systems that carry out functions in many-celled organisms
+      "HS-LS1-3": Investigate how feedback mechanisms keep conditions inside living things stable
+  - number: 4
+    slug: unit-04-cell-growth-and-dna
+    title: Cell Growth and DNA
+    weeks: [13, 14, 15, 16, 17]
+    topics:
+      "HS-LS1-4": Model how cell division by mitosis and differentiation produce and maintain complex organisms
+      "HS-LS1-1": Explain how the structure of DNA determines the structure of proteins, which carry out life's work through systems of specialized cells
+      "HS-LS3-1": Ask questions about the role of DNA and chromosomes in coding the instructions for traits passed from parents to offspring
+      "HS-LS3-2": Argue that inherited variation comes from new combinations in meiosis, errors in copying, and mutations caused by the environment
+  - number: 5
+    slug: unit-05-inheritance-and-variation
+    title: Inheritance and Variation
+    weeks: [18, 19, 20, 21, 22]
+    topics:
+      "HS-LS3-1": Ask questions about the role of DNA and chromosomes in coding the instructions for traits passed from parents to offspring
+      "HS-LS3-2": Argue that inherited variation comes from new combinations in meiosis, errors in copying, and mutations caused by the environment
+      "HS-LS3-3": Use statistics and probability to explain the variation and distribution of traits in a population
+  - number: 6
+    slug: unit-06-evolution
+    title: Evolution
+    weeks: [23, 24, 25, 26, 27]
+    topics:
+      "HS-LS4-1": Communicate how common ancestry and biological evolution are supported by many lines of evidence
+      "HS-LS4-2": Explain evolution as the result of population growth potential, heritable genetic variation, competition for limited resources, and selection of the organisms better able to survive and reproduce
+      "HS-LS4-3": Use statistics and probability to show that organisms with an advantageous heritable trait tend to increase in proportion
+      "HS-LS4-4": Explain how natural selection leads to the adaptation of populations
+      "HS-LS4-5": Evaluate evidence that changing environments can increase some species, bring new species, and cause others to go extinct
+  - number: 7
+    slug: unit-07-ecosystems-and-human-impact
+    title: Ecosystems and Human Impact
+    weeks: [28, 29, 30, 31, 32]
+    topics:
+      "HS-LS2-1": Use mathematical representations to explain the factors that affect the carrying capacity of ecosystems at different scales
+      "HS-LS2-2": Use mathematical representations to explain the factors that affect biodiversity and populations in ecosystems
+      "HS-LS2-8": Evaluate evidence for the role of group behavior in individuals' and species' chances to survive and reproduce
+      "HS-LS2-4": Use mathematical representations to show how matter cycles and energy flows among the levels of an ecosystem
+      "HS-LS2-5": Model the role of photosynthesis and cellular respiration in the cycling of carbon among the biosphere, atmosphere, hydrosphere and geosphere
+      "HS-LS2-6": Argue that complex interactions in ecosystems keep numbers and types of organisms fairly steady in stable conditions, but changing conditions may result in a new ecosystem
+      "HS-LS2-7": Design, evaluate and refine a solution for reducing the impacts of human activities on the environment and biodiversity
+      "HS-LS4-6": Use a simulation to test solutions that reduce the effects of human activity on threatened species
+      "HS-ETS1-3": Evaluate a solution to a complex real-world problem using prioritized criteria and trade-offs

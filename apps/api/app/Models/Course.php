@@ -15,7 +15,7 @@ class Course extends Model
     /** @use HasFactory<\Database\Factories\CourseFactory> */
     use HasFactory;
 
-    protected $fillable = ['title', 'description', 'subject', 'grade_level', 'visibility', 'comment_reactions', 'published_at', 'slug', 'branched_from_id'];
+    protected $fillable = ['title', 'description', 'subject', 'grade_level', 'visibility', 'comment_reactions', 'look', 'published_at', 'slug', 'branched_from_id'];
 
     protected $attributes = ['comment_reactions' => false];
 
@@ -26,6 +26,7 @@ class Course extends Model
             'grade_level' => GradeLevel::class,
             'visibility' => Visibility::class,
             'comment_reactions' => 'boolean',
+            'look' => \App\Enums\Palette::class,
             'published_at' => 'datetime',
         ];
     }

@@ -1,0 +1,448 @@
+week: 15
+unit: 4
+title: "Digital Patterns: Pixels and On-Off Codes"
+topics: ["4-PS4-3", "3-5-ETS1-2"]
+guide: guides/week-15.md
+guide_description: |
+  How screens build pictures from pixels, how a picture or a message can be turned into a pattern of 1s and 0s (on and off) and sent far away, how NASA gets pictures back from spacecraft, and how to compare ways of sending information using criteria. With a pixel-picture investigation to try at home.
+flashcards_description: |
+  16 cards on digital patterns: pixels, digital and on-off codes, 1s and 0s, encoding and decoding, how spacecraft send pictures home, and how to compare solutions with criteria and constraints.
+
+flashcards:
+  - front: "Pixel → meaning"
+    back: |
+      One tiny square of color in a picture on a screen. A phone or computer picture is made of thousands or millions of pixels in rows.
+    topic_code: "4-PS4-3"
+  - front: "Digital → meaning"
+    back: |
+      Stored or sent as numbers. A digital photo is a long list of numbers, one or more for every pixel.
+    topic_code: "4-PS4-3"
+  - front: "On-off code → meaning"
+    back: |
+      A code that uses only two signals, such as on and off, light and dark, or 1 and 0. Every letter or picture is built from patterns of the two.
+    topic_code: "4-PS4-3"
+  - front: "1 and 0 in a black-and-white picture → what they can mean"
+    back: |
+      1 can stand for a dark pixel and 0 for a light pixel. Reading a row left to right, 0110 means light, dark, dark, light.
+    topic_code: "4-PS4-3"
+  - front: "Encode → meaning"
+    back: |
+      To turn a message or picture into a code before sending it, like writing each row of a picture as 1s and 0s.
+    topic_code: "4-PS4-3"
+  - front: "Decode → meaning"
+    back: |
+      To turn a code back into the message or picture, like coloring the squares that the 1s point to.
+    topic_code: "4-PS4-3"
+  - front: "Order of digits in a code → why it matters"
+    back: |
+      The same digits in a different order make a different picture. 1100 and 0011 have two 1s each, but the dark pixels are on opposite sides.
+    topic_code: "4-PS4-3"
+  - front: "One wrong digit in a picture code → what happens"
+    back: |
+      Only one pixel changes. The rest of the picture still comes out right, so a small error makes a small mistake.
+    topic_code: "4-PS4-3"
+  - front: "More pixels in a picture → what changes"
+    back: |
+      The picture can show more detail, but there are more numbers to store and send, so it takes longer to send.
+    topic_code: "4-PS4-3"
+  - front: "Spacecraft pictures → how they get to Earth"
+    back: |
+      The camera's picture is turned into 1s and 0s and sent by radio. Big antennas of NASA's Deep Space Network catch the signal, and computers rebuild the picture.
+    topic_code: "4-PS4-3"
+  - front: "Two-value signals → why engineers like them"
+    back: |
+      A signal can get weak and fuzzy on a long trip. If the receiver can still tell a 1 from a 0, the message comes through exactly right (NASA JPL).
+    topic_code: "4-PS4-3"
+  - front: "Digital copy → how good it is"
+    back: |
+      Exact. Copying the same 1s and 0s gives the same picture every time, unlike a photocopy of a photocopy, which gets blurrier.
+    topic_code: "4-PS4-3"
+  - front: "Solutions for sending information → what they are"
+    back: |
+      One possible way to solve a problem. Flags, whistles and digital codes are all solutions for sending a message.
+    topic_code: "3-5-ETS1-2"
+  - front: "Criteria for sending a message → meaning"
+    back: |
+      What a solution must do to count as a success, such as "the message must arrive with no mistakes."
+    topic_code: "3-5-ETS1-2"
+  - front: "Constraints on sending a message → meaning"
+    back: |
+      Limits on a solution, such as time, cost or materials. "It must take less than ten minutes" is a constraint.
+    topic_code: "3-5-ETS1-2"
+  - front: "Comparing ways to send a picture → how engineers do it"
+    back: |
+      Test each one the same way, measure how well it meets each criterion, and look for trade-offs before choosing.
+    topic_code: "3-5-ETS1-2"
+
+quiz:
+  description: |
+    13 questions · about 30 minutes · a house picture made of pixels and its 1-and-0 code, a test of three ways to send a picture (with a bar graph and a table), how spacecraft send pictures home, and review of waves, circuits and energy resources. Multiple choice, select-all, true/false and number answers are graded at once; the fill-in word is matched automatically; the written answer is checked by your teacher.
+  questions:
+    - slug: g4sci-w15-q01
+      type: multiple_choice
+      topic_code: "4-PS4-3"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Read about the investigation. Then use the picture "A Picture Made of Pixels" to answer the questions.
+
+        **A Picture Made of Numbers**
+
+        Rosa's class learned that a screen shows a picture as a grid of tiny squares called pixels, and that each pixel can be stored as a number. In Rosa's picture, 1 means a blue pixel and 0 means a white pixel. Rosa colored a 6-by-6 grid to make a house. Then she wrote each row as a code of six digits, reading from left to right, so she could send the whole picture to a friend as numbers.
+      figure: figures/w15-pixel-house.svg
+      figure_alt: "A 6-by-6 grid of squares titled A Picture Made of Pixels, with blue and white squares that make a house. Reading each row left to right, with B for blue and W for white: Row 1 W W B B W W. Row 2 W B B B B W. Row 3 B B B B B B. Row 4 W B W W B W. Row 5 W B W W B W. Row 6 W B B B B W. A note says each square is one pixel, a blue pixel is 1 and a white pixel is 0."
+      prompt: |
+        Which code matches Row 2?
+      options:
+        - "001100"
+        - "011110"
+        - "100001"
+        - "111111"
+      option_explanations:
+        - |
+          001100 is Row 1, the top of the roof with just 2 blue pixels. Row 2 has 4 blue pixels.
+        - |
+          Correct. Row 2 is white, blue, blue, blue, blue, white. White is 0 and blue is 1, so the code is 011110.
+        - |
+          This swaps the meanings: it uses 1 for white and 0 for blue. In Rosa's code, 1 means blue.
+        - |
+          111111 is Row 3, where all six pixels are blue. Row 2 has a white pixel at each end.
+      answer: 1
+
+    - slug: g4sci-w15-q02
+      type: numeric
+      topic_code: "4-PS4-3"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Read about the investigation. Then use the picture "A Picture Made of Pixels" to answer the questions.
+
+        **A Picture Made of Numbers**
+
+        Rosa's class learned that a screen shows a picture as a grid of tiny squares called pixels, and that each pixel can be stored as a number. In Rosa's picture, 1 means a blue pixel and 0 means a white pixel. Rosa colored a 6-by-6 grid to make a house. Then she wrote each row as a code of six digits, reading from left to right, so she could send the whole picture to a friend as numbers.
+      prompt: |
+        How many blue pixels are in the whole picture?
+      answer: { value: 20, tolerance: 0 }
+      explanation: |
+        Count the blue pixels (the 1s) row by row: Row 1 has 2, Row 2 has 4, Row 3 has 6, Row 4 has 2, Row 5 has 2 and Row 6 has 4. 2 + 4 + 6 + 2 + 2 + 4 = 20.
+
+    - slug: g4sci-w15-q03
+      type: multiple_choice
+      topic_code: "4-PS4-3"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Read about the investigation. Then use the picture "A Picture Made of Pixels" to answer the questions.
+
+        **A Picture Made of Numbers**
+
+        Rosa's class learned that a screen shows a picture as a grid of tiny squares called pixels, and that each pixel can be stored as a number. In Rosa's picture, 1 means a blue pixel and 0 means a white pixel. Rosa colored a 6-by-6 grid to make a house. Then she wrote each row as a code of six digits, reading from left to right, so she could send the whole picture to a friend as numbers.
+      prompt: |
+        Rosa's friend receives 010010 for Row 4. What should the friend color in Row 4, from left to right?
+      options:
+        - "White, blue, white, white, blue, white"
+        - "Blue, white, blue, blue, white, blue"
+        - "Two blue pixels and four white pixels, in any order"
+        - "Six blue pixels"
+      option_explanations:
+        - |
+          Correct. Reading 010010 from left to right, each 0 is white and each 1 is blue: white, blue, white, white, blue, white. Those are the two walls of the house.
+        - |
+          This colors each pixel the opposite way. In Rosa's code, 0 means white and 1 means blue.
+        - |
+          The order of the digits matters. Two blue pixels in the wrong places would not draw the walls of the house.
+        - |
+          Only the 1s are blue, and 010010 has just two 1s. Six blue pixels would be 111111.
+      answer: 0
+
+    - slug: g4sci-w15-q04
+      type: multiple_choice
+      topic_code: "4-PS4-3"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Read about the investigation. Then use the picture "A Picture Made of Pixels" to answer the questions.
+
+        **A Picture Made of Numbers**
+
+        Rosa's class learned that a screen shows a picture as a grid of tiny squares called pixels, and that each pixel can be stored as a number. In Rosa's picture, 1 means a blue pixel and 0 means a white pixel. Rosa colored a 6-by-6 grid to make a house. Then she wrote each row as a code of six digits, reading from left to right, so she could send the whole picture to a friend as numbers.
+      prompt: |
+        Rosa makes one mistake and sends Row 3 as 111011 instead of 111111. What happens to her friend's picture?
+      options:
+        - "The whole picture comes out wrong."
+        - "One pixel in Row 3 comes out white instead of blue, and the rest is right."
+        - "Row 3 is left out of the picture."
+        - "Nothing changes, because the friend knows it should be a house."
+      option_explanations:
+        - |
+          Each digit stands for just one pixel. One wrong digit changes one pixel, not the whole picture.
+        - |
+          Correct. The 0 in 111011 tells the friend to leave the fourth pixel of Row 3 white. Every other digit is right, so the rest of the picture is right.
+        - |
+          Rosa still sent six digits for Row 3, so the friend still colors Row 3. Only one of its pixels is wrong.
+        - |
+          The friend colors exactly what the code says. The receiver follows the code; the code does not tell what the picture should look like.
+      answer: 1
+
+    - slug: g4sci-w15-q05
+      type: fill_blank
+      topic_code: "4-PS4-3"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Read about the investigation. Then use the picture "A Picture Made of Pixels" to answer the questions.
+
+        **A Picture Made of Numbers**
+
+        Rosa's class learned that a screen shows a picture as a grid of tiny squares called pixels, and that each pixel can be stored as a number. In Rosa's picture, 1 means a blue pixel and 0 means a white pixel. Rosa colored a 6-by-6 grid to make a house. Then she wrote each row as a code of six digits, reading from left to right, so she could send the whole picture to a friend as numbers.
+      prompt: |
+        Each tiny square of color in a picture on a screen is called a ____.
+      answer: ["pixel", "a pixel", "pixels"]
+      explanation: |
+        A pixel is one tiny square of color. Screens show pictures as grids of pixels, and each pixel can be stored and sent as a number.
+
+    - slug: g4sci-w15-q06
+      type: multiple_choice
+      topic_code: "3-5-ETS1-2"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Read about the test. Then use the bar graph "Pixels Rebuilt Correctly (out of 36)" and the table to answer the questions.
+
+        **Three Ways to Send a Picture**
+
+        Rosa's class tested three ways to send her 36-pixel house picture to a partner who sat behind a screen and rebuilt it on blank grid paper.
+
+        - **Words:** Rosa described the picture out loud, like "there is a pointy roof on top."
+        - **Read code:** Rosa read the 1s and 0s out loud, row by row.
+        - **Flashlight:** Rosa flashed the code, one long flash for each 1 and one short flash for each 0.
+
+        The class counted how many pixels the partner got right and timed each way.
+
+        | Way of sending | Time it took |
+        |---|---|
+        | Words | 2 minutes |
+        | Read code | 3 minutes |
+        | Flashlight | 6 minutes |
+      figure: figures/w15-send-test.svg
+      figure_alt: "A bar graph titled Pixels Rebuilt Correctly (out of 36). The side scale goes from 0 to 40 in steps of 4. Each bar has its number written on top. The Words bar reaches 22, the Read code bar reaches 36 and the Flashlight bar reaches 35. The bottom is labeled Way of sending the picture."
+      prompt: |
+        Which way sent the picture with no mistakes at all?
+      options:
+        - "Words"
+        - "Flashlight"
+        - "Read code"
+        - "Words and flashlight both"
+      option_explanations:
+        - |
+          Words got only 22 of the 36 pixels right, the fewest of the three ways.
+        - |
+          The flashlight got 35 of 36 pixels right. That is very close, but one pixel was wrong.
+        - |
+          Correct. The Read code bar reaches 36, so all 36 pixels were rebuilt correctly, with no mistakes.
+        - |
+          Words reached 22 and the flashlight reached 35. Neither one reached 36, so both had mistakes.
+      answer: 2
+
+    - slug: g4sci-w15-q07
+      type: multi_select
+      topic_code: "3-5-ETS1-2"
+      source: "written for this course"
+      points: 2
+      partial_credit: true
+      stimulus: |
+        Read about the test. Then use the bar graph "Pixels Rebuilt Correctly (out of 36)" and the table to answer the questions.
+
+        **Three Ways to Send a Picture**
+
+        Rosa's class tested three ways to send her 36-pixel house picture to a partner who sat behind a screen and rebuilt it on blank grid paper.
+
+        - **Words:** Rosa described the picture out loud, like "there is a pointy roof on top."
+        - **Read code:** Rosa read the 1s and 0s out loud, row by row.
+        - **Flashlight:** Rosa flashed the code, one long flash for each 1 and one short flash for each 0.
+
+        The class counted how many pixels the partner got right and timed each way.
+
+        | Way of sending | Time it took |
+        |---|---|
+        | Words | 2 minutes |
+        | Read code | 3 minutes |
+        | Flashlight | 6 minutes |
+      prompt: |
+        Which statements compare the three solutions correctly? Choose the two that apply.
+      options:
+        - "Describing in words was the fastest way, but it had the most mistakes."
+        - "The flashlight was almost as accurate as reading the code, but it took twice as long."
+        - "The flashlight was the fastest way."
+        - "Describing in words got every pixel right."
+      option_explanations:
+        - |
+          Yes. Words took only 2 minutes, the shortest time, but the partner got just 22 of 36 pixels right.
+        - |
+          Yes. The flashlight got 35 pixels right and reading the code got 36, but the flashlight took 6 minutes and reading took 3, which is twice as long.
+        - |
+          The flashlight took 6 minutes, the longest time in the table. Words was the fastest at 2 minutes.
+        - |
+          Words got 22 of 36 pixels right, so 14 pixels were wrong.
+      answer: [0, 1]
+
+    - slug: g4sci-w15-q08
+      type: short_answer
+      topic_code: "3-5-ETS1-2"
+      source: "written for this course"
+      points: 2
+      stimulus: |
+        Read about the test. Then use the bar graph "Pixels Rebuilt Correctly (out of 36)" and the table to answer the questions.
+
+        **Three Ways to Send a Picture**
+
+        Rosa's class tested three ways to send her 36-pixel house picture to a partner who sat behind a screen and rebuilt it on blank grid paper.
+
+        - **Words:** Rosa described the picture out loud, like "there is a pointy roof on top."
+        - **Read code:** Rosa read the 1s and 0s out loud, row by row.
+        - **Flashlight:** Rosa flashed the code, one long flash for each 1 and one short flash for each 0.
+
+        The class counted how many pixels the partner got right and timed each way.
+
+        | Way of sending | Time it took |
+        |---|---|
+        | Words | 2 minutes |
+        | Read code | 3 minutes |
+        | Flashlight | 6 minutes |
+      prompt: |
+        The class needs to send a new picture. The criteria: every pixel must be right, and it must take less than 5 minutes.
+        (a) Which way of sending best meets both criteria?
+        (b) Use numbers from the graph and the table to explain why the other two ways do not.
+      answer: |
+        (a) Reading the code out loud.
+        (b) Reading the code got all 36 pixels right in 3 minutes. Words took only 2 minutes but got just 22 pixels right, and the flashlight got 35 right but took 6 minutes, which is more than 5.
+      explanation: |
+        1 point for (a): chooses reading the code.
+        1 point for (b): uses numbers to show why both other ways fail: words got only 22 of 36 pixels right, and the flashlight took 6 minutes, which is more than 5 (or got only 35 of 36 right).
+
+    - slug: g4sci-w15-q09
+      type: multiple_choice
+      topic_code: "4-PS4-3"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Read about the test. Then use the bar graph "Pixels Rebuilt Correctly (out of 36)" and the table to answer the questions.
+
+        **Three Ways to Send a Picture**
+
+        Rosa's class tested three ways to send her 36-pixel house picture to a partner who sat behind a screen and rebuilt it on blank grid paper.
+
+        - **Words:** Rosa described the picture out loud, like "there is a pointy roof on top."
+        - **Read code:** Rosa read the 1s and 0s out loud, row by row.
+        - **Flashlight:** Rosa flashed the code, one long flash for each 1 and one short flash for each 0.
+
+        The class counted how many pixels the partner got right and timed each way.
+
+        | Way of sending | Time it took |
+        |---|---|
+        | Words | 2 minutes |
+        | Read code | 3 minutes |
+        | Flashlight | 6 minutes |
+      prompt: |
+        Why did the two code ways rebuild the picture better than describing it in words?
+      options:
+        - "Numbers always travel faster than words."
+        - "The partner could peek at the picture when the code was used."
+        - "Codes never take long to send."
+        - "Each pixel was sent as a clear 1 or 0, so the partner did not have to guess."
+      option_explanations:
+        - |
+          Describing in words was actually the fastest way (2 minutes). The code ways were more accurate, not faster.
+        - |
+          The partner sat behind a screen for every test. The code itself told the partner exactly what to color.
+        - |
+          The flashlight code took 6 minutes, the longest of all, so codes can take a long time.
+        - |
+          Correct. A code gives one exact digit for every pixel. Words like "a pointy roof" can be pictured many ways, so the partner had to guess.
+      answer: 3
+
+    - slug: g4sci-w15-q10
+      type: multiple_choice
+      topic_code: "4-PS4-3"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Spacecraft far from Earth take pictures with cameras. NASA explains that each picture is turned into a long string of 1s and 0s that tell how bright each pixel is. The spacecraft sends the numbers to Earth by radio. Giant antennas of NASA's Deep Space Network pick up the signal, and computers rebuild the picture.
+      prompt: |
+        Why do engineers send pictures from space as 1s and 0s?
+      options:
+        - "A signal with only two kinds of values can still be read correctly even if it gets weak and fuzzy on its long trip."
+        - "Numbers travel through space faster than any other kind of signal."
+        - "Radio can carry only the number 1, so 0s are sent as gaps."
+        - "The 1s and 0s carry the actual objects in the picture back to Earth."
+      option_explanations:
+        - |
+          Correct. NASA engineers explain that as long as the receiver can tell a 1 from a 0, the message can be read. A weak, fuzzy signal still brings the picture back exactly.
+        - |
+          The radio signal travels at the same speed whatever it carries. The reason is that a two-value code is easy to read even when the signal is weak.
+        - |
+          A radio signal can carry both kinds of values. The point is that there are only two to tell apart, which makes errors less likely.
+        - |
+          The code carries information about the picture (how bright each pixel is), not the objects themselves. The picture is rebuilt on Earth.
+      answer: 0
+
+    - slug: g4sci-w15-q11
+      type: true_false
+      topic_code: "4-PS4-1"
+      source: "written for this course"
+      points: 1
+      prompt: |
+        True or false: a sound wave with a bigger amplitude makes a louder sound than a sound wave with a smaller amplitude.
+      answer: true
+      explanation: |
+        True. Amplitude is the size of the wave from the rest line to a crest. Bigger vibrations make a bigger amplitude, which we hear as a louder sound that carries more energy.
+
+    - slug: g4sci-w15-q12
+      type: multiple_choice
+      topic_code: "4-PS3-2"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        In an old telegraph, the operator sends signals by pressing a key. The key is a switch in a circuit with a battery, long wires and a clicker at the far end. Each press makes the clicker click.
+      prompt: |
+        What does pressing the key do?
+      options:
+        - "It opens the circuit, so current flows faster."
+        - "It makes new energy inside the key."
+        - "It closes the circuit, so electric current flows and carries energy to the clicker."
+        - "It stops all current everywhere in the wires forever."
+      option_explanations:
+        - |
+          An open circuit has a gap, and no current flows through a gap. Pressing the key closes the gap.
+        - |
+          A key cannot make energy. The energy comes from the battery and is carried by the current.
+        - |
+          Correct. Pressing the key closes the circuit, making a complete path. Current flows and carries energy from the battery to the clicker, which clicks.
+        - |
+          Letting go of the key opens the circuit and stops the current, but only until the next press. Pressing does the opposite: it lets current flow.
+      answer: 2
+
+    - slug: g4sci-w15-q13
+      type: multiple_choice
+      topic_code: "4-ESS3-1"
+      source: "written for this course"
+      points: 1
+      stimulus: |
+        Many spacecraft get the electricity for their cameras and radios from solar panels, which change sunlight into electricity.
+      prompt: |
+        Why is sunlight called a renewable energy resource?
+      options:
+        - "It is dug out of the ground like coal."
+        - "Using it causes no changes of any kind to anything."
+        - "It runs out after a few years of use."
+        - "The Sun keeps shining, so it will not run out."
+      option_explanations:
+        - |
+          Coal is a nonrenewable fuel that is dug from the ground. Sunlight comes from the Sun every day.
+        - |
+          Every energy resource has some effects. Building solar panels takes materials and space. Renewable means it will not run out.
+        - |
+          Sunlight keeps arriving day after day. That is the opposite of running out.
+        - |
+          Correct. The Sun shines day after day, so sunlight will not run out. That is what makes it a renewable resource.
+      answer: 3

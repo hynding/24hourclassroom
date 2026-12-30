@@ -59,7 +59,7 @@ describe('page-course-practice', () => {
     const page = await mount();
     const text = deepText(page.root.shadowRoot);
 
-    expect(getPracticeTest).toHaveBeenCalledWith(3, 9);
+    expect(getPracticeTest).toHaveBeenCalledWith(3, 9, expect.any(String));
     expect(text).toContain('Week 01 · Quiz · Water');
     expect(page.root.shadowRoot.querySelector('a[href="/courses/3"]').textContent).toBe('AP Biology');
     expect(text).toContain('nothing is saved');
@@ -106,7 +106,7 @@ describe('page-course-practice', () => {
     await page.waitForChanges();
     await page.waitForChanges();
 
-    expect(checkPractice).toHaveBeenCalledWith(3, 9, { 10: 0, 11: true });
+    expect(checkPractice).toHaveBeenCalledWith(3, 9, { 10: 0, 11: true }, getPracticeTest.mock.calls[0][2]);
     const root = page.root.shadowRoot;
     const text = deepText(root);
     expect(root.querySelector('[role="status"]').textContent).toContain('You scored 1 / 6');
@@ -125,6 +125,10 @@ describe('page-course-practice', () => {
 
     button(page, 'Try again')[0].click();
     await page.waitForChanges();
+    await page.waitForChanges();
+    // A new run fetches its own numbers under a new seed.
+    expect(getPracticeTest).toHaveBeenCalledTimes(2);
+    expect(getPracticeTest.mock.calls[1][2]).not.toBe(getPracticeTest.mock.calls[0][2]);
     expect(cmp.responses).toEqual({});
     expect(cmp.revealed).toEqual({});
     expect(button(page, 'Show answer')).toHaveLength(3);

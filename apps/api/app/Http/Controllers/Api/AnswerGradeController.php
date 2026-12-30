@@ -29,14 +29,26 @@ class AnswerGradeController extends Controller
         // Allowlist on the enum (see QuestionType::allowsManualGrade): a
         // fill_blank override replaces its automatic score; short and long
         // answers have no other way to be scored.
-        if (! $question->type->allowsManualGrade()) {
+        // Questions with written steps or a rubric are hand-gradable too.
+        if (! $question->gradableByHand()) {
             throw ValidationException::withMessages(['awarded' => ['This question type is graded automatically.']]);
         }
 
         $max = (float) ($answer->graded_answer['points'] ?? $question->points);
-        $data = $request->validate(['awarded' => ['required', 'numeric', 'min:0', "max:{$max}"]]);
+        $rubric = $answer->graded_answer['rubric'] ?? $question->rubric ?? [];
+        $data = $request->validate([
+            'awarded' => ['required_without:rubric_marks', 'numeric', 'min:0', "max:{$max}"],
+            'rubric_marks' => ['sometimes', 'array', 'list', 'max:'.count($rubric)],
+            'rubric_marks.*' => ['distinct', 'integer', 'min:0', 'max:'.max(0, count($rubric) - 1)],
+        ]);
 
-        $answer->forceFill(['awarded' => round((float) $data['awarded'], 2), 'graded_by' => $grader->id])->save();
+        // Ticked rubric rows set the points, unless the grader also typed them.
+        $marks = isset($data['rubric_marks']) ? array_values(array_unique($data['rubric_marks'])) : null;
+        $awarded = array_key_exists('awarded', $data)
+            ? (float) $data['awarded']
+            : min($max, array_sum(array_map(fn ($i) => (float) $rubric[$i]['points'], $marks ?? [])));
+
+        $answer->forceFill(['awarded' => round($awarded, 2), 'rubric_marks' => $marks ?? $answer->rubric_marks, 'graded_by' => $grader->id])->save();
         (new AttemptGrader)->recompute($attempt);
 
         return response()->json(AttemptPayload::for($attempt->fresh()));

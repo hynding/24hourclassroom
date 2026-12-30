@@ -1,5 +1,5 @@
 import type { ApiClient } from '@24hc/api-client';
-import type { LibraryFilters, TestInput } from '@24hc/shared';
+import type { LibraryFilters, Palette, TestInput, QuestionInput } from '@24hc/shared';
 import { apiClient } from './profile-store';
 
 /**
@@ -12,7 +12,7 @@ export class TestsStore {
 
   listTests(page?: number) { return this.client.listTests(page); }
   createTest(data: TestInput) { return this.client.createTest(data); }
-  getTest(id: number) { return this.client.getTest(id); }
+  getTest(...args: Parameters<ApiClient['getTest']>) { return this.client.getTest(...args); }
   updateTest(id: number, data: TestInput) { return this.client.updateTest(id, data); }
   deleteTest(id: number) { return this.client.deleteTest(id); }
   publishTest(id: number) { return this.client.publishTest(id); }
@@ -26,15 +26,19 @@ export class TestsStore {
   testGradebook(testId: number) { return this.client.testGradebook(testId); }
   myAssignments() { return this.client.myAssignments(); }
   studentAssignments(studentId: number) { return this.client.studentAssignments(studentId); }
+  getStudentLook(studentId: number) { return this.client.getStudentLook(studentId); }
+  setStudentLook(studentId: number, look: Palette | null) { return this.client.setStudentLook(studentId, look); }
   myAttempts() { return this.client.myAttempts(); }
   startAttempt(testId: number) { return this.client.startAttempt(testId); }
   getAttempt(id: number) { return this.client.getAttempt(id); }
-  saveAttempt(id: number, responses: Record<number, unknown>) { return this.client.saveAttempt(id, responses); }
+  saveAttempt(...args: Parameters<ApiClient['saveAttempt']>) { return this.client.saveAttempt(...args); }
+  checkStep(before: string, after: string) { return this.client.checkStep(before, after); }
   submitAttempt(id: number) { return this.client.submitAttempt(id); }
   gradingQueue(page?: number) { return this.client.gradingQueue(page); }
-  gradeAnswer(attemptId: number, answerId: number, awarded: number) { return this.client.gradeAnswer(attemptId, answerId, awarded); }
+  gradeAnswer(...args: Parameters<ApiClient['gradeAnswer']>) { return this.client.gradeAnswer(...args); }
   library(filters: LibraryFilters = {}) { return this.client.library(filters); }
   uploadFigure(file: File) { return this.client.uploadFigure(file); }
+  previewQuestion(question: QuestionInput) { return this.client.previewQuestion(question); }
 }
 
 export const testsStore = new TestsStore(apiClient);

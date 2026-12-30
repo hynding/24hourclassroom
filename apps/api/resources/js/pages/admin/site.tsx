@@ -20,6 +20,7 @@ type Site = {
     banner_enabled: boolean;
     banner_text: string | null;
     max_materials_per_teacher: number | null;
+    contact_email: string | null;
 };
 
 type Defaults = {
@@ -34,6 +35,7 @@ type Form = {
     banner_enabled: boolean;
     banner_text: string;
     max_materials_per_teacher: string;
+    contact_email: string;
 };
 
 export default function SiteSettings({ site, defaults }: { site: Site; defaults: Defaults }) {
@@ -47,6 +49,7 @@ export default function SiteSettings({ site, defaults }: { site: Site; defaults:
         banner_text: site.banner_text ?? '',
         // A number input still yields a string; blank means "use the server default".
         max_materials_per_teacher: site.max_materials_per_teacher === null ? '' : String(site.max_materials_per_teacher),
+        contact_email: site.contact_email ?? '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -76,6 +79,19 @@ export default function SiteSettings({ site, defaults }: { site: Site; defaults:
                             <Label htmlFor="tagline">Tagline</Label>
                             <Input id="tagline" value={data.tagline} onChange={(e) => setData('tagline', e.target.value)} />
                             <InputError message={errors.tagline} />
+                        </div>
+                        <div className="grid max-w-md gap-2">
+                            <Label htmlFor="contact_email">Contact email</Label>
+                            <Input
+                                id="contact_email"
+                                type="email"
+                                value={data.contact_email}
+                                onChange={(e) => setData('contact_email', e.target.value)}
+                            />
+                            <p className="text-muted-foreground text-sm">
+                                Public: the About, Privacy and Terms pages give it for questions and data requests. Leave blank to show none.
+                            </p>
+                            <InputError message={errors.contact_email} />
                         </div>
                     </section>
 

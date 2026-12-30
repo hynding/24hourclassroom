@@ -21,6 +21,19 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // The API host's own pages keep a session apart from the SPA's
+        // (SeparateAdminSession, which must run before StartSession), with
+        // their XSRF cookie under its own name (ValidateCsrfToken).
+        $middleware->web(prepend: [
+            App\Http\Middleware\SeparateAdminSession::class,
+        ], replace: [
+            Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => App\Http\Middleware\ValidateCsrfToken::class,
+        ]);
+        $middleware->prependToPriorityList(
+            Illuminate\Session\Middleware\StartSession::class,
+            App\Http\Middleware\SeparateAdminSession::class,
+        );
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,

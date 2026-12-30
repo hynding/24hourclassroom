@@ -1,7 +1,7 @@
 import { Component, h, Prop, State, Watch } from '@stencil/core';
 import { ApiError } from '@24hc/api-client';
-import { hasRole, STUDENT_ANSWER_VIEWER_ROLES } from '@24hc/shared';
-import type { AttemptSummary, StudentAssignments } from '@24hc/shared';
+import { hasRole, LOOK_SETTER_ROLES, STUDENT_ANSWER_VIEWER_ROLES } from '@24hc/shared';
+import type { AttemptSummary, Palette, StudentAssignments, StudentLook } from '@24hc/shared';
 import { authStore } from '../../services/auth-store';
 import { navigate } from '../../services/navigate';
 import { testsStore } from '../../services/tests-store';
@@ -21,6 +21,9 @@ export class PageStudent {
   @State() result: StudentAssignments | null = null;
   @State() notFound = false;
   @State() error = false;
+  /** A guardian's choice of look for this student; null until it loads or when the viewer cannot choose. */
+  @State() look: StudentLook | null = null;
+  @State() lookStatus = '';
 
   async componentWillLoad() {
     await this.load();
@@ -46,6 +49,36 @@ export class PageStudent {
         this.notFound = true;
       } else if (!recoverFromExpiredSession(e)) {
         this.error = true;
+      }
+      return;
+    }
+    await this.loadLook(this.studentId);
+  }
+
+  /** A parent or guardian may choose a look; a failure only hides the choice. */
+  private async loadLook(studentId: number) {
+    this.look = null;
+    if (!hasRole(LOOK_SETTER_ROLES, authStore.currentUser?.role)) {
+      return;
+    }
+    try {
+      this.look = await testsStore.getStudentLook(studentId);
+    } catch {
+      this.look = null;
+    }
+  }
+
+  private async chooseLook(look: Palette | null) {
+    if (this.studentId === undefined) {
+      return;
+    }
+    this.lookStatus = '';
+    try {
+      this.look = await testsStore.setStudentLook(this.studentId, look);
+      this.lookStatus = 'Saved.';
+    } catch (e) {
+      if (!recoverFromExpiredSession(e)) {
+        this.lookStatus = 'The look could not be saved. Please try again.';
       }
     }
   }
@@ -104,6 +137,21 @@ export class PageStudent {
             </li>
           ))}
         </ul>
+        {this.look && (
+          <div class="look">
+            <h2>Look</h2>
+            <look-select
+              value={this.look.look}
+              label={`Look for ${student.name}`}
+              noneLabel="No choice (the site's or their class's look)"
+              hint={this.look.student_has_own
+                ? `${student.name} picked their own look, which they see instead. Yours applies if they go back to the default.`
+                : `${student.name} sees this look until they pick their own.`}
+              onLookChange={(e) => this.chooseLook(e.detail)}
+            ></look-select>
+            <p class="meta" role="status">{this.lookStatus}</p>
+          </div>
+        )}
       </section>
     );
   }

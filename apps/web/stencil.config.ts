@@ -17,9 +17,18 @@ export const config: Config = {
       serviceWorker: null,
       copy: [
         { src: 'assets/.htaccess', dest: '.htaccess' },
+        // AdSense's authorized-sellers file must sit at the host's root. Built
+        // into www/ because the deploy rsyncs www/ with --delete: a file
+        // uploaded by hand would be removed on the next deploy.
+        { src: 'assets/ads.txt', dest: 'ads.txt' },
+        // Browsers and bots ask for /favicon.ico without being told to.
+        { src: 'assets/icons/favicon.ico', dest: 'favicon.ico' },
         // The SPA entry on the web host: index.html plus the page's own head.
         { src: 'server/index.php', dest: 'index.php' },
         { src: 'server/page-head.lib.php', dest: 'page-head.lib.php' },
+        // MathLive's fonts for the math keyboard (services/math-keyboard.ts).
+        // npm workspaces hoist it to the repository's node_modules.
+        { src: '../../../node_modules/mathlive/fonts', dest: 'assets/mathlive/fonts' },
       ],
     },
   ],

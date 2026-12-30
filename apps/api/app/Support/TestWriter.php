@@ -48,9 +48,13 @@ final class TestWriter
                     : null,
                 'answer' => $q['answer'],
                 'points' => $q['points'] ?? 1,
-                'partial_credit' => $type === QuestionType::MultiSelect ? (bool) ($q['partial_credit'] ?? false) : false,
+                'partial_credit' => in_array($type, [QuestionType::MultiSelect, QuestionType::ProofOrder], true) ? (bool) ($q['partial_credit'] ?? false) : false,
                 'auto_grade' => $type === QuestionType::FillBlank ? (bool) ($q['auto_grade'] ?? true) : true,
                 'explanation' => $q['explanation'] ?? null,
+                'params' => ! empty($q['params']) ? $q['params'] : null,
+                'work' => ! empty($q['work']) ? ['required' => (bool) ($q['work']['required'] ?? false), 'check' => (bool) ($q['work']['check'] ?? false)] : null,
+                'rubric' => ! empty($q['rubric']) ? array_values($q['rubric']) : null,
+                'graph' => $type === QuestionType::Graph ? $q['graph'] : null,
             ];
 
             // A repeated id must not collapse two submitted rows into one: the

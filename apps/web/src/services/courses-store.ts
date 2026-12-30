@@ -13,6 +13,8 @@ export class CoursesStore {
   listCourses(page?: number) { return this.client.listCourses(page); }
   coursesLibrary(filters: LibraryFilters = {}) { return this.client.coursesLibrary(filters); }
   courseCandidates() { return this.client.courseCandidates(); }
+  /** Every public course (the home page and audience pages' lists). */
+  courseCatalog() { return this.client.courseCatalog(); }
   getCourse(id: number) { return this.client.getCourse(id); }
   createCourse(data: CourseInput) { return this.client.createCourse(data); }
   updateCourse(id: number, data: CourseInput) { return this.client.updateCourse(id, data); }
@@ -23,8 +25,8 @@ export class CoursesStore {
   /** Resolves to the new BRANCH, not the original. */
   branchCourse(id: number) { return this.client.branchCourse(id); }
   courseGradebook(id: number) { return this.client.courseGradebook(id); }
-  getPracticeTest(courseId: number, testId: number) { return this.client.getPracticeTest(courseId, testId); }
-  checkPractice(courseId: number, testId: number, responses: Record<number, unknown>) { return this.client.checkPractice(courseId, testId, responses); }
+  getPracticeTest(...args: Parameters<ApiClient['getPracticeTest']>) { return this.client.getPracticeTest(...args); }
+  checkPractice(...args: Parameters<ApiClient['checkPractice']>) { return this.client.checkPractice(...args); }
 }
 
 export const coursesStore = new CoursesStore(apiClient);

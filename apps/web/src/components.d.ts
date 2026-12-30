@@ -5,9 +5,13 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { CommentTargetType, Layout, QuestionInput } from "@24hc/shared";
+import { CommentTargetType, GraphConfig, GraphPoint, Layout, MathResponse, NumberLineMark, Palette, ProofRow, QuestionInput } from "@24hc/shared";
+import { Audience, Band } from "./services/visitor-store";
+import { Shelf } from "./services/site-pages";
 import { Flashcard } from "./services/flashcards";
-export { CommentTargetType, Layout, QuestionInput } from "@24hc/shared";
+export { CommentTargetType, GraphConfig, GraphPoint, Layout, MathResponse, NumberLineMark, Palette, ProofRow, QuestionInput } from "@24hc/shared";
+export { Audience, Band } from "./services/visitor-store";
+export { Shelf } from "./services/site-pages";
 export { Flashcard } from "./services/flashcards";
 export namespace Components {
     /**
@@ -61,6 +65,23 @@ export namespace Components {
     }
     interface AppRoot {
     }
+    interface AudienceGuide {
+        "audience": Audience;
+        /**
+          * A student's grade band, when known: young readers get fewer words.
+         */
+        "band"?: Band;
+        /**
+          * Leave out the steps (the home page lists courses right after).
+          * @default false
+         */
+        "brief": boolean;
+        /**
+          * Heading level of the guide's own headings.
+          * @default 2
+         */
+        "level": 2 | 3;
+    }
     /**
      * The discussion under a test, a question, a material or a course. The API
      * decides everything -- who may post, edit, delete, and whose name this
@@ -88,6 +109,28 @@ export namespace Components {
         "hint"?: string;
         "targetId": number;
         "targetType": CommentTargetType;
+    }
+    /**
+     * Every public course on shelves by grade band, each a plain link at its
+     * canonical address: what a newcomer most wants, and the internal links a
+     * search engine follows from the home page. One request for the whole
+     * catalog (GET /api/library/catalog), shared by every shelf on the page.
+     */
+    interface CourseCatalog {
+        /**
+          * Heading level of each shelf's title.
+          * @default 2
+         */
+        "level": 2 | 3;
+        /**
+          * Only this shelf (a grade band); every shelf when unset.
+         */
+        "shelf"?: Shelf;
+        /**
+          * Bigger cards and fewer words, for young readers.
+          * @default false
+         */
+        "young": boolean;
     }
     /**
      * Plays a parsed `.flashcards.md` deck: one card at a time, front first,
@@ -119,8 +162,111 @@ export namespace Components {
          */
         "speak": boolean;
     }
+    /**
+     * A coordinate grid or number line drawn as our own SVG. A click or tap on
+     * the drawing plots (snapped to the step) or removes what is there; every
+     * plot can also be made with the form controls under it, so keyboard and
+     * screen-reader users never need the drawing. Emits `graphChange` with
+     * points `[[x, y], ...]` or number-line marks.
+     */
+    interface GraphInput {
+        /**
+          * Print: the empty drawing only.
+          * @default false
+         */
+        "blank": boolean;
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        "graph": GraphConfig;
+        /**
+          * Names the drawing and its controls ("Question 3").
+          * @default 'Graph'
+         */
+        "label": string;
+        /**
+          * @default null
+         */
+        "value": GraphPoint[] | NumberLineMark[] | null;
+    }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface LookSelect {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        "hint"?: string;
+        /**
+          * @default 'Look'
+         */
+        "label": string;
+        /**
+          * What "no look" means here, e.g. "The site's look".
+          * @default "The site's look"
+         */
+        "noneLabel": string;
+        /**
+          * @default null
+         */
+        "value": Palette | null;
+    }
+    /**
+     * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+     * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+     * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+     * what views draw back. Until MathLive loads, or if it cannot, a plain text
+     * box takes the same answer typed as 2(x+3) or sqrt(x).
+     */
+    interface MathInput {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * The control's accessible name (the visible prompt is elsewhere).
+          * @default 'Your answer'
+         */
+        "label": string;
+        /**
+          * The current answer: the keyboard's object, or text typed before it loaded.
+          * @default null
+         */
+        "value": MathResponse | string | null;
+    }
+    /**
+     * /about: what the site is, who it is for, where its courses come from and
+     * how it treats data, in plain words; the page search engines and
+     * curious parents read to decide whether to trust the rest. Carries the
+     * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+     */
+    interface PageAbout {
+    }
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface PageAppearance {
+    }
     interface PageAttempt {
         "attemptId"?: number;
+    }
+    /**
+     * /for-teachers, /for-students, /for-parents: what the site offers one
+     * audience (audience-guide), every public course by grade, and the way in.
+     * Landing pages for search, and where the home page sends a visitor who
+     * wants more than its summary.
+     */
+    interface PageAudience {
+        /**
+          * @default 'teacher'
+         */
+        "audience": Audience;
     }
     /**
      * /classes/:id, the owner's page for one class: its code, its roster and
@@ -184,6 +330,17 @@ export namespace Components {
     interface PageHome {
     }
     interface PageIntegrations {
+    }
+    /**
+     * /privacy and /terms. Every statement here describes what the code does
+     * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+     * Comments). Change the words when the behaviour changes, and the date.
+     */
+    interface PageLegal {
+        /**
+          * @default 'privacy'
+         */
+        "kind": 'privacy' | 'terms';
     }
     interface PageLibrary {
         /**
@@ -270,6 +427,56 @@ export namespace Components {
     interface ProfileHandle {
     }
     /**
+     * Proof blocks: the student builds a proof from a bank of statements, some
+     * of them distractors. Buttons, not dragging, move every block (add, up,
+     * down, remove), so a keyboard or switch user builds it the same way; a
+     * status line says what each move did. Emits the chosen block indices in
+     * order (authored indices: the bank's shuffle is only presentational).
+     */
+    interface ProofBuilder {
+        /**
+          * @default []
+         */
+        "blocks": string[];
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * The bank's display order (option-order.ts).
+          * @default []
+         */
+        "order": number[];
+        /**
+          * @default []
+         */
+        "value": number[];
+    }
+    /**
+     * A two-column proof: rows of a statement and its reason. Reasons can be
+     * picked from the question's reason bank (a datalist, so typing still
+     * works) or written out. Graded by hand.
+     */
+    interface ProofTableInput {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * A per-question id, so two tables on a page keep their own reason lists.
+          * @default 'proof'
+         */
+        "name": string;
+        /**
+          * @default []
+         */
+        "reasons": string[];
+        /**
+          * @default null
+         */
+        "value": ProofRow[] | null;
+    }
+    /**
      * A speaker button that reads `text` aloud on the device
      * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
      * nothing in a browser that cannot speak. `label` is what a screen reader
@@ -304,6 +511,9 @@ export namespace Components {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface RichText {
         /**
@@ -311,6 +521,11 @@ export namespace Components {
           * @default false
          */
         "blocks": boolean;
+        /**
+          * Math only, no marks or paragraphs, drawn in a span: for answer choices inside a label.
+          * @default false
+         */
+        "inline": boolean;
         /**
           * @default ''
          */
@@ -332,14 +547,67 @@ export namespace Components {
         "previousStimulus"?: string | null;
         "question": QuestionInput;
     }
+    /**
+     * A student's written steps for one question, each in a `math-input`. With
+     * `check`, every step is compared with the one before it (never with the
+     * answer, so nothing is given away) and marked equal or not. `readonly`
+     * shows the steps as math, for the review and for grading.
+     */
+    interface WorkSteps {
+        /**
+          * @default false
+         */
+        "check": boolean;
+        /**
+          * Names the question, for the step boxes' labels ("Question 3, step 2").
+          * @default 'Question'
+         */
+        "label": string;
+        /**
+          * @default false
+         */
+        "readonly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * @default []
+         */
+        "steps": MathResponse[];
+    }
 }
 export interface FlashcardDeckCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLFlashcardDeckElement;
 }
+export interface GraphInputCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLGraphInputElement;
+}
+export interface LookSelectCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLLookSelectElement;
+}
+export interface MathInputCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMathInputElement;
+}
+export interface ProofBuilderCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLProofBuilderElement;
+}
+export interface ProofTableInputCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLProofTableInputElement;
+}
 export interface TestQuestionEditorCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLTestQuestionEditorElement;
+}
+export interface WorkStepsCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLWorkStepsElement;
 }
 declare global {
     /**
@@ -384,6 +652,12 @@ declare global {
         prototype: HTMLAppRootElement;
         new (): HTMLAppRootElement;
     };
+    interface HTMLAudienceGuideElement extends Components.AudienceGuide, HTMLStencilElement {
+    }
+    var HTMLAudienceGuideElement: {
+        prototype: HTMLAudienceGuideElement;
+        new (): HTMLAudienceGuideElement;
+    };
     /**
      * The discussion under a test, a question, a material or a course. The API
      * decides everything -- who may post, edit, delete, and whose name this
@@ -401,6 +675,18 @@ declare global {
     var HTMLCommentThreadElement: {
         prototype: HTMLCommentThreadElement;
         new (): HTMLCommentThreadElement;
+    };
+    /**
+     * Every public course on shelves by grade band, each a plain link at its
+     * canonical address: what a newcomer most wants, and the internal links a
+     * search engine follows from the home page. One request for the whole
+     * catalog (GET /api/library/catalog), shared by every shelf on the page.
+     */
+    interface HTMLCourseCatalogElement extends Components.CourseCatalog, HTMLStencilElement {
+    }
+    var HTMLCourseCatalogElement: {
+        prototype: HTMLCourseCatalogElement;
+        new (): HTMLCourseCatalogElement;
     };
     interface HTMLFlashcardDeckElementEventMap {
         "knownChange": string[];
@@ -427,11 +713,116 @@ declare global {
         prototype: HTMLFlashcardDeckElement;
         new (): HTMLFlashcardDeckElement;
     };
+    interface HTMLGraphInputElementEventMap {
+        "graphChange": GraphPoint[] | NumberLineMark[];
+    }
+    /**
+     * A coordinate grid or number line drawn as our own SVG. A click or tap on
+     * the drawing plots (snapped to the step) or removes what is there; every
+     * plot can also be made with the form controls under it, so keyboard and
+     * screen-reader users never need the drawing. Emits `graphChange` with
+     * points `[[x, y], ...]` or number-line marks.
+     */
+    interface HTMLGraphInputElement extends Components.GraphInput, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLGraphInputElementEventMap>(type: K, listener: (this: HTMLGraphInputElement, ev: GraphInputCustomEvent<HTMLGraphInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLGraphInputElementEventMap>(type: K, listener: (this: HTMLGraphInputElement, ev: GraphInputCustomEvent<HTMLGraphInputElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLGraphInputElement: {
+        prototype: HTMLGraphInputElement;
+        new (): HTMLGraphInputElement;
+    };
+    interface HTMLLookSelectElementEventMap {
+        "lookChange": Palette | null;
+    }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface HTMLLookSelectElement extends Components.LookSelect, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLLookSelectElementEventMap>(type: K, listener: (this: HTMLLookSelectElement, ev: LookSelectCustomEvent<HTMLLookSelectElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLLookSelectElementEventMap>(type: K, listener: (this: HTMLLookSelectElement, ev: LookSelectCustomEvent<HTMLLookSelectElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLLookSelectElement: {
+        prototype: HTMLLookSelectElement;
+        new (): HTMLLookSelectElement;
+    };
+    interface HTMLMathInputElementEventMap {
+        "mathChange": MathResponse;
+    }
+    /**
+     * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+     * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+     * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+     * what views draw back. Until MathLive loads, or if it cannot, a plain text
+     * box takes the same answer typed as 2(x+3) or sqrt(x).
+     */
+    interface HTMLMathInputElement extends Components.MathInput, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMathInputElementEventMap>(type: K, listener: (this: HTMLMathInputElement, ev: MathInputCustomEvent<HTMLMathInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMathInputElementEventMap>(type: K, listener: (this: HTMLMathInputElement, ev: MathInputCustomEvent<HTMLMathInputElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLMathInputElement: {
+        prototype: HTMLMathInputElement;
+        new (): HTMLMathInputElement;
+    };
+    /**
+     * /about: what the site is, who it is for, where its courses come from and
+     * how it treats data, in plain words; the page search engines and
+     * curious parents read to decide whether to trust the rest. Carries the
+     * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+     */
+    interface HTMLPageAboutElement extends Components.PageAbout, HTMLStencilElement {
+    }
+    var HTMLPageAboutElement: {
+        prototype: HTMLPageAboutElement;
+        new (): HTMLPageAboutElement;
+    };
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface HTMLPageAppearanceElement extends Components.PageAppearance, HTMLStencilElement {
+    }
+    var HTMLPageAppearanceElement: {
+        prototype: HTMLPageAppearanceElement;
+        new (): HTMLPageAppearanceElement;
+    };
     interface HTMLPageAttemptElement extends Components.PageAttempt, HTMLStencilElement {
     }
     var HTMLPageAttemptElement: {
         prototype: HTMLPageAttemptElement;
         new (): HTMLPageAttemptElement;
+    };
+    /**
+     * /for-teachers, /for-students, /for-parents: what the site offers one
+     * audience (audience-guide), every public course by grade, and the way in.
+     * Landing pages for search, and where the home page sends a visitor who
+     * wants more than its summary.
+     */
+    interface HTMLPageAudienceElement extends Components.PageAudience, HTMLStencilElement {
+    }
+    var HTMLPageAudienceElement: {
+        prototype: HTMLPageAudienceElement;
+        new (): HTMLPageAudienceElement;
     };
     /**
      * /classes/:id, the owner's page for one class: its code, its roster and
@@ -534,6 +925,17 @@ declare global {
     var HTMLPageIntegrationsElement: {
         prototype: HTMLPageIntegrationsElement;
         new (): HTMLPageIntegrationsElement;
+    };
+    /**
+     * /privacy and /terms. Every statement here describes what the code does
+     * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+     * Comments). Change the words when the behaviour changes, and the date.
+     */
+    interface HTMLPageLegalElement extends Components.PageLegal, HTMLStencilElement {
+    }
+    var HTMLPageLegalElement: {
+        prototype: HTMLPageLegalElement;
+        new (): HTMLPageLegalElement;
     };
     interface HTMLPageLibraryElement extends Components.PageLibrary, HTMLStencilElement {
     }
@@ -694,6 +1096,52 @@ declare global {
         prototype: HTMLProfileHandleElement;
         new (): HTMLProfileHandleElement;
     };
+    interface HTMLProofBuilderElementEventMap {
+        "proofChange": number[];
+    }
+    /**
+     * Proof blocks: the student builds a proof from a bank of statements, some
+     * of them distractors. Buttons, not dragging, move every block (add, up,
+     * down, remove), so a keyboard or switch user builds it the same way; a
+     * status line says what each move did. Emits the chosen block indices in
+     * order (authored indices: the bank's shuffle is only presentational).
+     */
+    interface HTMLProofBuilderElement extends Components.ProofBuilder, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLProofBuilderElementEventMap>(type: K, listener: (this: HTMLProofBuilderElement, ev: ProofBuilderCustomEvent<HTMLProofBuilderElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLProofBuilderElementEventMap>(type: K, listener: (this: HTMLProofBuilderElement, ev: ProofBuilderCustomEvent<HTMLProofBuilderElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLProofBuilderElement: {
+        prototype: HTMLProofBuilderElement;
+        new (): HTMLProofBuilderElement;
+    };
+    interface HTMLProofTableInputElementEventMap {
+        "proofChange": ProofRow[];
+    }
+    /**
+     * A two-column proof: rows of a statement and its reason. Reasons can be
+     * picked from the question's reason bank (a datalist, so typing still
+     * works) or written out. Graded by hand.
+     */
+    interface HTMLProofTableInputElement extends Components.ProofTableInput, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLProofTableInputElementEventMap>(type: K, listener: (this: HTMLProofTableInputElement, ev: ProofTableInputCustomEvent<HTMLProofTableInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLProofTableInputElementEventMap>(type: K, listener: (this: HTMLProofTableInputElement, ev: ProofTableInputCustomEvent<HTMLProofTableInputElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLProofTableInputElement: {
+        prototype: HTMLProofTableInputElement;
+        new (): HTMLProofTableInputElement;
+    };
     /**
      * A speaker button that reads `text` aloud on the device
      * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
@@ -724,6 +1172,9 @@ declare global {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface HTMLRichTextElement extends Components.RichText, HTMLStencilElement {
     }
@@ -751,15 +1202,46 @@ declare global {
         prototype: HTMLTestQuestionEditorElement;
         new (): HTMLTestQuestionEditorElement;
     };
+    interface HTMLWorkStepsElementEventMap {
+        "stepsChange": MathResponse[];
+    }
+    /**
+     * A student's written steps for one question, each in a `math-input`. With
+     * `check`, every step is compared with the one before it (never with the
+     * answer, so nothing is given away) and marked equal or not. `readonly`
+     * shows the steps as math, for the review and for grading.
+     */
+    interface HTMLWorkStepsElement extends Components.WorkSteps, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLWorkStepsElementEventMap>(type: K, listener: (this: HTMLWorkStepsElement, ev: WorkStepsCustomEvent<HTMLWorkStepsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLWorkStepsElementEventMap>(type: K, listener: (this: HTMLWorkStepsElement, ev: WorkStepsCustomEvent<HTMLWorkStepsElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLWorkStepsElement: {
+        prototype: HTMLWorkStepsElement;
+        new (): HTMLWorkStepsElement;
+    };
     interface HTMLElementTagNameMap {
         "app-banner": HTMLAppBannerElement;
         "app-footer": HTMLAppFooterElement;
         "app-header": HTMLAppHeaderElement;
         "app-layout": HTMLAppLayoutElement;
         "app-root": HTMLAppRootElement;
+        "audience-guide": HTMLAudienceGuideElement;
         "comment-thread": HTMLCommentThreadElement;
+        "course-catalog": HTMLCourseCatalogElement;
         "flashcard-deck": HTMLFlashcardDeckElement;
+        "graph-input": HTMLGraphInputElement;
+        "look-select": HTMLLookSelectElement;
+        "math-input": HTMLMathInputElement;
+        "page-about": HTMLPageAboutElement;
+        "page-appearance": HTMLPageAppearanceElement;
         "page-attempt": HTMLPageAttemptElement;
+        "page-audience": HTMLPageAudienceElement;
         "page-class": HTMLPageClassElement;
         "page-classes": HTMLPageClassesElement;
         "page-connections": HTMLPageConnectionsElement;
@@ -772,6 +1254,7 @@ declare global {
         "page-grading": HTMLPageGradingElement;
         "page-home": HTMLPageHomeElement;
         "page-integrations": HTMLPageIntegrationsElement;
+        "page-legal": HTMLPageLegalElement;
         "page-library": HTMLPageLibraryElement;
         "page-library-index": HTMLPageLibraryIndexElement;
         "page-login": HTMLPageLoginElement;
@@ -796,10 +1279,13 @@ declare global {
         "page-tests": HTMLPageTestsElement;
         "page-verify-email": HTMLPageVerifyEmailElement;
         "profile-handle": HTMLProfileHandleElement;
+        "proof-builder": HTMLProofBuilderElement;
+        "proof-table-input": HTMLProofTableInputElement;
         "read-aloud-button": HTMLReadAloudButtonElement;
         "reading-tools": HTMLReadingToolsElement;
         "rich-text": HTMLRichTextElement;
         "test-question-editor": HTMLTestQuestionEditorElement;
+        "work-steps": HTMLWorkStepsElement;
     }
 }
 declare namespace LocalJSX {
@@ -852,6 +1338,23 @@ declare namespace LocalJSX {
     }
     interface AppRoot {
     }
+    interface AudienceGuide {
+        "audience": Audience;
+        /**
+          * A student's grade band, when known: young readers get fewer words.
+         */
+        "band"?: Band;
+        /**
+          * Leave out the steps (the home page lists courses right after).
+          * @default false
+         */
+        "brief"?: boolean;
+        /**
+          * Heading level of the guide's own headings.
+          * @default 2
+         */
+        "level"?: 2 | 3;
+    }
     /**
      * The discussion under a test, a question, a material or a course. The API
      * decides everything -- who may post, edit, delete, and whose name this
@@ -879,6 +1382,28 @@ declare namespace LocalJSX {
         "hint"?: string;
         "targetId": number;
         "targetType": CommentTargetType;
+    }
+    /**
+     * Every public course on shelves by grade band, each a plain link at its
+     * canonical address: what a newcomer most wants, and the internal links a
+     * search engine follows from the home page. One request for the whole
+     * catalog (GET /api/library/catalog), shared by every shelf on the page.
+     */
+    interface CourseCatalog {
+        /**
+          * Heading level of each shelf's title.
+          * @default 2
+         */
+        "level"?: 2 | 3;
+        /**
+          * Only this shelf (a grade band); every shelf when unset.
+         */
+        "shelf"?: Shelf;
+        /**
+          * Bigger cards and fewer words, for young readers.
+          * @default false
+         */
+        "young"?: boolean;
     }
     /**
      * Plays a parsed `.flashcards.md` deck: one card at a time, front first,
@@ -914,8 +1439,114 @@ declare namespace LocalJSX {
          */
         "speak"?: boolean;
     }
+    /**
+     * A coordinate grid or number line drawn as our own SVG. A click or tap on
+     * the drawing plots (snapped to the step) or removes what is there; every
+     * plot can also be made with the form controls under it, so keyboard and
+     * screen-reader users never need the drawing. Emits `graphChange` with
+     * points `[[x, y], ...]` or number-line marks.
+     */
+    interface GraphInput {
+        /**
+          * Print: the empty drawing only.
+          * @default false
+         */
+        "blank"?: boolean;
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "graph"?: GraphConfig;
+        /**
+          * Names the drawing and its controls ("Question 3").
+          * @default 'Graph'
+         */
+        "label"?: string;
+        "onGraphChange"?: (event: GraphInputCustomEvent<GraphPoint[] | NumberLineMark[]>) => void;
+        /**
+          * @default null
+         */
+        "value"?: GraphPoint[] | NumberLineMark[] | null;
+    }
+    /**
+     * A labelled choice of look, grouped by grade band, with "none" first.
+     * Used wherever someone chooses a look for others: a course, a class, a
+     * guardian's student. The chosen look is never forced: a viewer's own wins.
+     */
+    interface LookSelect {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "hint"?: string;
+        /**
+          * @default 'Look'
+         */
+        "label"?: string;
+        /**
+          * What "no look" means here, e.g. "The site's look".
+          * @default "The site's look"
+         */
+        "noneLabel"?: string;
+        "onLookChange"?: (event: LookSelectCustomEvent<Palette | null>) => void;
+        /**
+          * @default null
+         */
+        "value"?: Palette | null;
+    }
+    /**
+     * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+     * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+     * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+     * what views draw back. Until MathLive loads, or if it cannot, a plain text
+     * box takes the same answer typed as 2(x+3) or sqrt(x).
+     */
+    interface MathInput {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * The control's accessible name (the visible prompt is elsewhere).
+          * @default 'Your answer'
+         */
+        "label"?: string;
+        "onMathChange"?: (event: MathInputCustomEvent<MathResponse>) => void;
+        /**
+          * The current answer: the keyboard's object, or text typed before it loaded.
+          * @default null
+         */
+        "value"?: MathResponse | string | null;
+    }
+    /**
+     * /about: what the site is, who it is for, where its courses come from and
+     * how it treats data, in plain words; the page search engines and
+     * curious parents read to decide whether to trust the rest. Carries the
+     * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+     */
+    interface PageAbout {
+    }
+    /**
+     * Anyone picks their own look here. Choosing one repaints the whole page
+     * at once, so the page itself is the preview. A signed-in person's pick is
+     * saved to their account; a guest's stays in this browser.
+     */
+    interface PageAppearance {
+    }
     interface PageAttempt {
         "attemptId"?: number;
+    }
+    /**
+     * /for-teachers, /for-students, /for-parents: what the site offers one
+     * audience (audience-guide), every public course by grade, and the way in.
+     * Landing pages for search, and where the home page sends a visitor who
+     * wants more than its summary.
+     */
+    interface PageAudience {
+        /**
+          * @default 'teacher'
+         */
+        "audience"?: Audience;
     }
     /**
      * /classes/:id, the owner's page for one class: its code, its roster and
@@ -979,6 +1610,17 @@ declare namespace LocalJSX {
     interface PageHome {
     }
     interface PageIntegrations {
+    }
+    /**
+     * /privacy and /terms. Every statement here describes what the code does
+     * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+     * Comments). Change the words when the behaviour changes, and the date.
+     */
+    interface PageLegal {
+        /**
+          * @default 'privacy'
+         */
+        "kind"?: 'privacy' | 'terms';
     }
     interface PageLibrary {
         /**
@@ -1065,6 +1707,58 @@ declare namespace LocalJSX {
     interface ProfileHandle {
     }
     /**
+     * Proof blocks: the student builds a proof from a bank of statements, some
+     * of them distractors. Buttons, not dragging, move every block (add, up,
+     * down, remove), so a keyboard or switch user builds it the same way; a
+     * status line says what each move did. Emits the chosen block indices in
+     * order (authored indices: the bank's shuffle is only presentational).
+     */
+    interface ProofBuilder {
+        /**
+          * @default []
+         */
+        "blocks"?: string[];
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "onProofChange"?: (event: ProofBuilderCustomEvent<number[]>) => void;
+        /**
+          * The bank's display order (option-order.ts).
+          * @default []
+         */
+        "order"?: number[];
+        /**
+          * @default []
+         */
+        "value"?: number[];
+    }
+    /**
+     * A two-column proof: rows of a statement and its reason. Reasons can be
+     * picked from the question's reason bank (a datalist, so typing still
+     * works) or written out. Graded by hand.
+     */
+    interface ProofTableInput {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * A per-question id, so two tables on a page keep their own reason lists.
+          * @default 'proof'
+         */
+        "name"?: string;
+        "onProofChange"?: (event: ProofTableInputCustomEvent<ProofRow[]>) => void;
+        /**
+          * @default []
+         */
+        "reasons"?: string[];
+        /**
+          * @default null
+         */
+        "value"?: ProofRow[] | null;
+    }
+    /**
      * A speaker button that reads `text` aloud on the device
      * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
      * nothing in a browser that cannot speak. `label` is what a screen reader
@@ -1099,6 +1793,9 @@ declare namespace LocalJSX {
      * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
      * markdown subset `services/rich-text` understands. Vnodes only; see that
      * file for why there is no sanitizer.
+     * Text with math waits for the MathML converter before its first render
+     * (a page with no math never loads it); a later change that brings math
+     * loads it and redraws.
      */
     interface RichText {
         /**
@@ -1106,6 +1803,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "blocks"?: boolean;
+        /**
+          * Math only, no marks or paragraphs, drawn in a span: for answer choices inside a label.
+          * @default false
+         */
+        "inline"?: boolean;
         /**
           * @default ''
          */
@@ -1134,6 +1836,36 @@ declare namespace LocalJSX {
         "previousStimulus"?: string | null;
         "question"?: QuestionInput;
     }
+    /**
+     * A student's written steps for one question, each in a `math-input`. With
+     * `check`, every step is compared with the one before it (never with the
+     * answer, so nothing is given away) and marked equal or not. `readonly`
+     * shows the steps as math, for the review and for grading.
+     */
+    interface WorkSteps {
+        /**
+          * @default false
+         */
+        "check"?: boolean;
+        /**
+          * Names the question, for the step boxes' labels ("Question 3, step 2").
+          * @default 'Question'
+         */
+        "label"?: string;
+        "onStepsChange"?: (event: WorkStepsCustomEvent<MathResponse[]>) => void;
+        /**
+          * @default false
+         */
+        "readonly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * @default []
+         */
+        "steps"?: MathResponse[];
+    }
 
     interface AppHeaderAttributes {
         "orientation": 'horizontal' | 'vertical';
@@ -1144,6 +1876,12 @@ declare namespace LocalJSX {
         "layout": Layout;
         "bare": boolean;
     }
+    interface AudienceGuideAttributes {
+        "audience": Audience;
+        "band": Band;
+        "level": 2 | 3;
+        "brief": boolean;
+    }
     interface CommentThreadAttributes {
         "targetType": CommentTargetType;
         "targetId": number;
@@ -1151,12 +1889,37 @@ declare namespace LocalJSX {
         "heading": string;
         "hint": string;
     }
+    interface CourseCatalogAttributes {
+        "shelf": Shelf;
+        "level": 2 | 3;
+        "young": boolean;
+    }
     interface FlashcardDeckAttributes {
         "flipped": boolean;
         "speak": boolean;
     }
+    interface GraphInputAttributes {
+        "disabled": boolean;
+        "blank": boolean;
+        "label": string;
+    }
+    interface LookSelectAttributes {
+        "value": Palette | null;
+        "label": string;
+        "noneLabel": string;
+        "hint": string;
+        "disabled": boolean;
+    }
+    interface MathInputAttributes {
+        "value": MathResponse | string | null;
+        "label": string;
+        "disabled": boolean;
+    }
     interface PageAttemptAttributes {
         "attemptId": number;
+    }
+    interface PageAudienceAttributes {
+        "audience": Audience;
     }
     interface PageClassAttributes {
         "classId": number;
@@ -1173,6 +1936,9 @@ declare namespace LocalJSX {
     }
     interface PageGenerationAttributes {
         "generationId": number;
+    }
+    interface PageLegalAttributes {
+        "kind": 'privacy' | 'terms';
     }
     interface PageLibraryAttributes {
         "kind": 'tests' | 'materials' | 'courses';
@@ -1207,6 +1973,13 @@ declare namespace LocalJSX {
     interface PageTestResultsAttributes {
         "testId": number;
     }
+    interface ProofBuilderAttributes {
+        "disabled": boolean;
+    }
+    interface ProofTableInputAttributes {
+        "disabled": boolean;
+        "name": string;
+    }
     interface ReadAloudButtonAttributes {
         "text": string;
         "label": string;
@@ -1217,12 +1990,19 @@ declare namespace LocalJSX {
     interface RichTextAttributes {
         "text": string;
         "blocks": boolean;
+        "inline": boolean;
     }
     interface TestQuestionEditorAttributes {
         "index": number;
         "error": string;
         "previousStimulus": string | null;
         "figureUrl": string;
+    }
+    interface WorkStepsAttributes {
+        "check": boolean;
+        "required": boolean;
+        "readonly": boolean;
+        "label": string;
     }
 
     interface IntrinsicElements {
@@ -1231,9 +2011,17 @@ declare namespace LocalJSX {
         "app-header": Omit<AppHeader, keyof AppHeaderAttributes> & { [K in keyof AppHeader & keyof AppHeaderAttributes]?: AppHeader[K] } & { [K in keyof AppHeader & keyof AppHeaderAttributes as `attr:${K}`]?: AppHeaderAttributes[K] } & { [K in keyof AppHeader & keyof AppHeaderAttributes as `prop:${K}`]?: AppHeader[K] };
         "app-layout": Omit<AppLayout, keyof AppLayoutAttributes> & { [K in keyof AppLayout & keyof AppLayoutAttributes]?: AppLayout[K] } & { [K in keyof AppLayout & keyof AppLayoutAttributes as `attr:${K}`]?: AppLayoutAttributes[K] } & { [K in keyof AppLayout & keyof AppLayoutAttributes as `prop:${K}`]?: AppLayout[K] };
         "app-root": AppRoot;
+        "audience-guide": Omit<AudienceGuide, keyof AudienceGuideAttributes> & { [K in keyof AudienceGuide & keyof AudienceGuideAttributes]?: AudienceGuide[K] } & { [K in keyof AudienceGuide & keyof AudienceGuideAttributes as `attr:${K}`]?: AudienceGuideAttributes[K] } & { [K in keyof AudienceGuide & keyof AudienceGuideAttributes as `prop:${K}`]?: AudienceGuide[K] } & OneOf<"audience", AudienceGuide["audience"], AudienceGuideAttributes["audience"]>;
         "comment-thread": Omit<CommentThread, keyof CommentThreadAttributes> & { [K in keyof CommentThread & keyof CommentThreadAttributes]?: CommentThread[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `attr:${K}`]?: CommentThreadAttributes[K] } & { [K in keyof CommentThread & keyof CommentThreadAttributes as `prop:${K}`]?: CommentThread[K] } & OneOf<"targetType", CommentThread["targetType"], CommentThreadAttributes["targetType"]> & OneOf<"targetId", CommentThread["targetId"], CommentThreadAttributes["targetId"]>;
+        "course-catalog": Omit<CourseCatalog, keyof CourseCatalogAttributes> & { [K in keyof CourseCatalog & keyof CourseCatalogAttributes]?: CourseCatalog[K] } & { [K in keyof CourseCatalog & keyof CourseCatalogAttributes as `attr:${K}`]?: CourseCatalogAttributes[K] } & { [K in keyof CourseCatalog & keyof CourseCatalogAttributes as `prop:${K}`]?: CourseCatalog[K] };
         "flashcard-deck": Omit<FlashcardDeck, keyof FlashcardDeckAttributes> & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes]?: FlashcardDeck[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `attr:${K}`]?: FlashcardDeckAttributes[K] } & { [K in keyof FlashcardDeck & keyof FlashcardDeckAttributes as `prop:${K}`]?: FlashcardDeck[K] };
+        "graph-input": Omit<GraphInput, keyof GraphInputAttributes> & { [K in keyof GraphInput & keyof GraphInputAttributes]?: GraphInput[K] } & { [K in keyof GraphInput & keyof GraphInputAttributes as `attr:${K}`]?: GraphInputAttributes[K] } & { [K in keyof GraphInput & keyof GraphInputAttributes as `prop:${K}`]?: GraphInput[K] };
+        "look-select": Omit<LookSelect, keyof LookSelectAttributes> & { [K in keyof LookSelect & keyof LookSelectAttributes]?: LookSelect[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `attr:${K}`]?: LookSelectAttributes[K] } & { [K in keyof LookSelect & keyof LookSelectAttributes as `prop:${K}`]?: LookSelect[K] };
+        "math-input": Omit<MathInput, keyof MathInputAttributes> & { [K in keyof MathInput & keyof MathInputAttributes]?: MathInput[K] } & { [K in keyof MathInput & keyof MathInputAttributes as `attr:${K}`]?: MathInputAttributes[K] } & { [K in keyof MathInput & keyof MathInputAttributes as `prop:${K}`]?: MathInput[K] };
+        "page-about": PageAbout;
+        "page-appearance": PageAppearance;
         "page-attempt": Omit<PageAttempt, keyof PageAttemptAttributes> & { [K in keyof PageAttempt & keyof PageAttemptAttributes]?: PageAttempt[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `attr:${K}`]?: PageAttemptAttributes[K] } & { [K in keyof PageAttempt & keyof PageAttemptAttributes as `prop:${K}`]?: PageAttempt[K] };
+        "page-audience": Omit<PageAudience, keyof PageAudienceAttributes> & { [K in keyof PageAudience & keyof PageAudienceAttributes]?: PageAudience[K] } & { [K in keyof PageAudience & keyof PageAudienceAttributes as `attr:${K}`]?: PageAudienceAttributes[K] } & { [K in keyof PageAudience & keyof PageAudienceAttributes as `prop:${K}`]?: PageAudience[K] };
         "page-class": Omit<PageClass, keyof PageClassAttributes> & { [K in keyof PageClass & keyof PageClassAttributes]?: PageClass[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `attr:${K}`]?: PageClassAttributes[K] } & { [K in keyof PageClass & keyof PageClassAttributes as `prop:${K}`]?: PageClass[K] };
         "page-classes": PageClasses;
         "page-connections": PageConnections;
@@ -1246,6 +2034,7 @@ declare namespace LocalJSX {
         "page-grading": PageGrading;
         "page-home": PageHome;
         "page-integrations": PageIntegrations;
+        "page-legal": Omit<PageLegal, keyof PageLegalAttributes> & { [K in keyof PageLegal & keyof PageLegalAttributes]?: PageLegal[K] } & { [K in keyof PageLegal & keyof PageLegalAttributes as `attr:${K}`]?: PageLegalAttributes[K] } & { [K in keyof PageLegal & keyof PageLegalAttributes as `prop:${K}`]?: PageLegal[K] };
         "page-library": Omit<PageLibrary, keyof PageLibraryAttributes> & { [K in keyof PageLibrary & keyof PageLibraryAttributes]?: PageLibrary[K] } & { [K in keyof PageLibrary & keyof PageLibraryAttributes as `attr:${K}`]?: PageLibraryAttributes[K] } & { [K in keyof PageLibrary & keyof PageLibraryAttributes as `prop:${K}`]?: PageLibrary[K] };
         "page-library-index": PageLibraryIndex;
         "page-login": PageLogin;
@@ -1270,10 +2059,13 @@ declare namespace LocalJSX {
         "page-tests": PageTests;
         "page-verify-email": PageVerifyEmail;
         "profile-handle": ProfileHandle;
+        "proof-builder": Omit<ProofBuilder, keyof ProofBuilderAttributes> & { [K in keyof ProofBuilder & keyof ProofBuilderAttributes]?: ProofBuilder[K] } & { [K in keyof ProofBuilder & keyof ProofBuilderAttributes as `attr:${K}`]?: ProofBuilderAttributes[K] } & { [K in keyof ProofBuilder & keyof ProofBuilderAttributes as `prop:${K}`]?: ProofBuilder[K] };
+        "proof-table-input": Omit<ProofTableInput, keyof ProofTableInputAttributes> & { [K in keyof ProofTableInput & keyof ProofTableInputAttributes]?: ProofTableInput[K] } & { [K in keyof ProofTableInput & keyof ProofTableInputAttributes as `attr:${K}`]?: ProofTableInputAttributes[K] } & { [K in keyof ProofTableInput & keyof ProofTableInputAttributes as `prop:${K}`]?: ProofTableInput[K] };
         "read-aloud-button": Omit<ReadAloudButton, keyof ReadAloudButtonAttributes> & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes]?: ReadAloudButton[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `attr:${K}`]?: ReadAloudButtonAttributes[K] } & { [K in keyof ReadAloudButton & keyof ReadAloudButtonAttributes as `prop:${K}`]?: ReadAloudButton[K] };
         "reading-tools": Omit<ReadingTools, keyof ReadingToolsAttributes> & { [K in keyof ReadingTools & keyof ReadingToolsAttributes]?: ReadingTools[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `attr:${K}`]?: ReadingToolsAttributes[K] } & { [K in keyof ReadingTools & keyof ReadingToolsAttributes as `prop:${K}`]?: ReadingTools[K] };
         "rich-text": Omit<RichText, keyof RichTextAttributes> & { [K in keyof RichText & keyof RichTextAttributes]?: RichText[K] } & { [K in keyof RichText & keyof RichTextAttributes as `attr:${K}`]?: RichTextAttributes[K] } & { [K in keyof RichText & keyof RichTextAttributes as `prop:${K}`]?: RichText[K] };
         "test-question-editor": Omit<TestQuestionEditor, keyof TestQuestionEditorAttributes> & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes]?: TestQuestionEditor[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `attr:${K}`]?: TestQuestionEditorAttributes[K] } & { [K in keyof TestQuestionEditor & keyof TestQuestionEditorAttributes as `prop:${K}`]?: TestQuestionEditor[K] };
+        "work-steps": Omit<WorkSteps, keyof WorkStepsAttributes> & { [K in keyof WorkSteps & keyof WorkStepsAttributes]?: WorkSteps[K] } & { [K in keyof WorkSteps & keyof WorkStepsAttributes as `attr:${K}`]?: WorkStepsAttributes[K] } & { [K in keyof WorkSteps & keyof WorkStepsAttributes as `prop:${K}`]?: WorkSteps[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -1297,6 +2089,7 @@ declare module "@stencil/core" {
              */
             "app-layout": LocalJSX.IntrinsicElements["app-layout"] & JSXBase.HTMLAttributes<HTMLAppLayoutElement>;
             "app-root": LocalJSX.IntrinsicElements["app-root"] & JSXBase.HTMLAttributes<HTMLAppRootElement>;
+            "audience-guide": LocalJSX.IntrinsicElements["audience-guide"] & JSXBase.HTMLAttributes<HTMLAudienceGuideElement>;
             /**
              * The discussion under a test, a question, a material or a course. The API
              * decides everything -- who may post, edit, delete, and whose name this
@@ -1311,6 +2104,13 @@ declare module "@stencil/core" {
              */
             "comment-thread": LocalJSX.IntrinsicElements["comment-thread"] & JSXBase.HTMLAttributes<HTMLCommentThreadElement>;
             /**
+             * Every public course on shelves by grade band, each a plain link at its
+             * canonical address: what a newcomer most wants, and the internal links a
+             * search engine follows from the home page. One request for the whole
+             * catalog (GET /api/library/catalog), shared by every shelf on the page.
+             */
+            "course-catalog": LocalJSX.IntrinsicElements["course-catalog"] & JSXBase.HTMLAttributes<HTMLCourseCatalogElement>;
+            /**
              * Plays a parsed `.flashcards.md` deck: one card at a time, front first,
              * flip to the back, step or shuffle.
              * With `known` set (a signed-in learner whose progress is kept), each card
@@ -1319,7 +2119,49 @@ declare module "@stencil/core" {
              * for the page to save. Without it nothing is remembered.
              */
             "flashcard-deck": LocalJSX.IntrinsicElements["flashcard-deck"] & JSXBase.HTMLAttributes<HTMLFlashcardDeckElement>;
+            /**
+             * A coordinate grid or number line drawn as our own SVG. A click or tap on
+             * the drawing plots (snapped to the step) or removes what is there; every
+             * plot can also be made with the form controls under it, so keyboard and
+             * screen-reader users never need the drawing. Emits `graphChange` with
+             * points `[[x, y], ...]` or number-line marks.
+             */
+            "graph-input": LocalJSX.IntrinsicElements["graph-input"] & JSXBase.HTMLAttributes<HTMLGraphInputElement>;
+            /**
+             * A labelled choice of look, grouped by grade band, with "none" first.
+             * Used wherever someone chooses a look for others: a course, a class, a
+             * guardian's student. The chosen look is never forced: a viewer's own wins.
+             */
+            "look-select": LocalJSX.IntrinsicElements["look-select"] & JSXBase.HTMLAttributes<HTMLLookSelectElement>;
+            /**
+             * One math answer: MathLive's `<math-field>`, with its on-screen keyboard
+             * on touch screens, emitting `{ascii, latex}` on every change. `ascii` is
+             * what the server grades (App\Support\Math\MathExpr reads it); `latex` is
+             * what views draw back. Until MathLive loads, or if it cannot, a plain text
+             * box takes the same answer typed as 2(x+3) or sqrt(x).
+             */
+            "math-input": LocalJSX.IntrinsicElements["math-input"] & JSXBase.HTMLAttributes<HTMLMathInputElement>;
+            /**
+             * /about: what the site is, who it is for, where its courses come from and
+             * how it treats data, in plain words; the page search engines and
+             * curious parents read to decide whether to trust the rest. Carries the
+             * AboutPage JSON-LD (page-meta.ts listingJsonLd).
+             */
+            "page-about": LocalJSX.IntrinsicElements["page-about"] & JSXBase.HTMLAttributes<HTMLPageAboutElement>;
+            /**
+             * Anyone picks their own look here. Choosing one repaints the whole page
+             * at once, so the page itself is the preview. A signed-in person's pick is
+             * saved to their account; a guest's stays in this browser.
+             */
+            "page-appearance": LocalJSX.IntrinsicElements["page-appearance"] & JSXBase.HTMLAttributes<HTMLPageAppearanceElement>;
             "page-attempt": LocalJSX.IntrinsicElements["page-attempt"] & JSXBase.HTMLAttributes<HTMLPageAttemptElement>;
+            /**
+             * /for-teachers, /for-students, /for-parents: what the site offers one
+             * audience (audience-guide), every public course by grade, and the way in.
+             * Landing pages for search, and where the home page sends a visitor who
+             * wants more than its summary.
+             */
+            "page-audience": LocalJSX.IntrinsicElements["page-audience"] & JSXBase.HTMLAttributes<HTMLPageAudienceElement>;
             /**
              * /classes/:id, the owner's page for one class: its code, its roster and
              * what is assigned to it. Everyone else gets "not found" (the API's 404).
@@ -1362,6 +2204,12 @@ declare module "@stencil/core" {
             "page-grading": LocalJSX.IntrinsicElements["page-grading"] & JSXBase.HTMLAttributes<HTMLPageGradingElement>;
             "page-home": LocalJSX.IntrinsicElements["page-home"] & JSXBase.HTMLAttributes<HTMLPageHomeElement>;
             "page-integrations": LocalJSX.IntrinsicElements["page-integrations"] & JSXBase.HTMLAttributes<HTMLPageIntegrationsElement>;
+            /**
+             * /privacy and /terms. Every statement here describes what the code does
+             * today (CLAUDE.md: Usage analytics, Roles `screensAge`, Study progress,
+             * Comments). Change the words when the behaviour changes, and the date.
+             */
+            "page-legal": LocalJSX.IntrinsicElements["page-legal"] & JSXBase.HTMLAttributes<HTMLPageLegalElement>;
             "page-library": LocalJSX.IntrinsicElements["page-library"] & JSXBase.HTMLAttributes<HTMLPageLibraryElement>;
             /**
              * /library: an index of the library's shelves, one card each.
@@ -1402,6 +2250,20 @@ declare module "@stencil/core" {
              */
             "profile-handle": LocalJSX.IntrinsicElements["profile-handle"] & JSXBase.HTMLAttributes<HTMLProfileHandleElement>;
             /**
+             * Proof blocks: the student builds a proof from a bank of statements, some
+             * of them distractors. Buttons, not dragging, move every block (add, up,
+             * down, remove), so a keyboard or switch user builds it the same way; a
+             * status line says what each move did. Emits the chosen block indices in
+             * order (authored indices: the bank's shuffle is only presentational).
+             */
+            "proof-builder": LocalJSX.IntrinsicElements["proof-builder"] & JSXBase.HTMLAttributes<HTMLProofBuilderElement>;
+            /**
+             * A two-column proof: rows of a statement and its reason. Reasons can be
+             * picked from the question's reason bank (a datalist, so typing still
+             * works) or written out. Graded by hand.
+             */
+            "proof-table-input": LocalJSX.IntrinsicElements["proof-table-input"] & JSXBase.HTMLAttributes<HTMLProofTableInputElement>;
+            /**
              * A speaker button that reads `text` aloud on the device
              * (services/read-aloud.ts) and turns into "Stop" while it speaks. Draws
              * nothing in a browser that cannot speak. `label` is what a screen reader
@@ -1421,9 +2283,19 @@ declare module "@stencil/core" {
              * Author text -- a prompt, a stimulus, a rationale, a study guide -- in the
              * markdown subset `services/rich-text` understands. Vnodes only; see that
              * file for why there is no sanitizer.
+             * Text with math waits for the MathML converter before its first render
+             * (a page with no math never loads it); a later change that brings math
+             * loads it and redraws.
              */
             "rich-text": LocalJSX.IntrinsicElements["rich-text"] & JSXBase.HTMLAttributes<HTMLRichTextElement>;
             "test-question-editor": LocalJSX.IntrinsicElements["test-question-editor"] & JSXBase.HTMLAttributes<HTMLTestQuestionEditorElement>;
+            /**
+             * A student's written steps for one question, each in a `math-input`. With
+             * `check`, every step is compared with the one before it (never with the
+             * answer, so nothing is given away) and marked equal or not. `readonly`
+             * shows the steps as math, for the review and for grading.
+             */
+            "work-steps": LocalJSX.IntrinsicElements["work-steps"] & JSXBase.HTMLAttributes<HTMLWorkStepsElement>;
         }
     }
 }

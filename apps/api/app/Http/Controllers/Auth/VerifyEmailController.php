@@ -3,26 +3,32 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Support\FrontendRedirect;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 
 class VerifyEmailController extends Controller
 {
     /**
-     * Mark the authenticated user's email address as verified.
+     * Mark the linked user's email address as verified. The route is signed
+     * (the id and hash cannot be changed) and needs no session; the hash must
+     * still match the account's current address, so a link sent before an
+     * address change does nothing.
      */
-    public function __invoke(EmailVerificationRequest $request): RedirectResponse
+    public function __invoke(string $id, string $hash): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect(FrontendRedirect::spaOrigin().'/?verified=1');
+        $user = User::find($id);
+
+        if (! $user || ! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
+            abort(403);
         }
 
-        if ($request->user()->markEmailAsVerified()) {
-            /** @var \Illuminate\Contracts\Auth\MustVerifyEmail $user */
-            $user = $request->user();
+        if (! $user->isActive()) {
+            return redirect(FrontendRedirect::spaOrigin().'/login?error=deactivated');
+        }
 
+        if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
             event(new Verified($user));
         }
 

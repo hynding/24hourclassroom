@@ -69,6 +69,9 @@ export class PageTestEditor {
       ...(q.type === 'multi_select' ? { partial_credit: q.partial_credit } : {}),
       ...(q.type === 'fill_blank' ? { auto_grade: q.auto_grade } : {}),
       explanation: q.explanation ?? null,
+      ...(q.params ? { params: q.params } : {}),
+      ...(q.work ? { work: q.work } : {}),
+      ...(q.rubric?.length ? { rubric: q.rubric } : {}),
     }));
   }
 

@@ -324,4 +324,13 @@ describe('page-course', () => {
     expect(Array.from(empty.root.shadowRoot.querySelectorAll('button')).map((b) => b.textContent)).not.toContain('Download gradebook (CSV)');
     expect(buttons(await mount(course()))).not.toContain('Download gradebook (CSV)');
   });
+
+  it("shows the course's look on its page, and takes it away when the page goes", async () => {
+    const { lookLayers } = require('../../services/theme-store');
+    const page = await mount(course({ look: 'crayon' }));
+    expect(lookLayers().page).toBe('crayon');
+    page.root.remove();
+    await page.waitForChanges();
+    expect(lookLayers().page).toBeNull();
+  });
 });

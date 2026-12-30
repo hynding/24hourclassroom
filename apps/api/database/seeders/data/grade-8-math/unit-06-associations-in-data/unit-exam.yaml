@@ -1,0 +1,483 @@
+unit: 6
+description: |
+  22 questions · about 40 minutes · every standard of Unit 6: reading scatter plots, outliers, clusters and
+  positive, negative, linear and nonlinear associations; judging fitted lines; using a fitted line's
+  equation to read slope and intercept, predict and compare a point with the line; and two-way tables
+  with relative frequencies. Three stimulus sets share a situation across consecutive questions. Multiple
+  choice, select-all, true/false and number answers are graded at once; the fill-in word is matched
+  automatically; the short answer is checked by your teacher against the scoring notes.
+questions:
+  # ---- Stimulus set A: distance to school and travel time (8.SP.A.1)
+  - slug: g8math-u06-check-q01
+    type: multiple_choice
+    topic_code: "8.SP.A.1"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section A"
+    points: 1
+    stimulus: |
+      Use the scatter plot. Each point is one student in a homeroom: the distance from home to school in miles (x) and how long the trip took that morning in minutes (y).
+    figure: figures/u06-commute.svg
+    figure_alt: "A scatter plot. The x-axis, Distance from home to school (miles), runs from 0 to 10. The y-axis, Travel time (minutes), runs from 0 to 45 with grid lines every 5. Fourteen points: (1, 10), (1, 15), (1, 35), (2, 15), (2, 20), (3, 20), (4, 20), (4, 25), (5, 25), (6, 25), (6, 30), (7, 30), (8, 35), (9, 40)."
+    prompt: |
+      What does the point at (8, 35) represent?
+    options:
+      - "A student who lives 35 miles away and took 8 minutes"
+      - "A student who lives 8 miles away and took 35 minutes"
+      - "Eight students who each took 35 minutes to get there"
+      - "The usual trip time for everyone living 8 miles away"
+    option_explanations:
+      - |
+        This switches the coordinates. The x-value, 8, is the distance in miles, and the y-value, 35, is the time in minutes.
+      - |
+        Correct. Each point is one student. This student lives 8 miles from school, and the trip took 35 minutes.
+      - |
+        A point stands for one student, not a count of students. The 8 is that student's distance in miles.
+      - |
+        The point is one real student's trip that morning. Another student 8 miles away could take more or less time.
+    answer: 1
+
+  - slug: g8math-u06-check-q02
+    type: numeric
+    topic_code: "8.SP.A.1"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section A"
+    points: 1
+    stimulus: |
+      Use the scatter plot. Each point is one student in a homeroom: the distance from home to school in miles (x) and how long the trip took that morning in minutes (y).
+    prompt: |
+      How many students live more than 5 miles from school?
+    answer: { value: 5, tolerance: 0 }
+    explanation: |
+      Count the points to the right of 5 on the x-axis: (6, 25), (6, 30), (7, 30), (8, 35) and (9, 40). That is 5 students. The point at exactly 5 miles is not more than 5.
+
+  - slug: g8math-u06-check-q03
+    type: multiple_choice
+    topic_code: "8.SP.A.1"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    stimulus: |
+      Use the scatter plot. Each point is one student in a homeroom: the distance from home to school in miles (x) and how long the trip took that morning in minutes (y).
+    prompt: |
+      Which point is an outlier?
+    options:
+      - "(1, 35)"
+      - "(9, 40)"
+      - "(1, 10)"
+      - "(5, 25)"
+    option_explanations:
+      - |
+        Correct. This student lives only 1 mile away but took 35 minutes, far longer than the other students near 1 mile (10 and 15 minutes).
+      - |
+        (9, 40) is the longest trip, but it is also the farthest distance, so it continues the rising pattern.
+      - |
+        (1, 10) is the shortest trip, and it matches the pattern: a short distance with a short time.
+      - |
+        (5, 25) sits right in the middle of the band of points that rises to the right.
+    answer: 0
+
+  - slug: g8math-u06-check-q04
+    type: multiple_choice
+    topic_code: "8.SP.A.1"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    stimulus: |
+      Use the scatter plot. Each point is one student in a homeroom: the distance from home to school in miles (x) and how long the trip took that morning in minutes (y).
+    prompt: |
+      Leaving out the outlier, which best describes the association between distance and travel time?
+    options:
+      - "Negative: students who live farther tend to arrive sooner."
+      - "No association: distance and time do not go together."
+      - "Positive and nonlinear: the points bend along a curve."
+      - "Positive and roughly linear: farther tends to take longer."
+    option_explanations:
+      - |
+        The points rise to the right, not fall. Students who live farther away tend to take longer, which is positive.
+      - |
+        The points form a clear band rising to the right, so distance does help predict time.
+      - |
+        The points rise by about the same amount for each extra mile, without bending, so they stay close to a straight line.
+      - |
+        Correct. The points rise from lower left to upper right in a fairly straight band, so the association is positive and close to linear.
+    answer: 3
+
+  - slug: g8math-u06-check-q05
+    type: multiple_choice
+    topic_code: "8.SP.A.1"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    figure: figures/u06-puppy.svg
+    figure_alt: "A scatter plot. The x-axis, Age (months), runs from 0 to 12. The y-axis, Weight (pounds), runs from 0 to 60 with grid lines every 5. Twelve points: (1, 12), (2, 22), (3, 30), (4, 36), (5, 42), (6, 45), (7, 49), (8, 51), (9, 53), (10, 54), (11, 55), (12, 56). The points rise steeply at first and then level off along a curve."
+    prompt: |
+      The scatter plot shows a puppy's weight, measured once a month during its first year. Which best describes the association between age and weight?
+    options:
+      - "Negative and linear"
+      - "Positive and linear"
+      - "Positive and nonlinear"
+      - "No association"
+    option_explanations:
+      - |
+        The puppy's weight goes up as it gets older, so the association is positive, not negative.
+      - |
+        The weight goes up, but by 10 pounds in the second month and by only 1 pound near the end, so the points bend instead of following a straight line.
+      - |
+        Correct. Weight increases with age, so it is positive, and the gains shrink from month to month, so the points follow a curve.
+      - |
+        Age clearly helps predict weight here: every month the puppy is heavier than the month before.
+    answer: 2
+
+  # ---- Fitting lines (8.SP.A.2)
+  - slug: g8math-u06-check-q06
+    type: multiple_choice
+    topic_code: "8.SP.A.2"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section A"
+    points: 1
+    prompt: |
+      Four students drew lines on the same scatter plot, which shows a positive linear association. Which description is of a good fitted line?
+    options:
+      - "It passes through the two leftmost points, and every other point is above it."
+      - "It slants up with the trend, with about half the points on each side of it."
+      - "It is a horizontal line drawn through the middle of the whole group of points."
+      - "It zigzags from point to point from left to right so that it touches all of them."
+    option_explanations:
+      - |
+        Touching two points does not make a good fit. With every other point above it, the line predicts values that are too low.
+      - |
+        Correct. A good fitted line follows the direction of the trend, stays close to the points and has about as many points above it as below.
+      - |
+        A horizontal line ignores the upward trend. It would predict the same y-value for every x.
+      - |
+        A fitted line is one straight line that shows the trend. A zigzag through every point is not a line and does not help you predict.
+    answer: 1
+
+  - slug: g8math-u06-check-q07
+    type: true_false
+    topic_code: "8.SP.A.2"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section A"
+    points: 1
+    prompt: |
+      True or false: a good fitted line must pass through at least two of the data points.
+    answer: false
+    explanation: |
+      False. A fitted line only has to follow the trend closely, with points near it on both sides. It may pass through no data points at all.
+
+  - slug: g8math-u06-check-q08
+    type: multi_select
+    topic_code: "8.SP.A.2"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section A"
+    points: 2
+    partial_credit: true
+    prompt: |
+      Theo drew a line on a scatter plot and wants to know whether it fits the data well. Which are signs of a good fit? Select all that apply.
+    options:
+      - "The line passes through the origin, (0, 0)."
+      - "The points are close to the line."
+      - "The line passes through the outlier."
+      - "About as many points are above the line as below it."
+      - "The line slants the same way as the trend in the points."
+    option_explanations:
+      - |
+        Not a sign. Many good fitted lines do not pass through the origin; it depends on the data.
+      - |
+        A sign of a good fit. If the points are close to the line, its predictions are close to the real values.
+      - |
+        Not a sign. An outlier is far from the pattern, so a line pulled through it usually fits the rest of the points worse.
+      - |
+        A sign of a good fit. A line with most points on one side is too high or too low.
+      - |
+        A sign of a good fit. The line should rise if the points rise and fall if they fall.
+    answer: [1, 3, 4]
+
+  # ---- Stimulus set B: used phone prices (8.SP.A.3)
+  - slug: g8math-u06-check-q09
+    type: multiple_choice
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    stimulus: |
+      Use the scatter plot of 12 used phones sold online. Each point shows a phone's age in years (x) and the price it sold for in dollars (y). The fitted line y = −45x + 260 is drawn.
+    figure: figures/u06-phone-price.svg
+    figure_alt: "A scatter plot. The x-axis, Age of phone (years), runs from 0 to 6. The y-axis, Resale price (dollars), runs from 0 to 280 with grid lines every 20. Twelve points: (1, 230), (1, 210), (2, 180), (2, 170), (2, 160), (3, 140), (3, 125), (3, 115), (4, 90), (4, 75), (5, 40), (5, 20). A fitted line labeled y = −45x + 260 runs from (0, 260) down to the x-axis a little before 6 years."
+    prompt: |
+      What does the slope, −45, mean in this situation?
+    options:
+      - "A phone loses all of its value after about 45 months."
+      - "A brand-new phone is predicted to sell for $45."
+      - "Each year older a phone is, it sells for about $45 more than before."
+      - "Each extra year of age goes with about $45 less in price."
+    option_explanations:
+      - |
+        The slope is a rate: dollars per year of age. It does not give a time when the value runs out.
+      - |
+        The price of a phone at age 0 is the y-intercept, $260, not the slope.
+      - |
+        The slope is negative, so the price goes down, not up, as the phones get older.
+      - |
+        Correct. The slope is the change in price for each 1-year increase in age: about $45 less for each extra year.
+    answer: 3
+
+  - slug: g8math-u06-check-q10
+    type: multiple_choice
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    stimulus: |
+      Use the scatter plot of 12 used phones sold online. Each point shows a phone's age in years (x) and the price it sold for in dollars (y). The fitted line y = −45x + 260 is drawn.
+    prompt: |
+      What does the 260 mean in this situation?
+    options:
+      - "The predicted price of a phone that is 0 years old"
+      - "The total number of phones sold online in the data"
+      - "The amount the price drops for each year of age"
+      - "The highest price any phone in the data sold for"
+    option_explanations:
+      - |
+        Correct. The 260 is the y-intercept: the line's predicted price, $260, when x, the age, is 0.
+      - |
+        The plot shows 12 phones. The 260 is a price in dollars, a y-value.
+      - |
+        The drop for each year is the slope, −45, not the intercept.
+      - |
+        The highest price in the data is $230, for a 1-year-old phone. The 260 comes from the line at age 0.
+    answer: 0
+
+  - slug: g8math-u06-check-q11
+    type: numeric
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    stimulus: |
+      Use the scatter plot of 12 used phones sold online. Each point shows a phone's age in years (x) and the price it sold for in dollars (y). The fitted line y = −45x + 260 is drawn.
+    prompt: |
+      Use the equation to predict the price, in dollars, of a phone that is 4 years old.
+    answer: { value: 80, tolerance: 0 }
+    explanation: |
+      Substitute x = 4: y = −45 × 4 + 260 = −180 + 260 = 80. The line predicts $80.
+
+  - slug: g8math-u06-check-q12
+    type: numeric
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    stimulus: |
+      Use the scatter plot of 12 used phones sold online. Each point shows a phone's age in years (x) and the price it sold for in dollars (y). The fitted line y = −45x + 260 is drawn.
+    prompt: |
+      One 3-year-old phone sold for $140. How many dollars more than the line's prediction is that?
+    answer: { value: 15, tolerance: 0 }
+    explanation: |
+      The line predicts y = −45 × 3 + 260 = −135 + 260 = 125 dollars. The phone sold for 140, and 140 − 125 = 15, so it is $15 above the line.
+
+  - slug: g8math-u06-check-q13
+    type: multiple_choice
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    stimulus: |
+      Use the scatter plot of 12 used phones sold online. Each point shows a phone's age in years (x) and the price it sold for in dollars (y). The fitted line y = −45x + 260 is drawn.
+    prompt: |
+      Rosa uses the equation to predict the price of a 7-year-old phone. What does she get, and is it a sensible prediction?
+    options:
+      - "−$55, and it makes sense because prices keep falling."
+      - "$575, and it makes sense because old phones are rare."
+      - "−$55, and it does not make sense: a price cannot be negative."
+      - "$260, and it does not make sense: that is a new phone's price."
+    option_explanations:
+      - |
+        −45 × 7 + 260 = −55 is right, but no one sells a phone for a negative price. The trend cannot keep going past the data.
+      - |
+        This adds 45 × 7 instead of subtracting: the slope is −45, so −315 + 260 = −55.
+      - |
+        Correct. −45 × 7 + 260 = −315 + 260 = −55. The data stop at 5 years, and a negative price is impossible, so the line should not be used this far out.
+      - |
+        $260 is the prediction for age 0. For age 7, substitute x = 7 into the equation.
+    answer: 2
+
+  # ---- Using equations (8.SP.A.3)
+  - slug: g8math-u06-check-q14
+    type: numeric
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    prompt: |
+      A food truck owner fits the line y = 38x + 15 to her data, where x is the number of hours the truck is open and y is the number of meals sold. Use the line to predict the number of meals sold on a day the truck is open for 6 hours.
+    answer: { value: 243, tolerance: 0 }
+    explanation: |
+      Substitute x = 6: y = 38 × 6 + 15 = 228 + 15 = 243 meals.
+
+  - slug: g8math-u06-check-q15
+    type: multiple_choice
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 1
+    prompt: |
+      For the trees in a park, a fitted line relates trunk width x, in inches, to height y, in feet: y = 2.5x + 8. What does the 2.5 tell you?
+    options:
+      - "A tree with a trunk 0 inches wide is predicted to be 2.5 feet tall."
+      - "Each extra inch of trunk width goes with about 2.5 more feet of height."
+      - "Every tree in the park grows exactly 2.5 feet taller each and every year."
+      - "Each extra foot of height goes with about 2.5 more inches of width."
+    option_explanations:
+      - |
+        The height predicted for a width of 0 is the intercept, 8 feet. The 2.5 is the slope.
+      - |
+        Correct. The slope is the change in y (feet of height) for each 1-inch increase in x (trunk width).
+      - |
+        Time is not one of the variables. The line relates width and height, not growth per year.
+      - |
+        This turns the variables around. The slope tells how height (y) changes when width (x) goes up by 1.
+    answer: 1
+
+  # ---- Two-way tables (8.SP.A.4)
+  - slug: g8math-u06-check-q16
+    type: fill_blank
+    topic_code: "8.SP.A.4"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section C"
+    points: 1
+    prompt: |
+      A table that shows counts for two categorical variables at once, with one variable's groups in the rows and the other's in the columns, is called a ____ table.
+    answer: ["two-way", "two way", "2-way", "2 way", "two-way table"]
+    explanation: |
+      A two-way table counts individuals by two categorical variables at once, like grade (rows) and favorite lunch (columns). Each cell counts the individuals in both groups.
+
+  # ---- Stimulus set C: bedtimes and sleep (8.SP.A.4)
+  - slug: g8math-u06-check-q17
+    type: numeric
+    topic_code: "8.SP.A.4"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section C"
+    points: 1
+    stimulus: |
+      A survey asked 200 eighth graders: Do you have a set bedtime on school nights? Do you usually sleep 8 hours or more? The results:
+
+      - Set bedtime, 8 hours or more: 56 students
+      - Set bedtime, less than 8 hours: 24 students
+      - No set bedtime, 8 hours or more: 48 students
+      - No set bedtime, less than 8 hours: 72 students
+    prompt: |
+      What percent of the students with a set bedtime usually sleep 8 hours or more?
+    answer: { value: 70, tolerance: 0 }
+    explanation: |
+      There are 56 + 24 = 80 students with a set bedtime, and 56 of them sleep 8 hours or more. 56 ÷ 80 = 0.7, which is 70%.
+
+  - slug: g8math-u06-check-q18
+    type: numeric
+    topic_code: "8.SP.A.4"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section C"
+    points: 1
+    stimulus: |
+      A survey asked 200 eighth graders: Do you have a set bedtime on school nights? Do you usually sleep 8 hours or more? The results:
+
+      - Set bedtime, 8 hours or more: 56 students
+      - Set bedtime, less than 8 hours: 24 students
+      - No set bedtime, 8 hours or more: 48 students
+      - No set bedtime, less than 8 hours: 72 students
+    prompt: |
+      What percent of the students with no set bedtime usually sleep 8 hours or more?
+    answer: { value: 40, tolerance: 0 }
+    explanation: |
+      There are 48 + 72 = 120 students with no set bedtime, and 48 of them sleep 8 hours or more. 48 ÷ 120 = 0.4, which is 40%.
+
+  - slug: g8math-u06-check-q19
+    type: multiple_choice
+    topic_code: "8.SP.A.4"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section C"
+    points: 1
+    stimulus: |
+      A survey asked 200 eighth graders: Do you have a set bedtime on school nights? Do you usually sleep 8 hours or more? The results:
+
+      - Set bedtime, 8 hours or more: 56 students
+      - Set bedtime, less than 8 hours: 24 students
+      - No set bedtime, 8 hours or more: 48 students
+      - No set bedtime, less than 8 hours: 72 students
+    prompt: |
+      What do the data suggest about having a set bedtime and sleeping 8 hours or more?
+    options:
+      - "No association, because 56 and 48 are close to each other."
+      - "No association, because the two groups are different sizes."
+      - "An association: 70% with a bedtime get 8 hours, but 40% without."
+      - "An association: having no set bedtime makes students sleep more."
+    option_explanations:
+      - |
+        The counts 56 and 48 come from groups of 80 and 120 students, so they cannot be compared directly. As percents they are 70% and 40%.
+      - |
+        Groups of different sizes can still be compared by using percents. Different sizes do not rule out an association.
+      - |
+        Correct. 70% of students with a set bedtime sleep 8 hours or more, but only 40% of those without one do. Very different percents show an association.
+      - |
+        The data point the other way: a smaller share of students with no bedtime sleep 8 hours. Also, an association alone does not prove a cause.
+    answer: 2
+
+  - slug: g8math-u06-check-q20
+    type: multiple_choice
+    topic_code: "8.SP.A.4"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section C"
+    points: 1
+    prompt: |
+      Four surveys asked 7th and 8th graders the same yes-or-no question. In which survey is there no association between grade and answer?
+    options:
+      - "Grade 7: 30 of 60 said yes. Grade 8: 45 of 90 said yes."
+      - "Grade 7: 30 of 60 said yes. Grade 8: 30 of 90 said yes."
+      - "Grade 7: 20 of 80 said yes. Grade 8: 60 of 80 said yes."
+      - "Grade 7: 45 of 60 said yes. Grade 8: 45 of 90 said yes."
+    option_explanations:
+      - |
+        Correct. 30 ÷ 60 = 50% and 45 ÷ 90 = 50%. Both grades say yes at the same rate, so the answer does not depend on grade.
+      - |
+        The counts are equal, but 30 of 60 is 50% and 30 of 90 is only about 33%. The rates differ, so there is an association.
+      - |
+        20 of 80 is 25% and 60 of 80 is 75%. Grade 8 says yes far more often, so there is an association.
+      - |
+        45 of 60 is 75% and 45 of 90 is 50%. Equal counts hide different rates, so there is an association.
+    answer: 0
+
+  - slug: g8math-u06-check-q21
+    type: multi_select
+    topic_code: "8.SP.A.4"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section C"
+    points: 2
+    partial_credit: true
+    prompt: |
+      A survey asked 80 students whether they play video games on most days. In grade 7, 24 of the 40 students said yes. In grade 8, 30 of the 40 students said yes. Which statements are true? Select all that apply.
+    options:
+      - "60% of the 7th graders play on most days."
+      - "Exactly half of all 80 students play on most days."
+      - "75% of the 8th graders play on most days."
+      - "There can be no association, because each grade has 40 students."
+      - "In each grade, more than half of the students play on most days."
+    option_explanations:
+      - |
+        True. 24 of the 40 seventh graders said yes, and 24 ÷ 40 = 0.6, which is 60%.
+      - |
+        False. 24 + 30 = 54 students play on most days, and 54 ÷ 80 = 67.5%, which is more than half.
+      - |
+        True. 30 of the 40 eighth graders said yes, and 30 ÷ 40 = 0.75, which is 75%.
+      - |
+        False. Equal group sizes do not decide anything. Whether there is an association depends on comparing the percents, 60% and 75%.
+      - |
+        True. 60% of 7th graders and 75% of 8th graders play on most days, and both are more than 50%.
+    answer: [0, 2, 4]
+
+  # ---- Short answer: a fitted line in science class (8.SP.A.3)
+  - slug: g8math-u06-check-q22
+    type: short_answer
+    topic_code: "8.SP.A.3"
+    source: "IM 6–8 Math Grade 8, Unit 6, Section B"
+    points: 4
+    prompt: |
+      In science class, students measured their tomato plants once a week. A fitted line for their data is y = 6x + 5, where x is the number of weeks since planting and y is a plant's height in centimeters.
+
+      (a) What does the slope, 6, mean in this situation?
+      (b) What does the 5 mean in this situation?
+      (c) Use the line to predict a plant's height 8 weeks after planting. Show your work.
+      (d) Kwame's plant was 50 centimeters tall at 7 weeks. Is it above or below the line, and by how much?
+    answer: |
+      (a) For each extra week since planting, a plant's height is predicted to increase by about 6 centimeters.
+      (b) At planting time (week 0), the line predicts a height of 5 centimeters, about the size of a young seedling.
+      (c) y = 6 × 8 + 5 = 48 + 5 = 53 centimeters.
+      (d) The line predicts 6 × 7 + 5 = 42 + 5 = 47 centimeters. Kwame's plant is 50, and 50 − 47 = 3, so it is 3 centimeters above the line.
+    explanation: |
+      Four points.
+
+      (a) 1 pt: the slope is the predicted growth per week, about 6 cm each week (both units or the context needed).
+
+      (b) 1 pt: 5 is the predicted height in centimeters at week 0, when the plants were planted.
+
+      (c) 1 pt: 53 centimeters, with the substitution 6 × 8 + 5 shown.
+
+      (d) 1 pt: above the line by 3 centimeters, from the prediction of 47 cm.

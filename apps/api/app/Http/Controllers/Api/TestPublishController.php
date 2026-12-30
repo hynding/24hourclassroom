@@ -25,7 +25,7 @@ class TestPublishController extends Controller
             $test->update(['visibility' => Visibility::Public, 'published_at' => now()]);
         }
 
-        return response()->json(TestPayload::for($test->fresh(), withAnswers: true));
+        return response()->json(TestPayload::for($test->fresh(), withAnswers: true, withParams: true));
     }
 
     public function unpublish(Request $request, Test $test): JsonResponse
@@ -33,6 +33,6 @@ class TestPublishController extends Controller
         TestAccess::assertAuthor($request->user(), $test);
         $test->update(['visibility' => Visibility::Private]);
 
-        return response()->json(TestPayload::for($test->fresh(), withAnswers: true));
+        return response()->json(TestPayload::for($test->fresh(), withAnswers: true, withParams: true));
     }
 }

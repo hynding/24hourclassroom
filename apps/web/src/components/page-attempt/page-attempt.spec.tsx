@@ -81,11 +81,11 @@ describe('page-attempt', () => {
     const checked = boxes.filter((l) => (l.querySelector('input') as HTMLInputElement).checked).map((l) => l.textContent?.trim());
     expect(checked).toEqual(['Ribosome']);
     expect((root.querySelector('input[type="text"]') as HTMLInputElement).value).toBe('energy');
-    expect(root.querySelector('input[type="number"]')).not.toBeNull();
+    expect(root.querySelector('input.numeric-answer')).not.toBeNull();
     // fill_blank: the ____ stays in the prompt and a capped input sits beneath it.
     expect(deepText(root)).toContain('The ____ makes ATP.');
     expect(root.querySelector('input[type="text"][maxlength="100"]')).not.toBeNull();
-    expect(root.querySelectorAll('input[type="text"]')).toHaveLength(2); // short answer + blank
+    expect(root.querySelectorAll('input[type="text"]:not(.numeric-answer)')).toHaveLength(2); // short answer + blank
     expect(root.querySelector('textarea[maxlength="10000"]')).not.toBeNull();
     expect(root.querySelector('textarea').getAttribute('rows')).toBe('8');
     expect(root.textContent).not.toContain('Correct answer');

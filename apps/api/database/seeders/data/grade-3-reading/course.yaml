@@ -1,0 +1,139 @@
+# The Grade 3 Reading course map. Week files live under unit-NN-<slug>/week-NN.yaml.
+# Titles and slugs are composed by Database\Seeders\Curriculum\Course from the
+# numbers here, so nothing in a week file repeats the naming convention.
+title: Grade 3 Reading
+prefix: Grade 3 Reading
+slug: g3read
+# The course's site-wide address, /courses/grade-3-reading (App\Support\Slugs).
+site_slug: grade-3-reading
+description: >
+  A full school year of third-grade reading, one week at a time. Every week
+  has a short guide for students and the grown-ups who help them, a
+  vocabulary and reading-skills flashcard deck, and a quiz built around
+  passages to read: classic public-domain stories, fables and poems (Aesop,
+  the Brothers Grimm, Beatrix Potter, Robert Louis Stevenson, L. Frank Baum
+  and more) and short nonfiction articles written for this course. Each of
+  the eight units (stories and characters; animal nonfiction; fables and
+  folktales; how things change; poems and plays; people who made a
+  difference; chapter books; and reading like a researcher) ends with a
+  summary and a unit check, followed by a year review guide and an
+  end-of-year check. Every passage, question and card can be read aloud on
+  the device. Every test and material is tagged with the Common Core State
+  Standards for Grade 3 it teaches. Original writing around public-domain
+  texts. Free to copy, adapt and share under CC BY 4.0, crediting 24 Hour
+  Classroom.
+teacher: { name: "Grade 3 Reading Teacher", email: g3read@example.com }
+student: { name: "Grade 3 Reading Student", email: g3read-student@example.com }
+# Monday of week 1. Null means no due dates: the whole course is open at once.
+start_date: 2026-08-31
+subject: english-language-arts
+grade_level: grade-3
+# Topic codes are Common Core State Standards for English Language Arts,
+# Grade 3, so the seeder tags every test and material with the codes it
+# teaches (App\Support\Standards).
+topics_are_standards: true
+labels:
+  topics: Standards
+  unit_exam: Check
+  practice_exam: End-of-Year Check
+  prep_guide: Year Review Guide
+  review_section: Year review
+# Elementary reading sizes: short guides, decks and quizzes built on passage
+# sets; one written answer a week for the teacher; pictures only where the
+# skill is reading a picture. `texts` turns on the public-domain checks
+# (Curriculum\ContentLint::texts).
+lint:
+  cards: [12, 20]
+  quiz_items: [10, 14]
+  type_mix: { multiple_choice: 5, fill_blank: 1, true_false: 1, multi_select: 1, short_answer: 1 }
+  spiral_share: 0.2
+  stimulus_set: 3
+  unit_exam_items: [15, 22]
+  unit_exam_needs: [short_answer]
+  unit_exam_stimulus_sets: 2
+  unit_exam_set_size: 3
+  guide_min_words: 400
+  figures_per_test: 0
+  texts: true
+  original_sources: ["written for this course"]
+review:
+  prep_guide_week: 32
+  practice_exam_week: 33
+  prep_guide_description: A look back at the whole year, one unit at a time, with the reading skills and words to know, how the end-of-year check is laid out, and a two-week reading plan for students and families.
+# Every guide and summary must end with all of these (the content lint).
+attribution_markers: ["24 Hour Classroom", "CC BY 4.0"]
+attribution: |
+  Original writing for this course: guides, nonfiction articles, stories,
+  plays, questions and flashcards, © 2026 24 Hour Classroom, licensed under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The stories,
+  fables and poems quoted are in the US public domain (published before
+  1931); each is named, with its year and a link to the full text, in the
+  week that uses it and in ATTRIBUTION.md, and every quotation was checked
+  word for word against that text. Facts in the nonfiction come from U.S.
+  government sources (National Park Service, U.S. Fish and Wildlife Service,
+  NOAA, NASA, USGS, Library of Congress). Standards codes are the Common Core
+  State Standards for English Language Arts (© 2010 National Governors
+  Association Center for Best Practices and Council of Chief State School
+  Officers); their wording here is paraphrased.
+# Eight units alternating stories and nonfiction. Topic codes are CCSS ELA
+# Grade 3 standards with paraphrased titles; a standard recurs in later units.
+units:
+  - number: 1
+    slug: unit-01-stories-and-characters
+    title: Stories and the Characters in Them
+    weeks: [1, 2, 3, 4]
+    topics:
+      "RL.3.1": Ask and answer questions about a story, using details from the text
+      "RL.3.3": Describe characters' traits, feelings and reasons, and how their actions move the story
+      "L.3.4": Work out the meaning of an unknown word from context and word parts
+  - number: 2
+    slug: unit-02-animal-nonfiction
+    title: Animals and Their Homes (Nonfiction)
+    weeks: [5, 6, 7, 8]
+    topics:
+      "RI.3.1": Ask and answer questions about a nonfiction text, using details from the text
+      "RI.3.2": Find the main idea of a nonfiction text and the key details that support it
+      "RI.3.4": Work out the meaning of subject words in a nonfiction text
+      "RI.3.5": Use text features (headings, bold words, captions, glossary, sidebars) to find information
+  - number: 3
+    slug: unit-03-fables-and-folktales
+    title: Fables, Folktales and Why Stories
+    weeks: [9, 10, 11, 12]
+    topics:
+      "RL.3.2": Retell fables and folktales and find their central message, lesson or moral
+      "RL.3.9": Compare and contrast stories with the same or similar characters, or by the same author
+      "L.3.5": Tell literal from nonliteral meanings and the shades of meaning between related words
+  - number: 4
+    slug: unit-04-how-things-change
+    title: How Things Grow and Change (Nonfiction)
+    weeks: [13, 14, 15, 16]
+    topics:
+      "RI.3.3": Explain how events, steps or ideas connect (time order, sequence, cause and effect)
+      "RI.3.7": Use pictures, diagrams and maps together with the words to understand a text
+      "RI.3.8": Explain how sentences and paragraphs connect (comparison, cause and effect, first-second-third)
+  - number: 5
+    slug: unit-05-poems-and-plays
+    title: Poems and Plays
+    weeks: [17, 18, 19, 20]
+    topics:
+      "RL.3.4": Tell literal from nonliteral meanings of words and phrases in a story or poem
+      "RL.3.5": Use the parts of stories, plays and poems (chapter, scene, stanza) and how each builds on the last
+  - number: 6
+    slug: unit-06-people-who-made-a-difference
+    title: People Who Made a Difference (Biography)
+    weeks: [21, 22, 23, 24]
+    topics:
+      "RI.3.6": Tell their own point of view from the author's point of view
+      "RI.3.9": Compare and contrast the most important points and details of two texts on the same topic
+  - number: 7
+    slug: unit-07-chapter-books
+    title: Reading Chapter Books
+    weeks: [25, 26, 27, 28]
+    topics:
+      "RL.3.6": Tell their own point of view from the narrator's or a character's
+  - number: 8
+    slug: unit-08-reading-like-a-researcher
+    title: Reading Like a Researcher
+    weeks: [29, 30, 31]
+    topics:
+      "RF.3.3": Use prefixes, suffixes, syllables and spelling patterns to read longer words

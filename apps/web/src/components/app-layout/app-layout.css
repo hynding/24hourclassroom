@@ -3,6 +3,12 @@
 }
 
 .shell {
+  /* A look's frame and motif (tokens.css: none and the plain surface by
+   * default). The motif is decorative only; text sits on the panel. */
+  background-color: var(--frame-background);
+  background-image: var(--motif);
+  background-size: var(--motif-size);
+  background-position: var(--motif-position);
   min-height: 100vh;
   /* Phones: the small-viewport unit tracks the browser's collapsing toolbar,
    * so the footer is not pushed under it. The vh line above is the fallback. */
@@ -40,17 +46,29 @@ main:focus {
 
 main {
   flex: 1;
-  width: 100%;
   max-width: 64rem;
   /* A grid/flex child's min-width is its content: without this one long
    * unbreakable string (a URL in a material) widens the column past the
    * viewport and the whole page scrolls sideways. */
   min-width: 0;
-  margin: 0 auto;
+  margin: var(--panel-gap) auto;
+  /* The panel a look draws the page on: transparent with no gap, border or
+   * shadow by default, so only the looks that set it change anything. */
+  width: calc(100% - 2 * var(--panel-gap));
+  background: var(--panel-background);
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
   padding: var(--space-4);
   /* Notched phones in landscape: keep the gutter clear of the sensor housing. */
   padding-left: max(var(--space-4), env(safe-area-inset-left));
   padding-right: max(var(--space-4), env(safe-area-inset-right));
+}
+
+/* The footer sits on the frame, outside the panel: give it the panel's
+ * ground so its text never lies over a motif. */
+::slotted([slot='footer']) {
+  background: var(--panel-background);
 }
 
 /* Rail: banner across the top, header a left column spanning the rest.
@@ -82,6 +100,11 @@ main {
 /* Breakpoint literal is duplicated in app-header.css and app-header.tsx
  * (custom properties cannot drive media queries); a spec asserts they match. */
 @media (max-width: 767px) {
+  /* Phones: half a look's gutter, so the panel keeps the width. */
+  main {
+    margin: calc(var(--panel-gap) / 2) auto;
+    width: calc(100% - var(--panel-gap));
+  }
   :host([layout='rail']) .shell {
     display: flex;
     flex-direction: column;
@@ -104,7 +127,15 @@ main {
 :host([bare]) ::slotted([slot='footer']) {
   display: none;
 }
+:host([bare]) .shell {
+  background: none;
+}
 :host([bare]) main {
   max-width: none;
+  margin: 0;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   padding: 0;
 }

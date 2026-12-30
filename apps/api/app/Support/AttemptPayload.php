@@ -6,6 +6,7 @@ use App\Models\Attempt;
 use App\Models\Connection;
 use App\Models\User;
 use App\Services\AttemptGrader;
+use App\Support\Math\Params;
 use Illuminate\Support\Collection;
 
 final class AttemptPayload
@@ -102,8 +103,12 @@ final class AttemptPayload
             // submission (soft-deleted) still renders, with answers revealed.
             $questions = $attempt->answers
                 ->sortBy(fn ($row) => $row->question->position)
-                ->map(function ($row) {
-                    $payload = QuestionPayload::for($row->question, withAnswers: true);
+                ->map(function ($row) use ($attempt) {
+                    // The numbers this student was given: kept at grading,
+                    // else drawn again from the attempt's seed.
+                    $q = $row->question;
+                    $asked = is_array($row->drawn) ? Params::withValues($q, $row->drawn) : Params::instance($q, AttemptGrader::seed($attempt->id, $q->id));
+                    $payload = QuestionPayload::for($asked, withAnswers: true);
 
                     // `awarded`/`max_score` were computed from the frozen
                     // `graded_answer` snapshot, not the live question -- if
@@ -115,11 +120,17 @@ final class AttemptPayload
                     if (is_array($row->graded_answer) && array_key_exists('answer', $row->graded_answer) && array_key_exists('points', $row->graded_answer)) {
                         $payload['answer'] = $row->graded_answer['answer'];
                         $payload['points'] = $row->graded_answer['points'];
+                        if (array_key_exists('rubric', $row->graded_answer)) {
+                            $payload['rubric'] = $row->graded_answer['rubric'];
+                        }
                     }
 
                     return $payload + [
                         'answer_id' => $row->id,
                         'response' => $row->response,
+                        'steps' => $row->work,
+                        'rubric_marks' => $row->rubric_marks,
+                        'gradable_by_hand' => $q->gradableByHand(),
                         'awarded' => $row->awarded,
                         'graded_answer' => $row->graded_answer,
                     ];
@@ -127,8 +138,9 @@ final class AttemptPayload
                 ->values()->all();
         } else {
             $questions = $attempt->test->questions()->get()
-                ->map(fn ($q) => QuestionPayload::for($q, withAnswers: false) + [
+                ->map(fn ($q) => QuestionPayload::for(Params::instance($q, AttemptGrader::seed($attempt->id, $q->id)), withAnswers: false) + [
                     'response' => $rows->get($q->id)?->response,
+                    'steps' => $rows->get($q->id)?->work,
                 ])
                 ->values()->all();
         }

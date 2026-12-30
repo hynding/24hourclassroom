@@ -8,6 +8,7 @@ import { adoptCanonicalPath, navigate } from '../../services/navigate';
 import { recoverFromExpiredSession } from '../../services/session-recovery';
 import { courseItemKind, courseItemTitle, courseSections } from '../../services/course-format';
 import { courseMeta, setPageMeta } from '../../services/page-meta';
+import { setLooks } from '../../services/theme-store';
 import { rememberReturnPath } from '../../services/return-path';
 import { siteStore } from '../../services/site-store';
 import { saveCsv } from '../../services/csv';
@@ -44,9 +45,14 @@ export class PageCourse {
    * element and componentWillLoad does NOT re-run: without this the page
    * would keep showing the course it was mounted with.
    */
+  disconnectedCallback() {
+    setLooks({ page: null });
+  }
+
   @Watch('courseId')
   async onCourseChange() {
     this.course = null;
+    setLooks({ page: null });
     this.notFound = false;
     this.loadError = false;
     this.actionError = '';
@@ -63,6 +69,8 @@ export class PageCourse {
       // Opened by id: show the course's own address (its slug) instead.
       adoptCanonicalPath(this.course.path, `/courses/${this.courseId}`);
       setPageMeta(courseMeta(this.course));
+      // The course's own look on its pages, under any look of the visitor's.
+      setLooks({ page: this.course.look ?? null });
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         this.notFound = true;

@@ -23,6 +23,6 @@ class TestCommentsController extends Controller
 
         $test->update(['comments_enabled' => $data['enabled']]);
 
-        return response()->json(TestPayload::for($test->fresh(), withAnswers: true));
+        return response()->json(TestPayload::for($test->fresh(), withAnswers: true, withParams: true));
     }
 }

@@ -1,12 +1,14 @@
 import { Component, h, Listen, State } from '@stencil/core';
 import { AUTHOR_ROLES, SHARE_RECIPIENT_ROLES, SUPPORTER_ROLES, hasRole } from '@24hc/shared';
-import type { MyAssignment, SiteConfig, User } from '@24hc/shared';
+import type { MyAssignment, SiteConfig, User, VisitorType } from '@24hc/shared';
 import { authStore } from '../../services/auth-store';
 import { navigate } from '../../services/navigate';
 import { siteStore } from '../../services/site-store';
 import { testsStore } from '../../services/tests-store';
 import { formatDueDate } from '../../services/format';
 import { UpNext, upNext } from '../../services/up-next';
+import { LISTINGS } from '../../services/site-pages';
+import { Audience, BANDS, audienceOf, bandOf, countVisitor, setVisitor, storedVisitor, visitorLabel } from '../../services/visitor-store';
 
 /** Rows per list on the home page; the rest wait on /tests. */
 const LIST_LIMIT = 5;
@@ -21,7 +23,19 @@ export class PageHome {
   /** Whose list is loaded, so a re-emitted session does not refetch it. */
   private upNextFor: number | null = null;
 
+  /** The guest's "Who's visiting?" answer (visitor-store), null until given. */
+  @State() visitor: VisitorType | null = null;
+  /** Showing the question again after an answer. */
+  @State() asking = false;
+  /** "Student" was picked; the grade band is next. */
+  @State() askingBand = false;
+
   private unsubscribe: () => void = () => undefined;
+
+  @Listen('visitor:changed', { target: 'window' })
+  onVisitorChanged() {
+    this.visitor = storedVisitor();
+  }
 
   @Listen('site:changed', { target: 'window' })
   onSiteChanged() {
@@ -34,6 +48,7 @@ export class PageHome {
       this.loadUpNext();
     });
     this.user = authStore.currentUser;
+    this.visitor = storedVisitor();
     this.loadUpNext();
   }
 
@@ -69,8 +84,8 @@ export class PageHome {
     this.unsubscribe();
   }
 
-  private link(path: string, text: string) {
-    return <a href={path} onClick={(e) => { e.preventDefault(); navigate(path); }}>{text}</a>;
+  private link(path: string, text: string, cls?: string) {
+    return <a class={cls} href={path} onClick={(e) => { e.preventDefault(); navigate(path); }}>{text}</a>;
   }
 
   /** One list of open assignments, at most LIST_LIMIT long. */
@@ -172,21 +187,153 @@ export class PageHome {
     );
   }
 
+  /** An answer to "Who's visiting?": remembered, counted once, and the page follows it. */
+  private answer(type: VisitorType) {
+    this.askingBand = false;
+    this.asking = false;
+    if (type !== this.visitor) {
+      countVisitor(type);
+    }
+    setVisitor(type);
+  }
+
+  /** A student who said they are in kindergarten to grade 8, most of them under 13. */
+  private underThirteen(): boolean {
+    const band = this.visitor ? bandOf(this.visitor) : null;
+    return band !== null && band !== '9-12';
+  }
+
+  private renderHero() {
+    const open = this.site.registration.open;
+    return (
+      <header class="hero">
+        <p class="kicker">{this.site.identity.name}</p>
+        <h1>{LISTINGS['/'][0]}</h1>
+        <p class="tagline">{this.site.identity.tagline ?? LISTINGS['/'][1]}</p>
+        <p class="actions">
+          {this.link('/library/courses', 'Browse free courses', 'btn-primary')}
+          {/* Student accounts are for 13 and over: a K-8 student is not asked to sign up. */}
+          {!this.underThirteen() && [
+            open ? this.link('/register', 'Create a free account', 'btn') : this.link('/login', 'Sign in', 'btn'),
+            open && this.link('/login', 'Sign in', 'btn'),
+          ]}
+        </p>
+      </header>
+    );
+  }
+
   /**
-   * A visitor's first screen. On a phone the menu is behind a button, so
-   * the page itself has to say where to go: the two public directories and,
-   * while registration is open, the way in.
+   * "Who's visiting?": a role and, for a student, a grade band; nothing
+   * else, so nothing that identifies a child. Once answered it folds to one
+   * line with a way to change it.
+   */
+  private renderPicker() {
+    const type = this.visitor;
+    if (type && !this.asking) {
+      return (
+        <section class="who answered" aria-label="Who's visiting">
+          <p>
+            Showing the site for: <strong>{visitorLabel(type)}</strong>.{' '}
+            <button type="button" class="link" onClick={() => { this.asking = true; }}>Change</button>
+          </p>
+        </section>
+      );
+    }
+    const pressed = (t: VisitorType) => (type === t ? 'true' : 'false');
+    return (
+      <section class="who" aria-labelledby="who-heading">
+        <h2 id="who-heading">Who's visiting?</h2>
+        <p class="hint">Pick one and the site shows you where to start. Your answer stays in this browser.</p>
+        <div class="choices" role="group" aria-label="I am a">
+          <button type="button" aria-pressed={pressed('teacher')} onClick={() => this.answer('teacher')}>Teacher or tutor</button>
+          <button type="button" aria-pressed={type?.startsWith('student-') || this.askingBand ? 'true' : 'false'} onClick={() => { this.askingBand = true; }}>Student</button>
+          <button type="button" aria-pressed={pressed('parent')} onClick={() => this.answer('parent')}>Parent or guardian</button>
+          <button type="button" aria-pressed={pressed('browsing')} onClick={() => this.answer('browsing')}>Just looking</button>
+        </div>
+        {this.askingBand && (
+          <div class="choices bands" role="group" aria-label="What grade are you in?">
+            <p class="question">What grade are you in?</p>
+            {BANDS.map((b) => (
+              <button type="button" aria-pressed={pressed(`student-${b.value}` as VisitorType)} onClick={() => this.answer(`student-${b.value}` as VisitorType)}>{b.label}</button>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  private renderFaq() {
+    return (
+      <section class="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Questions</h2>
+        <h3>Is it really free?</h3>
+        <p>Yes. Every course, practice test and study material here is free to use, and so are accounts.</p>
+        <h3>Do students need an account?</h3>
+        <p>No. Anyone can open a public course and practise, with answers and explanations. Students 13 and over can make an account to save their progress and join a class.</p>
+        <h3>Can I use these courses with my class?</h3>
+        <p>Yes. Teachers copy a course into their own account, change what they like and assign it. The site's courses are shared under CC BY 4.0, so you may also print, adapt and share them with credit.</p>
+        <h3>What grades are covered?</h3>
+        <p>Courses run from kindergarten math to AP, and teachers add their own tests and materials in every subject. {this.link('/library/courses', 'See every course')}.</p>
+        <h3>How is children's privacy protected?</h3>
+        <p>Visits are counted without cookies, nothing is sold, and children under 13 use the site without an account. {this.link('/privacy', 'Read the privacy policy')}.</p>
+      </section>
+    );
+  }
+
+  /** The three audiences, for a visitor who has not said which they are. */
+  private renderAudiences() {
+    return (
+      <section aria-labelledby="for-heading">
+        <h2 id="for-heading">Made for the whole classroom</h2>
+        <ul class="cards">
+          {this.card('/for-teachers', 'For teachers', 'Copy a full-year course, assign it to a class and let it grade itself.')}
+          {this.card('/for-students', 'For students', 'Practise with quizzes, flashcards and study guides, with answers and explanations.')}
+          {this.card('/for-parents', 'For parents', 'Find practice for your child\'s grade and follow their progress.')}
+        </ul>
+      </section>
+    );
+  }
+
+  /**
+   * A visitor's first screen: what the site is (for them and for search),
+   * "Who's visiting?", then a page arranged for the answer. A teacher or
+   * parent gets their guide before every course; a student gets their own
+   * grade's courses first, in their band's look (app-root's visitor layer),
+   * with fewer words for young readers; anyone else gets the overview.
    */
   private renderGuest() {
+    const type = this.visitor;
+    const audience = type ? audienceOf(type) : null;
+    const band = type ? bandOf(type) : null;
+    const young = band === 'k-2' || band === '3-5';
+    const more: Record<Audience, string> = { teacher: '/for-teachers', student: '/for-students', parent: '/for-parents' };
     return (
-      <ul class="cards" aria-label="Get started">
-        {this.card('/library', 'Browse the library', 'Public practice tests, study materials and courses, no account needed.')}
-        {this.card('/teachers', 'Find a teacher', 'Teachers by subject and grade level.')}
-        {this.site.registration.open
-          ? this.card('/register', 'Create an account', 'Teachers share lessons and assign tests; students take them.', true)
-          : this.card('/login', 'Sign in', 'Pick up where you left off.', true)}
-        {this.site.registration.open && this.card('/login', 'Sign in', 'Already have an account?')}
-      </ul>
+      <div class={{ guest: true, young }}>
+        {this.renderHero()}
+        {this.renderPicker()}
+        {band && (
+          <section aria-labelledby="mine-heading">
+            <h2 id="mine-heading">{young ? 'Your courses' : `Courses for ${BANDS.find((b) => b.value === band)!.label.toLowerCase()}`}</h2>
+            <course-catalog shelf={band} level={3} young={young}></course-catalog>
+            <p class="more">{this.link('/library/courses', 'See courses for other grades')}</p>
+          </section>
+        )}
+        {audience && (
+          <section aria-labelledby="guide-heading">
+            <h2 id="guide-heading">{audience === 'student' ? 'How it works' : audience === 'teacher' ? 'For teachers' : 'For parents and guardians'}</h2>
+            <audience-guide audience={audience} band={band ?? undefined} level={3} brief={true}></audience-guide>
+            {!young && <p>{this.link(more[audience], audience === 'student' ? 'More for students' : audience === 'teacher' ? 'More for teachers' : 'More for parents')}</p>}
+          </section>
+        )}
+        {!audience && this.renderAudiences()}
+        {!band && (
+          <section aria-labelledby="courses-heading">
+            <h2 id="courses-heading">Free courses by grade</h2>
+            <course-catalog level={3}></course-catalog>
+          </section>
+        )}
+        {!young && this.renderFaq()}
+      </div>
     );
   }
 
@@ -205,13 +352,16 @@ export class PageHome {
   }
 
   render() {
+    if (!this.user) {
+      return this.renderGuest();
+    }
     const { name, tagline } = this.site.identity;
     return (
       <section>
         <h1>{name}</h1>
         {tagline && <p class="tagline">{tagline}</p>}
-        {this.user && this.renderUpNext()}
-        {this.user ? this.renderMember() : this.renderGuest()}
+        {this.renderUpNext()}
+        {this.renderMember()}
       </section>
     );
   }

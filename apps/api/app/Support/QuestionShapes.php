@@ -152,6 +152,79 @@ final class QuestionShapes
                 ],
                 'invalid_reason' => 'Two points is below the four-point minimum for a long answer.',
             ],
+            QuestionType::Expression->value => [
+                'options' => 'None: omit the key entirely.',
+                'answer' => 'An object {kind, value}: kind is expression, equation, point or list; value is the answer in plain math (2x + 6, y = 2x + 1, (2, -5), x = 2 or x = -3, none). Optional: vars (letters, not e), domain [low, high] for the test points (default [-10, 10]), form (exact, factored, expanded or lowest_terms; expression only), tolerance (a number >= 0).',
+                'extras' => 'Graded automatically: any equivalent form is right (2(x + 3) for 2x + 6), checked by evaluating both at random points in the domain. Write math in the prompt as \\(x^2\\). points is an integer 1-100 (default 1).',
+                'valid' => [
+                    'type' => 'expression',
+                    'prompt' => 'Factor \\(x^2 - 9\\).',
+                    'answer' => ['kind' => 'expression', 'value' => '(x - 3)(x + 3)', 'form' => 'factored'],
+                    'explanation' => 'A difference of squares: a squared minus b squared is (a - b)(a + b).',
+                ],
+                'invalid' => [
+                    'type' => 'expression',
+                    'prompt' => 'Simplify \\(\\sqrt{x - 20}\\).',
+                    'answer' => ['kind' => 'expression', 'value' => 'sqrt(x - 20)'],
+                ],
+                'invalid_reason' => 'The answer is undefined at most test points in the default domain; it needs a domain such as [20, 30].',
+            ],
+            QuestionType::ProofOrder->value => [
+                'options' => 'Required: 2 to 20 proof blocks, each a statement with its reason; blocks left out of the answer are distractors.',
+                'answer' => 'A list of {block, after}: every block that belongs in the proof (its 0-based option index) with the blocks that must come before it. Any order that respects every after is right.',
+                'extras' => 'partial_credit may be true: each mistake (a distractor used, a block missing, a block before one it needs) costs an equal share. option_explanations as for multiple_choice.',
+                'valid' => [
+                    'type' => 'proof_order',
+                    'prompt' => 'Given AB = CD, prove AC = BD for points A, B, C, D in that order on a line.',
+                    'options' => ['AB = CD (given)', 'BC = BC (reflexive property)', 'AB + BC = CD + BC (addition property)', 'AC = BD (segment addition)', 'AB = BC (definition of midpoint)'],
+                    'answer' => [['block' => 0, 'after' => []], ['block' => 1, 'after' => []], ['block' => 2, 'after' => [0, 1]], ['block' => 3, 'after' => [2]]],
+                    'partial_credit' => true,
+                ],
+                'invalid' => [
+                    'type' => 'proof_order',
+                    'prompt' => 'Order the proof.',
+                    'options' => ['First', 'Second'],
+                    'answer' => [['block' => 0, 'after' => [1]], ['block' => 1, 'after' => [0]]],
+                ],
+                'invalid_reason' => 'The order rules form a circle, so no order can meet them.',
+            ],
+            QuestionType::ProofTable->value => [
+                'options' => 'Required: a reason bank of 2 to 20 reasons students may pick from (they may also write their own).',
+                'answer' => 'The model proof, a list of 1 to 20 {statement, reason} rows, shown to the grader.',
+                'extras' => 'Graded by hand; add a rubric to share out the points. points is an integer 1-100 (default 1).',
+                'valid' => [
+                    'type' => 'proof_table',
+                    'prompt' => 'Given M is the midpoint of AB, prove AM = MB.',
+                    'options' => ['Given', 'Definition of midpoint', 'Reflexive property'],
+                    'answer' => [['statement' => 'M is the midpoint of AB', 'reason' => 'Given'], ['statement' => 'AM = MB', 'reason' => 'Definition of midpoint']],
+                    'points' => 2,
+                ],
+                'invalid' => [
+                    'type' => 'proof_table',
+                    'prompt' => 'Prove it.',
+                    'options' => ['Given', 'Definition of midpoint'],
+                    'answer' => [['statement' => 'AM = MB']],
+                ],
+                'invalid_reason' => 'A model proof row needs a reason as well as a statement.',
+            ],
+            QuestionType::Graph->value => [
+                'options' => 'Omit.',
+                'answer' => 'The plot a right answer makes. points: a list of 1 to 10 [x, y]; line: two different points on it [[x, y], [x, y]] (any two points on that line are right); number_line: 1 to 5 marks {from, to, from_closed, to_closed}, with null for an end that runs off the line and from = to (both closed) for a single point.',
+                'extras' => 'Required graph: {kind: points|line|number_line, x: [min, max], y: [min, max] (points and line only), step (default 1)}; every value is a multiple of step inside the window, at most 40 steps per axis.',
+                'valid' => [
+                    'type' => 'graph',
+                    'prompt' => 'Graph \\(x \\ge 2\\) on the number line.',
+                    'graph' => ['kind' => 'number_line', 'x' => [-5, 5], 'step' => 1],
+                    'answer' => [['from' => 2, 'to' => null, 'from_closed' => true, 'to_closed' => false]],
+                ],
+                'invalid' => [
+                    'type' => 'graph',
+                    'prompt' => 'Graph the line \\(y = 2x + 1\\).',
+                    'graph' => ['kind' => 'line', 'x' => [-5, 5], 'y' => [-5, 5]],
+                    'answer' => [[0, 1], [0, 1]],
+                ],
+                'invalid_reason' => 'A line needs two different points.',
+            ],
         ];
     }
 

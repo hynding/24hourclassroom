@@ -32,15 +32,45 @@ describe('page-meta', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('resets a public route to the site name, the tagline and a canonical URL', () => {
+  it('resets a listing to its own title, description and a canonical URL', () => {
     goTo('/library/courses');
     resetPageMeta('/library/courses');
 
     expect(document.title).toBe('Free courses · Night School');
-    expect(content('meta[name="description"]')).toBe('Lessons after dark');
+    expect(content('meta[name="description"]')).toBe('Free full-year courses from kindergarten math to AP Calculus, each with weekly guides, flashcards, quizzes and unit exams.');
     expect(head().querySelectorAll('meta[name="description"]').length).toBe(1);
     expect(head().querySelector('link[rel="canonical"]').getAttribute('href')).toBe(`${window.location.origin}/library/courses`);
     expect(head().querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it('falls back to the tagline where a page has no description of its own', () => {
+    goTo('/appearance');
+    resetPageMeta('/appearance');
+
+    expect(document.title).toBe('Appearance · Night School');
+    expect(content('meta[name="description"]')).toBe('Lessons after dark');
+  });
+
+  it('describes the home page and the site with WebSite and Organization JSON-LD', () => {
+    goTo('/');
+    resetPageMeta('/');
+
+    expect(document.title).toBe('Free K–12 courses, practice tests and study materials · Night School');
+    const ld = jsonLd();
+    expect(ld['@graph'].map((n: any) => n['@type'])).toEqual(['WebSite', 'Organization']);
+    expect(ld['@graph'][0].name).toBe('Night School');
+    expect(ld['@graph'][1].email).toBeUndefined();
+  });
+
+  it('names the site in About and its JSON-LD, with the contact address when set', () => {
+    jest.spyOn(siteStore, 'config', 'get').mockReturnValue({ identity: { name: 'Night School', tagline: null }, contact: { email: 'hi@example.org' } } as any);
+    goTo('/about');
+    resetPageMeta('/about');
+
+    expect(content('meta[name="description"]')).toContain('What Night School is');
+    expect(jsonLd()).toMatchObject({ '@type': 'AboutPage', name: 'About Night School', mainEntity: { email: 'hi@example.org' } });
+    expect(isIndexable('/about')).toBe(true);
+    expect(isIndexable('/privacy')).toBe(true);
   });
 
   it('marks account and form pages noindex, with no canonical', () => {

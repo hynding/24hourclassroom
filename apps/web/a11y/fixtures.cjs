@@ -5,11 +5,18 @@ const student = { id: 9, name: 'Ada', email: 'ada@example.com', email_verified_a
 const day = (o) => { const d = new Date(); d.setDate(d.getDate() + o); return d.toISOString().slice(0, 10) + 'T00:00:00.000000Z'; };
 const test = {
   id: 9, title: 'AP Biology · Week 01 · Quiz · Water', description: 'Five questions on water.', subject: 'science', grade_level: '9-12', visibility: 'public',
-  published_at: '2026-09-01', comments_enabled: true, copied_from_id: null, question_count: 3, author, created_at: '', updated_at: '',
+  published_at: '2026-09-01', comments_enabled: true, copied_from_id: null, question_count: 10, author, created_at: '', updated_at: '',
   questions: [
     { id: 10, position: 0, type: 'multiple_choice', prompt: 'Which organelle makes ATP?', stimulus: null, options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Golgi'], points: 2, partial_credit: false, auto_grade: true, answer: 1, explanation: 'Makes ATP.', option_explanations: ['Holds DNA.', 'Right.', 'Makes protein.', 'Packages.'] },
     { id: 11, position: 1, type: 'true_false', prompt: 'Cells divide.', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, answer: true, explanation: null },
-    { id: 12, position: 2, type: 'short_answer', prompt: 'Why is water polar?', stimulus: null, options: null, points: 3, partial_credit: false, auto_grade: true, answer: 'Electronegativity.', explanation: null },
+    { id: 13, position: 3, type: 'multiple_choice', prompt: 'Which is equal to \\(\\frac{x^2 - 9}{x + 3}\\) when \\(x \\ne -3\\)?', stimulus: null, options: ['\\(x - 3\\)', '\\(x + 3\\)', '\\(\\sqrt{x^2 - 9}\\)', '\\(x^2 - 3\\)'], points: 1, partial_credit: false, auto_grade: true, answer: 0, explanation: 'Factor the top: \\[x^2 - 9 = (x - 3)(x + 3)\\]', option_explanations: ['Right.', 'Sign.', 'No root.', 'Wrong.'] },
+    { id: 14, position: 4, type: 'expression', prompt: 'Factor \\(x^2 - 9\\).', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, answer: { kind: 'expression', value: '(x-3)(x+3)', latex: '(x-3)(x+3)', form: 'factored' }, explanation: 'A difference of squares.', work: { required: false, check: true } },
+    { id: 15, position: 5, type: 'numeric', prompt: 'What is half of 3? A fraction is fine.', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, answer: { value: 1.5, tolerance: 0 }, explanation: null },
+    { id: 16, position: 6, type: 'proof_order', prompt: 'Put the proof that \\(\\angle 1 = \\angle 3\\) in order.', stimulus: null, options: ['\\(\\angle 1\\) and \\(\\angle 2\\) are a linear pair (given)', '\\(\\angle 1 + \\angle 2 = 180^\\circ\\) (linear pairs are supplementary)', '\\(\\angle 2 + \\angle 3 = 180^\\circ\\) (linear pairs are supplementary)', '\\(\\angle 1 = \\angle 3\\) (subtraction)', '\\(\\angle 1 = \\angle 2\\) (vertical angles)'], points: 4, partial_credit: true, auto_grade: true, answer: [{ block: 0, after: [] }, { block: 1, after: [0] }, { block: 2, after: [0] }, { block: 3, after: [1, 2] }], explanation: null },
+    { id: 17, position: 7, type: 'proof_table', prompt: 'M is the midpoint of AB. Prove AM = MB.', stimulus: null, options: ['Given', 'Definition of midpoint'], points: 2, partial_credit: false, auto_grade: true, answer: [{ statement: 'M is the midpoint of AB', reason: 'Given' }, { statement: 'AM = MB', reason: 'Definition of midpoint' }], explanation: null },
+    { id: 18, position: 8, type: 'graph', prompt: 'Graph the line \\(y = 2x + 1\\).', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, graph: { kind: 'line', x: [-5, 5], y: [-5, 5], step: 1 }, answer: [[0, 1], [1, 3]], explanation: null },
+    { id: 19, position: 9, type: 'graph', prompt: 'Graph \\(x \\ge 2\\).', stimulus: null, options: null, points: 1, partial_credit: false, auto_grade: true, graph: { kind: 'number_line', x: [-5, 5], step: 1 }, answer: [{ from: 2, to: null, from_closed: true, to_closed: false }], explanation: null },
+    { id: 12, position: 2, type: 'short_answer', prompt: 'Why is water polar?', stimulus: null, options: null, points: 3, partial_credit: false, auto_grade: true, answer: 'Electronegativity.', explanation: null, rubric: [{ text: 'Names electronegativity', points: 2 }, { text: 'Says oxygen pulls electrons', points: 1 }] },
   ],
 };
 const material = { id: 1, title: 'AP Biology · Week 01 · Study Guide', subject: 'science', grade_level: '9-12', visibility: 'public', published_at: '2026-09-01', original_name: 'guide.md', mime_type: 'text/plain', size_bytes: 900, author };
@@ -33,7 +40,7 @@ exports.respond = (route, who, theme) => {
   const p = u.pathname;
   const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   if (p === '/sanctum/csrf-cookie') return route.fulfill({ status: 204 });
-  if (p === '/api/site') return json({ theme: { layout: theme.layout, palette: theme.palette, typeset: 'editorial' }, identity: { name: '24 Hour Classroom', tagline: 'Free courses and practice tests.' }, registration: { open: true, message: null }, banner: { enabled: false, text: null } });
+  if (p === '/api/site') return json({ theme: { layout: theme.layout, palette: theme.palette, typeset: theme.typeset || 'editorial' }, identity: { name: '24 Hour Classroom', tagline: 'Free courses and practice tests.' }, registration: { open: true, message: null }, banner: { enabled: false, text: null }, contact: { email: 'hello@example.org' } });
   if (p === '/api/user') return who === 'guest' ? json({ message: 'Unauthenticated.' }, 401) : json(who === 'teacher' ? { ...student, id: 1, name: 'Ms K', role: 'teacher' } : student);
   if (p === '/api/tests/9') return json({ ...test, is_author: who === 'teacher', assignment: null, open_attempt_id: null, questions: test.questions.map(({ answer, explanation, option_explanations, ...q }) => who === 'teacher' ? { ...q, answer, explanation, option_explanations } : q) });
   if (p === '/api/tests' && who === 'teacher') return json(paged([{ ...test, questions: undefined, assignment_count: 2 }]));
@@ -71,6 +78,11 @@ exports.respond = (route, who, theme) => {
   if (p === '/api/integrations') return json({ mcp_tokens: [{ id: 1, name: 'Claude Code', last_used_at: null, created_at: day(-3) }], anthropic: { configured: false, hint: null, verified_at: null } });
   if (p.startsWith('/api/library/materials') || p === '/api/materials/shared') return json(paged([material]));
   if (p === '/api/profile') return json({ id: 9, name: 'Ada', email: 'ada@example.com', role: who === 'teacher' ? 'teacher' : 'student', avatar_url: null, profile: { bio: null, school: null, specialties: null, subjects: [], grade_levels: [] } });
+  if (p === '/api/library/catalog') return json({ data: [
+    { id: 3, title: 'AP Biology', subject: 'science', grade_level: '9-12', path: '/courses/3', test_count: 38, material_count: 35 },
+    { id: 5, title: 'Kindergarten Math', subject: 'math', grade_level: 'kindergarten', path: '/courses/kindergarten-math', test_count: 40, material_count: 33 },
+    { id: 6, title: 'Grade 4 Reading', subject: 'english-language-arts', grade_level: 'grade-4', path: '/courses/6', test_count: 40, material_count: 33 },
+  ] });
   if (p.startsWith('/api/library/courses')) return json(paged([{ id: 3, title: 'AP Biology', subject: 'science', grade_level: '9-12', visibility: 'public', published_at: '2026-09-01', test_count: 38, material_count: 35, author }]));
   if (p.startsWith('/api/library')) return json(paged([{ ...test, questions: undefined }]));
   if (p.startsWith('/api/teachers')) return json(paged([{ id: 1, name: 'Ms K', role: 'teacher', avatar_url: null, profile: { bio: 'Biology teacher.', school: 'Lincoln High', specialties: null, subjects: ['science'], grade_levels: ['9-12'] }, follower_count: 3 }]));

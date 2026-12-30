@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
-import { PALETTES, TYPESETS } from '@24hc/shared';
+import { LOOK_BANDS, LOOKS, PALETTES, TYPESETS } from '@24hc/shared';
 import { COLOR_TOKENS, FONT_TOKENS } from './token-names';
 
 const G = (rel: string) => join(__dirname, rel);
@@ -144,6 +144,39 @@ describe('palette files', () => {
         // runtime, silently rendering as Noon.
         expect(firstSelector(read(G(`palettes/${option.value}.css`)))).toBe(`:root[data-palette='${option.value}']`);
       });
+    });
+  }
+});
+
+describe('looks', () => {
+  it('names every palette exactly once, in a known band, with a known typeset', () => {
+    expect(LOOKS.map((l) => l.value).sort()).toEqual(PALETTES.map((p) => p.value).sort());
+    for (const look of LOOKS) {
+      expect(LOOK_BANDS.map((b) => b.value)).toContain(look.band);
+      expect(TYPESETS.map((t) => t.value)).toContain(look.typeset);
+      expect(look.label).toBe(PALETTES.find((p) => p.value === look.value)!.label);
+    }
+  });
+
+  it('offers at least two looks in every grade band, one light and one dark below high school', () => {
+    for (const band of LOOK_BANDS) {
+      const looks = LOOKS.filter((l) => l.band === band.value);
+      expect(looks.length).toBeGreaterThanOrEqual(2);
+      const schemes = looks.map((l) => PALETTES.find((p) => p.value === l.value)!.scheme);
+      if (band.value !== '3-5') expect(new Set(schemes)).toEqual(new Set(['light', 'dark']));
+    }
+  });
+
+  for (const option of PALETTES) {
+    it(`${option.value}: a motif is drawn only behind a solid panel`, () => {
+      const v = paletteValues(option.value);
+      // The pattern must never sit behind text, where it would undo the
+      // contrast checked above: a look with a motif puts the page on the
+      // plain surface.
+      if (v['--motif'] !== 'none') {
+        expect(v['--panel-background']).toBe('var(--color-surface)');
+        expect(v['--panel-gap']).not.toMatch(/^0(rem)?$/);
+      }
     });
   }
 });

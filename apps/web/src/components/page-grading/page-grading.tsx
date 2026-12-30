@@ -63,11 +63,11 @@ export class PageGrading {
     }
   }
 
-  async grade(attemptId: number, answerId: number, awarded: number) {
+  async grade(attemptId: number, answerId: number, awarded: number | null, rubricMarks?: number[]) {
     this.busy = true;
     this.error = '';
     try {
-      const attempt = await testsStore.gradeAnswer(attemptId, answerId, awarded);
+      const attempt = await testsStore.gradeAnswer(attemptId, answerId, awarded, rubricMarks);
       this.opened = { ...this.opened, [attemptId]: attempt };
       // The row keeps its place until the page is reloaded, so a grader can
       // check their work; its count updates from the fresh attempt.

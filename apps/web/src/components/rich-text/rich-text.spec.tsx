@@ -1,5 +1,6 @@
 import { newSpecPage } from '@stencil/core/testing';
 import { RichText } from './rich-text';
+import { unwrapLines } from '../../services/rich-text';
 
 async function mount(text: string, blocks = false) {
   const page = await newSpecPage({ components: [RichText], template: () => <rich-text text={text} blocks={blocks}></rich-text> });
@@ -85,5 +86,40 @@ describe('rich-text', () => {
   it('renders nothing for empty text', async () => {
     const el = await mount('');
     expect(el.children.length).toBe(0);
+  });
+
+  it('draws \\( \\) math as MathML once the converter has loaded, and leaves marks inside it alone', async () => {
+    const el = await mount('Solve \\(a*b*c = x^2\\) for **x**.');
+    const math = el.querySelector('.math math');
+    expect(math).not.toBeNull();
+    expect(math.namespaceURI).toBe('http://www.w3.org/1998/Math/MathML');
+    expect(el.querySelector('em')).toBeNull();
+    expect(el.querySelector('strong').textContent).toBe('x');
+  });
+
+  it('keeps a multi-line \\[ \\] formula whole and never reads dollars as math', async () => {
+    const el = await mount('Costs $3 and $4.\n\\[\nx = \\frac{1}{2}\n\\]');
+    expect(el.querySelectorAll('.math-display').length).toBe(1);
+    expect(el.querySelector('mfrac')).not.toBeNull();
+    expect(el.textContent).toContain('Costs $3 and $4.');
+  });
+
+  it('inline mode draws only math, in a span, with no marks', async () => {
+    const page = await newSpecPage({ components: [RichText], template: () => <rich-text inline text={'\\(2*3\\) or 2*3*4'}></rich-text> });
+    const root = page.root.shadowRoot;
+    expect(root.querySelector('.rich')).toBeNull();
+    expect(root.querySelector('.math math')).not.toBeNull();
+    expect(root.textContent).toContain('or 2*3*4');
+    expect(root.querySelector('em')).toBeNull();
+  });
+});
+
+describe('unwrapLines', () => {
+  it('flows a hard-wrapped description into paragraphs, keeping blank lines, lists and fences', () => {
+    expect(unwrapLines('CED topics 1.1\n\n22 questions · about 25 minutes · recall and\nfirst applications of water.\nGraded at once.')).toBe(
+      'CED topics 1.1\n\n22 questions · about 25 minutes · recall and first applications of water. Graded at once.',
+    );
+    expect(unwrapLines('Parts:\n- one\n- two\n# Head\nafter')).toBe('Parts:\n- one\n- two\n# Head\nafter');
+    expect(unwrapLines('```\na\nb\n```\nx\ny')).toBe('```\na\nb\n```\nx y');
   });
 });

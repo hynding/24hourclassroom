@@ -66,7 +66,7 @@ describe('page-course-editor', () => {
     createCourse.mockResolvedValue({ id: 4 });
     await cmp.save();
     expect(createCourse).toHaveBeenCalledWith({
-      title: 'Biology', description: null, subject: 'science', grade_level: '9-12', comment_reactions: false,
+      title: 'Biology', description: null, subject: 'science', grade_level: '9-12', comment_reactions: false, look: null,
       items: [{ kind: 'material', id: 7, section: 'Unit 1' }, { kind: 'test', id: 5, section: 'Unit 1' }],
     });
     expect(navigate).toHaveBeenCalledWith('/courses/4');

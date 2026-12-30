@@ -1,5 +1,6 @@
 import { FunctionalComponent, h } from '@stencil/core';
-import type { Question } from '@24hc/shared';
+import { mathLabel, textWithMath } from './rich-text';
+import type { GraphPoint, MathResponse, NumberLineMark, ProofRow, Question } from '@24hc/shared';
 import { assertNever } from './assert-never';
 import { choiceLetter } from './read-aloud';
 
@@ -35,7 +36,7 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       return (
         <ol class="options">
           {shown.map((i, at) => (
-            <li>{withSpeaker(speak, <label><input type="radio" name={`q-${q.id}`} checked={value === i} onChange={() => onChange(i)} /> {q.options[i]}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
+            <li>{withSpeaker(speak, <label><input type="radio" name={`q-${q.id}`} aria-label={mathLabel(q.options[i])} checked={value === i} onChange={() => onChange(i)} /> {textWithMath(q.options[i])}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
           ))}
         </ol>
       );
@@ -48,7 +49,7 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       return (
         <ol class="options">
           {shown.map((i, at) => (
-            <li>{withSpeaker(speak, <label><input type="checkbox" checked={Array.isArray(value) && value.includes(i)} onChange={(e) => toggle(i, (e.target as HTMLInputElement).checked)} /> {q.options[i]}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
+            <li>{withSpeaker(speak, <label><input type="checkbox" aria-label={mathLabel(q.options[i])} checked={Array.isArray(value) && value.includes(i)} onChange={(e) => toggle(i, (e.target as HTMLInputElement).checked)} /> {textWithMath(q.options[i])}</label>, q.options[i], `Read choice ${choiceLetter(at)} aloud`)}</li>
           ))}
         </ol>
       );
@@ -63,10 +64,11 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
     case 'short_answer':
       return <input type="text" aria-label="Your answer" value={(value as string) ?? ''} onInput={(e) => onChange((e.target as HTMLInputElement).value)} />;
     case 'numeric':
-      return <input type="number" step="any" aria-label="Your answer" value={value === undefined || value === null ? '' : String(value)} onInput={(e) => {
-        const raw = (e.target as HTMLInputElement).value;
-        onChange(raw === '' ? null : Number(raw));
-      }} />;
+      // Text, not type=number: students type fractions (3/4), mixed numbers
+      // (2 1/2) and commas (1,000), which the server reads (numberFrom).
+      return <input type="text" class="numeric-answer" autocomplete="off" aria-label="Your answer" value={value === undefined || value === null ? '' : String(value)} onInput={(e) => onChange(numericResponse((e.target as HTMLInputElement).value))} />;
+    case 'expression':
+      return <math-input value={(value as MathResponse | string | null) ?? null} label="Your answer" onMathChange={(e: CustomEvent<MathResponse>) => onChange(e.detail)}></math-input>;
     case 'fill_blank':
       // The prompt keeps its ____ on screen; the student fills a labelled input beneath it.
       return (
@@ -77,7 +79,20 @@ export const QuestionInput: FunctionalComponent<QuestionInputProps> = ({ questio
       );
     case 'long_answer':
       return <textarea rows={8} maxlength="10000" aria-label="Your answer" value={(value as string) ?? ''} onInput={(e) => onChange((e.target as HTMLTextAreaElement).value)}></textarea>;
+    case 'proof_order':
+      return <proof-builder blocks={q.options ?? []} order={shown} value={Array.isArray(value) ? (value as number[]) : []} onProofChange={(e: CustomEvent<number[]>) => onChange(e.detail)}></proof-builder>;
+    case 'proof_table':
+      return <proof-table-input name={`q-${q.id}`} reasons={q.options ?? []} value={Array.isArray(value) ? (value as ProofRow[]) : null} onProofChange={(e: CustomEvent<ProofRow[]>) => onChange(e.detail)}></proof-table-input>;
+    case 'graph':
+      return <graph-input graph={q.graph} label="Your answer" value={Array.isArray(value) ? (value as GraphPoint[] | NumberLineMark[]) : null} onGraphChange={(e: CustomEvent<GraphPoint[] | NumberLineMark[]>) => onChange(e.detail)}></graph-input>;
     default:
       return assertNever(q.type, 'question type');
   }
 };
+
+/** A typed numeric answer: a plain number stays a number; anything else (3/4, 1,000) goes as text. */
+export function numericResponse(raw: string): number | string | null {
+  const t = raw.trim();
+  if (t === '') return null;
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : t;
+}

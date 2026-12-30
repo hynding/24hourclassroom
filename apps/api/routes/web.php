@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnalyticsAdminController;
 use App\Http\Controllers\Admin\CommentAdminController;
 use App\Http\Controllers\Admin\CourseAdminController;
+use App\Http\Controllers\Admin\CourseSeedAdminController;
 use App\Http\Controllers\Admin\GenerationAdminController;
 use App\Http\Controllers\Admin\MaterialAdminController;
 use App\Http\Controllers\Admin\RelationshipAdminController;
@@ -53,6 +54,9 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])->prefix('admin')->gro
     Route::get('courses', [CourseAdminController::class, 'index'])->name('admin.courses');
     Route::post('courses/{course}/unpublish', [CourseAdminController::class, 'unpublish']);
     Route::delete('courses/{course}', [CourseAdminController::class, 'destroy']);
+
+    Route::get('seeded-courses', [CourseSeedAdminController::class, 'index'])->name('admin.seeded-courses');
+    Route::post('seeded-courses', [CourseSeedAdminController::class, 'store']);
 
     Route::get('comments', [CommentAdminController::class, 'index'])->name('admin.comments');
     Route::post('comments/{comment}/approve', [CommentAdminController::class, 'approve']);

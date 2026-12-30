@@ -89,3 +89,29 @@ test('figures_per_test asks every test for that many pictures, and is off by def
         ->not->toContain('week-01.yaml')
         ->toContain('unit-exam.yaml');
 });
+
+test('the texts setting asks every week for its public-domain texts and every quoting item for a year', function () {
+    $default = new ContentLint(new Course(base_path('tests/Fixtures/course')));
+    expect($default->texts())->toBe([]);
+
+    $dir = fixtureCourseWith(['lint' => ['texts' => true, 'original_sources' => ['general knowledge']]]);
+    $errors = implode("\n", (new ContentLint(new Course($dir)))->texts());
+    expect($errors)->toContain('missing `texts`')
+        ->and($errors)->toContain('source `Biology 2e §2.2 Water` needs the work\'s year')
+        ->and($errors)->not->toContain('`general knowledge`');
+
+    $week = "{$dir}/unit-01-chemistry-of-life/week-01.yaml";
+    $data = Yaml::parseFile($week);
+    $data['texts'] = [
+        ['author' => 'Aesop', 'title' => 'The Aesop for Children', 'year' => 1919, 'url' => 'https://www.gutenberg.org/ebooks/19994'],
+        ['author' => 'Someone', 'title' => 'A Modern Book', 'year' => 1950, 'url' => 'https://example.com/book'],
+    ];
+    $data['quiz']['questions'][0]['source'] = 'A Modern Book (1950)';
+    file_put_contents($week, Yaml::dump($data, 8));
+    $errors = implode("\n", (new ContentLint(new Course($dir)))->texts());
+
+    expect($errors)->toContain('A Modern Book (1950) is too recent')
+        ->and($errors)->toContain('https://example.com/book is not an https link to an allowed host')
+        ->and($errors)->toContain('source `A Modern Book (1950)` is too recent')
+        ->and($errors)->not->toContain('The Aesop for Children (1919)');
+});
