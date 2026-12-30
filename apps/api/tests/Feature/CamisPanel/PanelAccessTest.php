@@ -8,6 +8,7 @@ use App\Filament\Resources\Comments\CommentResource;
 use App\Filament\Resources\Connections\ConnectionResource;
 use App\Filament\Resources\Courses\CourseResource;
 use App\Filament\Resources\Follows\FollowResource;
+use App\Filament\Resources\Generations\GenerationResource;
 use App\Filament\Resources\Materials\MaterialResource;
 use App\Filament\Resources\SiteSettings\SiteSettingResource;
 use App\Filament\Resources\Tests\TestResource;
@@ -33,6 +34,7 @@ if (! function_exists('camisPanelUrls')) {
             UrlSlugResource::getUrl('index', panel: 'panel'),
             FollowResource::getUrl('index', panel: 'panel'),
             ConnectionResource::getUrl('index', panel: 'panel'),
+            GenerationResource::getUrl('index', panel: 'panel'),
             CourseAddresses::getUrl(panel: 'panel'),
         ];
     }

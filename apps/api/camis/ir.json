@@ -1998,6 +1998,328 @@
           "confirm": "Neither of them is told; either may ask again."
         }
       ]
+    },
+    {
+      "name": "Generation",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "title"
+        },
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "queued",
+            "running",
+            "awaiting_tool",
+            "done",
+            "failed",
+            "cancelled",
+            "budget_reached"
+          ],
+          "source": {
+            "enum": "GenerationStatus"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "source": {
+            "enum": "Subject"
+          }
+        },
+        {
+          "type": "integer",
+          "name": "listCostCents",
+          "label": "List cost (cents)"
+        },
+        {
+          "type": "text",
+          "name": "instructions"
+        },
+        {
+          "type": "string",
+          "name": "sessionId"
+        },
+        {
+          "type": "text",
+          "name": "error"
+        },
+        {
+          "type": "text",
+          "name": "agentNote"
+        },
+        {
+          "type": "integer",
+          "name": "toolFailures"
+        },
+        {
+          "type": "integer",
+          "name": "teardownAttempts"
+        },
+        {
+          "type": "dateTime",
+          "name": "startedAt"
+        },
+        {
+          "type": "dateTime",
+          "name": "finishedAt"
+        },
+        {
+          "type": "dateTime",
+          "name": "archivedAt"
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "title",
+            "searchable": true
+          },
+          {
+            "path": "user.name",
+            "label": "Teacher",
+            "searchable": true
+          },
+          {
+            "path": "status",
+            "format": "badge"
+          },
+          {
+            "path": "listCostCents",
+            "label": "Cost (cents)",
+            "sortable": true
+          },
+          {
+            "path": "startedAt",
+            "label": "Started",
+            "format": "since"
+          },
+          {
+            "path": "finishedAt",
+            "label": "Finished",
+            "format": "since"
+          },
+          {
+            "path": "createdAt",
+            "label": "Created",
+            "format": "since",
+            "sortable": true
+          }
+        ],
+        "sort": {
+          "by": "createdAt",
+          "direction": "desc"
+        },
+        "filters": [
+          {
+            "name": "status",
+            "field": "status"
+          },
+          {
+            "name": "live",
+            "label": "Live",
+            "query": "LiveGenerations"
+          },
+          {
+            "name": "leftovers",
+            "label": "Has leftovers",
+            "query": "GenerationsWithLeftovers"
+          }
+        ],
+        "perPage": 20,
+        "readOnly": true
+      },
+      "detail": {
+        "fields": [
+          {
+            "path": "title"
+          },
+          {
+            "path": "user.name",
+            "label": "Teacher"
+          },
+          {
+            "path": "user.email",
+            "label": "Teacher's email"
+          },
+          {
+            "path": "status",
+            "format": "badge"
+          },
+          {
+            "path": "subject",
+            "format": "badge"
+          },
+          {
+            "path": "instructions"
+          },
+          {
+            "path": "test.title",
+            "label": "Draft test"
+          },
+          {
+            "path": "listCostCents",
+            "label": "List cost (cents)"
+          },
+          {
+            "path": "sessionId",
+            "label": "Session"
+          },
+          {
+            "path": "error"
+          },
+          {
+            "path": "agentNote",
+            "label": "Agent note"
+          },
+          {
+            "path": "toolFailures",
+            "label": "Tool failures"
+          },
+          {
+            "path": "teardownAttempts",
+            "label": "Cleanup attempts"
+          },
+          {
+            "path": "startedAt",
+            "label": "Started",
+            "format": "dateTime"
+          },
+          {
+            "path": "finishedAt",
+            "label": "Finished",
+            "format": "dateTime"
+          },
+          {
+            "path": "archivedAt",
+            "label": "Archived",
+            "format": "dateTime"
+          },
+          {
+            "path": "createdAt",
+            "label": "Created",
+            "format": "dateTime"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "name": "cancel",
+          "label": "Cancel",
+          "handler": "CancelGeneration",
+          "color": "danger",
+          "confirm": "The run is stopped and its session torn down; the teacher is told.",
+          "allowWhen": {
+            "kind": "or",
+            "args": [
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "queued"
+                }
+              },
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "running"
+                }
+              },
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "awaiting_tool"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "retryTeardown",
+          "label": "Retry cleanup",
+          "handler": "RetryTeardown",
+          "color": "gray",
+          "allowWhen": {
+            "kind": "or",
+            "args": [
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "done"
+                }
+              },
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "failed"
+                }
+              },
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "cancelled"
+                }
+              },
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "budget_reached"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "components": [],
@@ -2050,6 +2372,51 @@
         {
           "key": "status",
           "label": "Status"
+        }
+      ]
+    },
+    {
+      "name": "PeopleStats",
+      "kind": "stats",
+      "title": "People",
+      "dashboard": true,
+      "poll": 60
+    },
+    {
+      "name": "ContentStats",
+      "kind": "stats",
+      "title": "Content",
+      "dashboard": true,
+      "poll": 60
+    },
+    {
+      "name": "GenerationStats",
+      "kind": "stats",
+      "title": "Generations",
+      "dashboard": true,
+      "poll": 60
+    },
+    {
+      "name": "RecentUsers",
+      "kind": "table",
+      "title": "Newest accounts",
+      "dashboard": true,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name"
+        },
+        {
+          "key": "email",
+          "label": "Email"
+        },
+        {
+          "key": "role",
+          "label": "Role"
+        },
+        {
+          "key": "joined",
+          "label": "Joined"
         }
       ]
     }

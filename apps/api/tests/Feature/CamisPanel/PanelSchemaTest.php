@@ -21,6 +21,7 @@ it('finds every column the panel reads in the app\'s tables', function () {
         'url_slugs' => ['slug', 'kind', 'status', 'reviewed_at'],
         'follows' => [],
         'connections' => ['status'],
+        'generations' => ['title', 'status', 'subject', 'list_cost_cents', 'instructions', 'session_id', 'error', 'agent_note', 'tool_failures', 'teardown_attempts', 'started_at', 'finished_at', 'archived_at'],
     ];
     expect($columns)->toBeArray();
     foreach ($columns as $table => $names) {
@@ -39,6 +40,7 @@ it('finds every relation the panel reads on the app\'s models', function () {
         \App\Models\UrlSlug::class => ['course', 'user'],
         \App\Models\Follow::class => ['followed', 'follower'],
         \App\Models\Connection::class => ['addressee', 'requester'],
+        \App\Models\Generation::class => ['user'],
     ];
     foreach ($relations as $model => $names) {
         foreach ($names as $name) {

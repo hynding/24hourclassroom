@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\Connection;
 use App\Models\Course;
 use App\Models\Follow;
+use App\Models\Generation;
 use App\Models\Material;
 use App\Models\Test;
 use App\Models\UrlSlug;
@@ -132,4 +133,14 @@ it('refuses an action to a role without its grant', function (string $role, stri
     ['tutor', Connection::class, 'removeAction'],
     ['assistant', Connection::class, 'removeAction'],
     ['guardian', Connection::class, 'removeAction'],
+    ['teacher', Generation::class, 'cancelAction'],
+    ['student', Generation::class, 'cancelAction'],
+    ['tutor', Generation::class, 'cancelAction'],
+    ['assistant', Generation::class, 'cancelAction'],
+    ['guardian', Generation::class, 'cancelAction'],
+    ['teacher', Generation::class, 'retryTeardownAction'],
+    ['student', Generation::class, 'retryTeardownAction'],
+    ['tutor', Generation::class, 'retryTeardownAction'],
+    ['assistant', Generation::class, 'retryTeardownAction'],
+    ['guardian', Generation::class, 'retryTeardownAction'],
 ]);
