@@ -102,6 +102,10 @@ jobs:
     concurrency: deploy-${{ github.ref_name }}
     env:
       PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
+      # Set the environment variable API_DEPLOYED_BY to "camis-servers" (staging, production, each on
+      # its own) once that private repo deploys the environment's API: this job then deploys the web
+      # app alone. Delete the variable to hand the API back to this workflow.
+      API_HERE: ${{ vars.API_DEPLOYED_BY != 'camis-servers' }}
     steps:
       # Runs for several pushes can finish their tests out of order, and
       # `concurrency` only serializes the deploys. Deploy only the commit that
@@ -120,8 +124,28 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.latest.outputs.current == 'true'
+        with:
+          fetch-depth: 0
+
+      # The web app goes out after the API it calls. When the API is deployed elsewhere, stop here
+      # until the live one was built from the same apps/api as this commit.
+      - name: The live API matches this commit
+        if: steps.latest.outputs.current == 'true' && env.API_HERE != 'true'
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          live=$(curl -fsS --retry 3 --max-time 20 "$API_BASE_URL/release.json?$GITHUB_RUN_ID" | jq -r '.source // empty') || live=""
+          case "$live" in
+            *[!0-9a-f]*|"") echo "::error::$API_BASE_URL/release.json does not say which commit is live."; exit 1 ;;
+          esac
+          if ! git cat-file -e "$live^{commit}" \
+            || ! git diff --quiet "$live" HEAD -- apps/api ':(exclude)apps/api/tests'; then
+            echo "::error::The live API is ${live:0:7}, and apps/api has changed since. Deploy the API from camis-servers, then re-run this job: the web app was not published."
+            exit 1
+          fi
+          echo "The live API (${live:0:7}) has this commit's apps/api."
       - uses: shivammathur/setup-php@v2
-        if: steps.latest.outputs.current == 'true'
+        if: steps.latest.outputs.current == 'true' && env.API_HERE == 'true'
         with:
           php-version: '8.3'
           extensions: pdo_mysql, mbstring, bcmath, intl
@@ -131,7 +155,7 @@ jobs:
           node-version: 22
 
       - name: Build Laravel (vendor + Vite assets)
-        if: steps.latest.outputs.current == 'true'
+        if: steps.latest.outputs.current == 'true' && env.API_HERE == 'true'
         working-directory: apps/api
         run: |
           composer install --no-dev --optimize-autoloader --no-interaction
@@ -161,20 +185,23 @@ jobs:
           echo "SSH_TARGET=$DEPLOY_USER@$DEPLOY_HOST" >> "$GITHUB_ENV"
 
       - name: Deploy Laravel
-        if: steps.latest.outputs.current == 'true'
+        if: steps.latest.outputs.current == 'true' && env.API_HERE == 'true'
         env:
           API_PATH: ${{ secrets.API_PATH }}
         run: |
+          # '/storage' beside 'storage/': camis-servers leaves a link there when it takes the API over,
+          # and --delete would remove a link that only the folder pattern covers.
           rsync -az --delete \
             -e "ssh -i ~/.ssh/id_deploy" \
             --exclude '.env' \
             --exclude 'storage/' \
+            --exclude '/storage' \
             --exclude 'node_modules/' \
             --exclude 'tests/' \
             apps/api/ "$SSH_TARGET:$API_PATH/"
 
       - name: Write .env and run artisan
-        if: steps.latest.outputs.current == 'true'
+        if: steps.latest.outputs.current == 'true' && env.API_HERE == 'true'
         env:
           API_PATH: ${{ secrets.API_PATH }}
           ENV_FILE: ${{ secrets.ENV_FILE }}
