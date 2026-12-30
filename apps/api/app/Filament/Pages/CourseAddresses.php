@@ -62,7 +62,10 @@ class CourseAddresses extends Page
                     TextInput::make('courseId')->numeric()->required()->label('Course id'),
                     TextInput::make('slug')->rule('max:60')->label('Address')->helperText('/courses/<address>. Blank retires the course\'s current address; a retired address keeps working and is never reused.'),
                 ])
-                ->action(fn (array $data) => PanelActions::runOnPage(SetSiteAddress::class, $data, static::canAccess())),
+                ->action(function (array $data): void {
+                    PanelActions::runOnPage(SetSiteAddress::class, $data, static::canAccess());
+                    $this->refreshData();
+                }),
         ];
     }
 }

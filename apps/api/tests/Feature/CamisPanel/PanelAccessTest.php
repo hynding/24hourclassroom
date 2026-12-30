@@ -3,7 +3,9 @@
 
 declare(strict_types=1);
 
+use App\Filament\Pages\Analytics;
 use App\Filament\Pages\CourseAddresses;
+use App\Filament\Pages\SeededCourses;
 use App\Filament\Resources\Comments\CommentResource;
 use App\Filament\Resources\Connections\ConnectionResource;
 use App\Filament\Resources\Courses\CourseResource;
@@ -36,6 +38,8 @@ if (! function_exists('camisPanelUrls')) {
             ConnectionResource::getUrl('index', panel: 'panel'),
             GenerationResource::getUrl('index', panel: 'panel'),
             CourseAddresses::getUrl(panel: 'panel'),
+            Analytics::getUrl(panel: 'panel'),
+            SeededCourses::getUrl(panel: 'panel'),
         ];
     }
 }

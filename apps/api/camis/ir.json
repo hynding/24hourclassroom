@@ -2353,6 +2353,42 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Analytics",
+      "title": "Analytics",
+      "icon": "heroicon-o-chart-bar"
+    },
+    {
+      "name": "SeededCourses",
+      "title": "Seeded courses",
+      "icon": "heroicon-o-academic-cap",
+      "poll": 30,
+      "actions": [
+        {
+          "name": "seed",
+          "label": "Seed a course",
+          "handler": "SeedCourse",
+          "confirm": "Seeding runs in the background, one course at a time. It writes or moves the course's tests and materials to the teacher.",
+          "input": [
+            {
+              "type": "string",
+              "name": "course",
+              "required": true,
+              "label": "Course",
+              "help": "The course's key, as the table below lists it (for example ap-biology)."
+            },
+            {
+              "type": "email",
+              "name": "teacher",
+              "required": true,
+              "maxLength": 255,
+              "label": "Teacher's email",
+              "help": "An existing, verified, active teacher."
+            }
+          ]
+        }
+      ]
     }
   ],
   "widgets": [
