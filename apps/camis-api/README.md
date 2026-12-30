@@ -34,5 +34,18 @@ Every domain table keeps its name and columns, so the import copies rows with th
   `publishedAt`).
 - `protected/database/migrations`: keys to `users` cascade (or empty) as before, since camis leaves
   a key to the built-in user without `onDelete`; and the old composite unique pairs.
-- Not yet here: the extra `users` columns (`role` becomes the account's role, `connect_code`,
-  `deactivated_at`, `google_id`) and `notifications`, which come with the accounts work.
+- `users` keeps the old columns (`protected/database/migrations/…_old_account_columns.php`)
+  except `google_id`: a Google account is camis's provider `google`. `protected/app/Models/User.php`
+  keeps `role` and the account's Spatie role in step (camis's grants read the Spatie role, the
+  domain code `role`), `deactivated_at` with camis's `blocked`, and `email_verified_at` with
+  `confirmed`.
+- Not yet here: `notifications`.
+
+## Accounts
+
+Sign-in is camis's (Strapi's users-permissions): `POST /api/auth/local/register` with `username`,
+`email`, `password`, `name`, `role`, and for a student or assistant `birthMonth` and `birthYear`.
+`App\Hooks\SignUpScreen` (IR `accounts.signUp`) refuses a sign-up while registration is closed,
+a role nobody may pick (admin), or anyone who may be under 13, as the old `RegisterController`
+did, for Google sign-ups too. The deployed app needs `CAMIS_REGISTER_ALLOWED_FIELDS=name` so the
+display name is kept.

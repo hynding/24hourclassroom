@@ -30,7 +30,7 @@ class LegacySchemaTest extends TestCase
         'courses' => ['published_at' => 'made_public_at'],
     ];
 
-    /** Every domain table of the old API and its columns (2026-12-30, dev 12f8d6e; users comes with the accounts work). */
+    /** Every domain table of the old API and its columns (2026-12-30, dev 12f8d6e). users.google_id is not kept: a Google account is camis's provider "google".. */
     private const LEGACY = [
         'answers' => ['id', 'attempt_id', 'question_id', 'response', 'drawn', 'work', 'awarded', 'graded_answer', 'rubric_marks', 'graded_by', 'created_at', 'updated_at'],
         'assignments' => ['id', 'test_id', 'student_id', 'teacher_id', 'classroom_id', 'due_at', 'created_at', 'updated_at'],
@@ -56,6 +56,7 @@ class LegacySchemaTest extends TestCase
         'site_settings' => ['id', 'layout', 'palette', 'typeset', 'created_at', 'updated_at', 'name', 'tagline', 'registration_open', 'registration_message', 'banner_enabled', 'banner_text', 'max_materials_per_teacher', 'contact_email'],
         'study_progress' => ['id', 'user_id', 'test_id', 'material_id', 'best_score', 'best_max', 'last_score', 'last_max', 'runs', 'known_cards', 'done_at', 'created_at', 'updated_at'],
         'tests' => ['id', 'slug', 'user_id', 'title', 'description', 'subject', 'grade_level', 'standards', 'visibility', 'comments_enabled', 'copied_from_id', 'published_at', 'created_at', 'updated_at'],
+        'users' => ['id', 'name', 'email', 'role', 'connect_code', 'deactivated_at', 'email_verified_at', 'password', 'remember_token', 'look', 'guardian_look', 'guardian_look_by', 'created_at', 'updated_at'],
         'url_slugs' => ['id', 'kind', 'scope_id', 'slug', 'user_id', 'course_id', 'status', 'reviewed_by', 'reviewed_at', 'created_at', 'updated_at'],
     ];
 
