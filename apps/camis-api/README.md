@@ -83,7 +83,7 @@ client is the old Sanctum one, so the live site is unchanged until cutover. Set 
 
 Until cutover `apps/api` stays the one copy of the domain code. `bin/build-app.sh` runs
 `bin/port-legacy.php` into the built app: `app/Support`, `Services`, `Notifications`, `Ai`, `Mcp`,
-`Enums`, the API controllers, requests and resources, commands, factories, seeders, fonts, and the
+`Enums`, the API controllers, requests and resources, commands, factories, seeders, fonts, images, and the
 old Pest suite (`tests/Feature/Api`, `tests/Unit`), less the old sign-in code and its tests. Each
 old model becomes a trait (`App\Models\<Model>Legacy`, its fillable, casts, appends, relations
 and methods) that camis's generated model uses (`modelTraits` in `camis.config.json`); `published_at`

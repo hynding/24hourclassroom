@@ -75,6 +75,13 @@ test('long titles and details are drawn without error', function () {
     expect(getimagesizefromstring($png)[0])->toBe(ShareCard::WIDTH);
 });
 
+test('the footer carries the chalkboard mark', function () {
+    $img = imagecreatefromstring(ShareCard::png('Free course', 'Steam', null, '24 Hour Classroom', 'example.org'));
+    // Just inside the mark's amber border, left of the site name (resources/images/share-card-mark.png).
+    $rgb = imagecolorat($img, 100, ShareCard::HEIGHT - 124 + 26 + 36);
+    expect([($rgb >> 16) & 0xFF, ($rgb >> 8) & 0xFF, $rgb & 0xFF])->toBe([0xE8, 0xA3, 0x3D]);
+});
+
 test('it has its own throttle bucket, not the shared guest one', function () {
     for ($i = 0; $i < 7; $i++) {
         $this->get('/api/page-image?path=%2F')->assertOk();
