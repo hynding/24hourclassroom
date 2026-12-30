@@ -70,6 +70,10 @@ class LegacyImportTest extends TestCase
         $this->assertSame(12, (int) DB::table('daily_metrics')->value('count'));
         $this->assertSame(1, DB::table('notifications')->where('notifiable_id', 57)->count());
 
+        $this->artisan('legacy:check')->expectsOutputToContain('Everything arrived.')->assertSuccessful();
+        DB::table('daily_metrics')->delete();
+        $this->artisan('legacy:check')->expectsOutputToContain('BAD daily_metrics')->assertFailed();
+
         // The old password signs in; a deactivated account is refused, as before.
         $this->postJson('/api/auth/local', ['identifier' => 'Rivera@example.test', 'password' => 'old-secret-1'])->assertOk();
         $this->postJson('/api/auth/local', ['identifier' => 'sam@example.test', 'password' => 'old-secret-2'])->assertStatus(400);

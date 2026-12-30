@@ -122,6 +122,11 @@ Rehearsed locally on 2026-12-30 with AP Biology and Grade 3 Math seeded into the
 every count matched, the old password signed in, a private course opened for its owner with a
 bearer token, and a material's signed download served its file after the files were copied.
 
+`php artisan legacy:check` compares the two afterwards (row counts up to the last old id, and every
+file a material, figure or avatar row names), and `bin/rehearse.sh <app> <old api>` runs the whole
+move for a rehearsal: it empties the app's own database first, refuses `APP_ENV=production`
+without `ALLOW_PRODUCTION=1`, and only reads the old database and files.
+
 Steps on the server, with the old site taking no writes:
 
 1. Deploy this app with an empty database: `php artisan migrate --force`, then
