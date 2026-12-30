@@ -46,6 +46,22 @@ Secrets per environment:
 Variables per environment: `API_BASE_URL` (e.g. `https://api-dev.24hourclassroom.com`),
 `PHP_BIN` (optional, default `php`).
 
+### When camis-servers deploys the API
+
+`API_DEPLOYED_BY=camis-servers` on an environment means that a private deploy repo ships that
+environment's API, with a database backup before each release and a rollback. This workflow then
+builds and publishes the web app only, and `API_PATH`, `ENV_FILE` and `PHP_BIN` are unused.
+
+- **Order:** the API goes first. The deploy job stops, red, while the live API (its
+  `/release.json` names the commit) differs from this commit's `apps/api`, tests aside. Deploy the
+  API from camis-servers; it re-runs the stopped job, or press "Re-run failed jobs". A change to
+  the web app alone deploys as before.
+- **Shell commands** (`course:seed-*`, `user:promote`) run in that repo's `current` folder, not in
+  `API_PATH`.
+- **Settings** change in that repo's copy of the server .env, not in `ENV_FILE`.
+- **Going back:** point the API site's web dir at `<API_PATH>/public` again, delete the variable,
+  and re-run the last deploy.
+
 ## ENV_FILE contents
 
 Base it on `apps/api/.env.example` with per-environment values. Critical entries:
