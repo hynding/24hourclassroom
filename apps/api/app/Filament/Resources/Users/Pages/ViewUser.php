@@ -16,6 +16,8 @@ use App\Filament\CamisPanel\Actions\ResendVerification;
 use App\Filament\CamisPanel\PanelActions;
 use App\Filament\CamisPanel\PanelEnum;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Widgets\UserActivity;
+use App\Filament\Widgets\UserNotifications;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -26,6 +28,14 @@ use Illuminate\Support\Facades\Gate;
 class ViewUser extends ViewRecord
 {
     protected static string $resource = UserResource::class;
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            UserActivity::class,
+            UserNotifications::class,
+        ];
+    }
 
     protected function getHeaderActions(): array
     {
@@ -53,7 +63,7 @@ class ViewUser extends ViewRecord
                 ->label('Resend verification email')
                 ->color('gray')
                 ->authorize(fn (User $record): bool => Gate::allows('resendVerificationAction', $record))
-                ->action(fn (User $record, array $data) => PanelActions::run(ResendVerification::class, $record, $data, 'resendVerificationAction')),
+                ->action(fn (User $record, array $data) => PanelActions::run(ResendVerification::class, $record, $data, 'resendVerificationAction', limit: [6, 1])),
             Action::make('forceVerify')
                 ->label('Mark email verified')
                 ->color('warning')

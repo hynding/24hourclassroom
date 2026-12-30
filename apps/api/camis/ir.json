@@ -229,6 +229,10 @@
               }
             ]
           }
+        ],
+        "widgets": [
+          "UserActivity",
+          "UserNotifications"
         ]
       },
       "actions": [
@@ -626,7 +630,11 @@
               }
             ]
           },
-          "color": "gray"
+          "color": "gray",
+          "limit": {
+            "max": 6,
+            "perMinutes": 1
+          }
         },
         {
           "name": "forceVerify",
@@ -1194,6 +1202,10 @@
             "searchable": true
           },
           {
+            "path": "visibility",
+            "format": "badge"
+          },
+          {
             "path": "subject",
             "format": "badge"
           },
@@ -1218,19 +1230,14 @@
           "by": "publishedAt",
           "direction": "desc"
         },
-        "scope": {
-          "kind": "eq",
-          "left": {
-            "kind": "var",
-            "name": "record.visibility"
-          },
-          "right": {
-            "kind": "lit",
-            "value": "public"
-          }
-        },
         "perPage": 20,
-        "readOnly": true
+        "readOnly": true,
+        "filters": [
+          {
+            "name": "visibility",
+            "field": "visibility"
+          }
+        ]
       },
       "actions": [
         {
@@ -1346,6 +1353,10 @@
             "searchable": true
           },
           {
+            "path": "visibility",
+            "format": "badge"
+          },
+          {
             "path": "subject",
             "format": "badge"
           },
@@ -1370,19 +1381,14 @@
           "by": "publishedAt",
           "direction": "desc"
         },
-        "scope": {
-          "kind": "eq",
-          "left": {
-            "kind": "var",
-            "name": "record.visibility"
-          },
-          "right": {
-            "kind": "lit",
-            "value": "public"
-          }
-        },
         "perPage": 20,
-        "readOnly": true
+        "readOnly": true,
+        "filters": [
+          {
+            "name": "visibility",
+            "field": "visibility"
+          }
+        ]
       },
       "actions": [
         {
@@ -1494,6 +1500,10 @@
             "searchable": true
           },
           {
+            "path": "visibility",
+            "format": "badge"
+          },
+          {
             "path": "subject",
             "format": "badge"
           },
@@ -1518,19 +1528,14 @@
           "by": "publishedAt",
           "direction": "desc"
         },
-        "scope": {
-          "kind": "eq",
-          "left": {
-            "kind": "var",
-            "name": "record.visibility"
-          },
-          "right": {
-            "kind": "lit",
-            "value": "public"
-          }
-        },
         "perPage": 20,
-        "readOnly": true
+        "readOnly": true,
+        "filters": [
+          {
+            "name": "visibility",
+            "field": "visibility"
+          }
+        ]
       },
       "actions": [
         {
@@ -2341,7 +2346,7 @@
               "type": "integer",
               "name": "courseId",
               "required": true,
-              "label": "Course id"
+              "label": "Course"
             },
             {
               "type": "string",
@@ -2350,14 +2355,20 @@
               "label": "Address",
               "help": "/courses/<address>. Blank retires the course's current address; a retired address keeps working and is never reused."
             }
-          ]
+          ],
+          "choices": {
+            "courseId": "SiteAddressCourses"
+          }
         }
       ]
     },
     {
       "name": "Analytics",
       "title": "Analytics",
-      "icon": "heroicon-o-chart-bar"
+      "icon": "heroicon-o-chart-bar",
+      "widgets": [
+        "DailyTraffic"
+      ]
     },
     {
       "name": "SeededCourses",
@@ -2375,8 +2386,7 @@
               "type": "string",
               "name": "course",
               "required": true,
-              "label": "Course",
-              "help": "The course's key, as the table below lists it (for example ap-biology)."
+              "label": "Course"
             },
             {
               "type": "email",
@@ -2386,7 +2396,10 @@
               "label": "Teacher's email",
               "help": "An existing, verified, active teacher."
             }
-          ]
+          ],
+          "choices": {
+            "course": "SeedableCourses"
+          }
         }
       ]
     }
@@ -2453,6 +2466,56 @@
         {
           "key": "joined",
           "label": "Joined"
+        }
+      ]
+    },
+    {
+      "name": "UserActivity",
+      "kind": "stats",
+      "title": "Activity",
+      "record": true
+    },
+    {
+      "name": "UserNotifications",
+      "kind": "table",
+      "title": "Notifications received",
+      "record": true,
+      "columns": [
+        {
+          "key": "type",
+          "label": "Type"
+        },
+        {
+          "key": "message",
+          "label": "Message"
+        },
+        {
+          "key": "sent",
+          "label": "Sent"
+        },
+        {
+          "key": "read",
+          "label": "Read"
+        }
+      ]
+    },
+    {
+      "name": "DailyTraffic",
+      "kind": "chart",
+      "chart": "line",
+      "title": "Daily traffic",
+      "filters": [
+        {
+          "value": "7",
+          "label": "Last 7 days"
+        },
+        {
+          "value": "30",
+          "label": "Last 30 days"
+        },
+        {
+          "value": "90",
+          "label": "Last 90 days"
         }
       ]
     }

@@ -28,14 +28,17 @@ beforeEach(function () {
     $this->actingAs(User::factory()->create(['role' => Role::Admin]));
 });
 
-it('lists public tests only, searches them, unpublishes with a notice and deletes', function () {
+it('lists private tests too, filters by visibility, searches them, unpublishes with a notice and deletes', function () {
     $author = aTeacher();
     $public = aTestWithQuestions($author, 2, ['visibility' => 'public', 'published_at' => now(), 'title' => 'Volcanoes']);
     $private = aTestWithQuestions($author, 1, ['title' => 'Private draft']);
 
     Livewire::test(ListTests::class)
-        ->assertCanSeeTableRecords([$public])
-        ->assertCanNotSeeTableRecords([$private])
+        // Unlike the old admin's public-only lists: a reported private entry can be removed here.
+        ->assertCanSeeTableRecords([$public, $private])
+        ->filterTable('visibility', 'public')->assertCanSeeTableRecords([$public])->assertCanNotSeeTableRecords([$private])
+        ->filterTable('visibility', 'private')->assertCanSeeTableRecords([$private])->assertCanNotSeeTableRecords([$public])
+        ->resetTableFilters()
         ->assertSee($author->name)
         ->searchTable('volc')->assertCanSeeTableRecords([$public])
         ->searchTable('zzz')->assertCountTableRecords(0);
@@ -59,14 +62,17 @@ it('counts a test\'s questions and a course\'s items', function () {
     Livewire::test(ListCourses::class)->assertTableColumnStateSet('items_count', 1, $course);
 });
 
-it('lists public materials only, unpublishes with the moderation notice', function () {
+it('lists private materials too, filters by visibility, unpublishes with the moderation notice', function () {
     $author = aTeacher();
     $public = aMaterial($author, ['visibility' => 'public', 'published_at' => now(), 'title' => 'Volcano handout', 'size_bytes' => 4096]);
     $private = aMaterial($author, ['title' => 'Private draft']);
 
     Livewire::test(ListMaterials::class)
-        ->assertCanSeeTableRecords([$public])
-        ->assertCanNotSeeTableRecords([$private])
+        // Unlike the old admin's public-only lists: a reported private entry can be removed here.
+        ->assertCanSeeTableRecords([$public, $private])
+        ->filterTable('visibility', 'public')->assertCanSeeTableRecords([$public])->assertCanNotSeeTableRecords([$private])
+        ->filterTable('visibility', 'private')->assertCanSeeTableRecords([$private])->assertCanNotSeeTableRecords([$public])
+        ->resetTableFilters()
         ->searchTable('volc')->assertCanSeeTableRecords([$public])
         ->searchTable('zzz')->assertCountTableRecords(0);
 
@@ -94,15 +100,18 @@ it('deletes a material with its file and shares, and tells nobody', function () 
     Storage::disk(config('materials.disk'))->assertMissing($path);
 });
 
-it('unpublishes a course with a notice and leaves its tests be, and deletes the course alone', function () {
+it('lists private courses too, unpublishes a course with a notice and leaves its tests be, and deletes the course alone', function () {
     $author = aTeacher();
     $quiz = aTestWithQuestions($author, 1, ['visibility' => 'public', 'published_at' => now()]);
     $public = aCourse($author, [$quiz], ['visibility' => 'public', 'published_at' => now(), 'title' => 'Volcanology']);
     $private = aCourse($author, [], ['title' => 'Private draft']);
 
     Livewire::test(ListCourses::class)
-        ->assertCanSeeTableRecords([$public])
-        ->assertCanNotSeeTableRecords([$private])
+        // Unlike the old admin's public-only lists: a reported private entry can be removed here.
+        ->assertCanSeeTableRecords([$public, $private])
+        ->filterTable('visibility', 'public')->assertCanSeeTableRecords([$public])->assertCanNotSeeTableRecords([$private])
+        ->filterTable('visibility', 'private')->assertCanSeeTableRecords([$private])->assertCanNotSeeTableRecords([$public])
+        ->resetTableFilters()
         ->searchTable('volc')->assertCanSeeTableRecords([$public]);
 
     Livewire::test(ListCourses::class)->callTableAction('unpublish', $public);

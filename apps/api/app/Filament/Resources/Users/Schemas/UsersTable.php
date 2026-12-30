@@ -71,7 +71,7 @@ class UsersTable
                     ->label('Resend verification email')
                     ->color('gray')
                     ->authorize(fn (User $record): bool => Gate::allows('resendVerificationAction', $record))
-                    ->action(fn (User $record, array $data) => PanelActions::run(ResendVerification::class, $record, $data, 'resendVerificationAction')),
+                    ->action(fn (User $record, array $data) => PanelActions::run(ResendVerification::class, $record, $data, 'resendVerificationAction', limit: [6, 1])),
                 Action::make('forceVerify')
                     ->label('Mark email verified')
                     ->color('warning')

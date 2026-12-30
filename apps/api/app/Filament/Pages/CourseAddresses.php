@@ -6,6 +6,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Filament\CamisPanel\Actions\SetSiteAddress;
+use App\Filament\CamisPanel\Choices\SiteAddressCourses;
 use App\Filament\CamisPanel\Pages\CourseAddressesData;
 use App\Filament\CamisPanel\PanelActions;
 use App\Filament\CamisPanel\PanelRole;
@@ -13,6 +14,7 @@ use App\Filament\Widgets\SiteCourseAddresses;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Page;
 
@@ -59,7 +61,7 @@ class CourseAddresses extends Page
             Action::make('setSiteAddress')
                 ->label('Set a course\'s address')
                 ->schema([
-                    TextInput::make('courseId')->numeric()->required()->label('Course id'),
+                    Select::make('courseId')->label('Course')->options(fn (): array => app(SiteAddressCourses::class)->options())->searchable()->required(),
                     TextInput::make('slug')->rule('max:60')->label('Address')->helperText('/courses/<address>. Blank retires the course\'s current address; a retired address keeps working and is never reused.'),
                 ])
                 ->action(function (array $data): void {

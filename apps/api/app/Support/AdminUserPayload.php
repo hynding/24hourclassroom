@@ -127,7 +127,7 @@ final class AdminUserPayload
     }
 
     /** @return array<string, mixed> */
-    private static function counts(User $target): array
+    public static function counts(User $target): array
     {
         $testIds = Test::where('user_id', $target->id)->select('id');
         $materialIds = Material::where('user_id', $target->id)->select('id');
@@ -243,7 +243,7 @@ final class AdminUserPayload
     }
 
     /** The rows this user RECEIVED; authored notifications are not queryable. @return list<array<string, mixed>> */
-    private static function notifications(User $target): array
+    public static function notifications(User $target): array
     {
         return $target->notifications()
             ->reorder('sequence', 'desc')

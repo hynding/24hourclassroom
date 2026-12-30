@@ -12,7 +12,6 @@ use App\Models\Test;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class TestResource extends Resource
 {
@@ -35,10 +34,5 @@ class TestResource extends Resource
         return [
             'index' => ListTests::route('/'),
         ];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->where('visibility', 'public');
     }
 }
