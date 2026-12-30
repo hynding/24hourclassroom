@@ -34,6 +34,57 @@ $to = rtrim(realpath($to), '/');
  * Old classes whose name camis's own code takes, moved beside it (bin/legacy-endpoints.php names
  * the same class for the route).
  */
+/**
+ * Old tests of what camis does now (sign-in, the web session's pages) or of the old route list, left
+ * out by their opening words; protected/tests holds the camis side (SignUpTest, ActiveEndpointsTest).
+ */
+const DROPPED_TESTS = [
+    // The old Inertia admin's pages: the admin panel is camis's Filament panel now (its own tests).
+    'tests/Feature/Api/AnalyticsTest.php' => [
+        'a deleted course keeps its counters and the admin page still opens',
+        'only an admin sees /admin/analytics',
+    ],
+    'tests/Feature/Api/SlugsTest.php' => ['non-admins cannot reach the address'],
+    'tests/Feature/Api/ActiveMiddlewareTest.php' => [
+        'every authenticated route on the api host carries active',
+        'logout is deliberately NOT guarded',
+        'a deactivated user cannot log in',
+        'an active user can still log in',
+        'a deactivated user cannot use the api hosts web session',
+        'an active user can still change their password and name',
+        'a deactivated admin cannot read the dashboard',
+        'a deactivated user cannot sign in through the api hosts web login form',
+        'an active user can still sign in through the web login form',
+    ],
+];
+
+/**
+ * Old test lines that name what camis changed, rewritten word for word (each must still be found).
+ */
+const TEST_REWRITES = [
+    // camis's own columns ride along; none of them names a visitor.
+    'tests/Feature/Api/AnalyticsTest.php' => [
+        "->toBe(['id', 'day', 'metric', 'dim', 'count'])" => "->toBe(['id', 'document_id', 'day', 'metric', 'dim', 'count', 'created_by_id', 'updated_by_id', 'created_at', 'updated_at'])",
+    ],
+    // An admin approved a handle on the old admin's page; the panel calls the same Slugs methods.
+    'tests/Feature/Api/SlugsTest.php' => [
+        'test()->actingAs(anAdmin())->post("/admin/slugs/{$row->id}/approve")->assertRedirect();' => '\\App\\Support\\Slugs::approveHandle($row, anAdmin());',
+        '$this->actingAs(anAdmin())->post("/admin/slugs/{$row->id}/reject")->assertRedirect();' => '\\App\\Support\\Slugs::rejectHandle($row, anAdmin());',
+        "\$this->put('/admin/slugs/site-course', ['course_id' => \$course->id, 'slug' => 'precalculus'])->assertRedirect()->assertSessionHasNoErrors();" => "\\App\\Support\\Slugs::setSiteSlug(\$course, 'precalculus', auth()->user());",
+        "\$this->put('/admin/slugs/site-course', ['course_id' => \$course->id, 'slug' => null])->assertRedirect();" => "\\App\\Support\\Slugs::setSiteSlug(\$course, null, auth()->user());",
+        "\$this->put('/admin/slugs/site-course', ['course_id' => \$other->id, 'slug' => 'precalculus'])->assertSessionHasErrors('slug');" => "expect(fn () => \\App\\Support\\Slugs::setSiteSlug(\$other, 'precalculus', auth()->user()))->toThrow(\\Illuminate\\Validation\\ValidationException::class);",
+        "\$this->actingAs(anAdmin())->put('/admin/slugs/site-course', ['course_id' => \$course->id, 'slug' => 'precalculus']);" => "\\App\\Support\\Slugs::setSiteSlug(\$course, 'precalculus', anAdmin());",
+    ],
+    // forgot-password is camis's now, answering an empty body in Strapi's shape (400), not 422: either
+    // way not the 429 a shared guest bucket would give.
+    'tests/Feature/Api/PageHeadTest.php' => [
+        "\$this->postJson('/api/auth/forgot-password', [])->assertUnprocessable();" => "\$this->postJson('/api/auth/forgot-password', [])->assertStatus(400);",
+    ],
+    'tests/Feature/Api/PageImageTest.php' => [
+        "\$this->postJson('/api/auth/forgot-password', [])->assertUnprocessable();" => "\$this->postJson('/api/auth/forgot-password', [])->assertStatus(400);",
+    ],
+];
+
 const MOVED_CLASSES = [
     'app/Http/Controllers/Api/UserController.php' => ['app/Http/Controllers/Api/CurrentUserController.php', 'CurrentUserController'],
 ];
@@ -57,6 +108,9 @@ const COPIED_FILES = [
     'app/Http/Middleware/EnsureUserIsActive.php', 'app/Http/Middleware/EnsureUserIsTeacher.php',
     'app/Http/Middleware/RejectPersonalAccessToken.php', 'app/Http/Middleware/RejectTransientToken.php',
     'config/course_seeds.php', 'config/figures.php', 'config/generation.php', 'config/materials.php',
+    // The old disks (the local disk is not served: MaterialFileController is the one way to the
+    // bytes) and the old console commands (analytics:prune).
+    'config/filesystems.php', 'routes/console.php',
     'tests/Pest.php',
 ];
 /** The columns camis names apart from the old ones (Strapi's API style owns publishedAt). */
@@ -86,11 +140,18 @@ $rewrite = function (string $path, string $php) use ($repo): string {
     $php = str_replace("base_path('../../", "('".$repo.'/', $php);
     $php = str_replace("dirname(__DIR__, 4).'/", "'".$repo.'/apps/', $php);
     $php = str_replace("base_path('../", "('".$repo.'/apps/', $php);
-    if (! str_starts_with($path, 'app/')) {
+    if (! str_starts_with($path, 'app/') && ! str_starts_with($path, 'tests/')) {
         return $php;
     }
     foreach (RENAMED_COLUMNS as $old => $new) {
         $php = preg_replace("/(->(?:where|orWhere|orderBy|orderByDesc|latest|oldest|whereNull|whereNotNull)\\()'$old'/", "$1'$new'", $php);
+        // A query builder's insert or update writes columns as named: no accessor stands between.
+        $php = preg_replace_callback('/->(?:insert|insertOrIgnore|update|upsert)\\(\\[(?:[^\\[\\]]|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])*\\]/',
+            fn ($m) => str_replace("'$old' =>", "'$new' =>", $m[0]), $php);
+    }
+    if (str_starts_with($path, 'tests/')) {
+        // A public profile moved from users/{user} (Strapi's users routes take it) to profiles/{user}.
+        $php = preg_replace('#(getJson\\(\\s*["\'])/api/users/((?:\\{?\\$[\\w\\->]+\\}?|\\d+|[\\w-]+))(["\'])#', '$1/api/profiles/$2$3', $php);
     }
 
     return $php;
@@ -114,6 +175,15 @@ foreach (COPIED_DIRS as $dir) {
             }
         }
         $content = file_get_contents("$from/$path");
+        foreach (DROPPED_TESTS[$path] ?? [] as $opening) {
+            $content = dropTest($content, $opening);
+        }
+        foreach (TEST_REWRITES[$path] ?? [] as $old => $new) {
+            if (! str_contains($content, $old)) {
+                throw new RuntimeException("$path no longer says: $old");
+            }
+            $content = str_replace($old, $new, $content);
+        }
         if (isset(MOVED_CLASSES[$path])) {
             [$path, $class] = MOVED_CLASSES[$path];
             $content = preg_replace('/\nclass \w+/', "\nclass $class", $content, 1);
@@ -230,4 +300,17 @@ function legacyTrait(string $model, string $php): string
     $header = substr($head, 0, $namespaceEnd)."\n// @legacy-port: written by apps/camis-api/bin/port-legacy.php from apps/api/app/Models/$model.php\n".substr($head, $namespaceEnd);
 
     return $header.$doc."trait $trait\n{".$members.$body."}\n";
+}
+
+/** Takes one top-level test('…') out of a Pest file, through to the next top-level call. */
+function dropTest(string $php, string $opening): string
+{
+    $start = strpos($php, "\ntest('".$opening);
+    if ($start === false) {
+        throw new RuntimeException("no test opening '$opening'");
+    }
+    preg_match('/\n(?:test|it|describe|beforeEach|afterEach)\(/', $php, $m, PREG_OFFSET_CAPTURE, $start + 1);
+    $end = $m[0][1] ?? strlen($php);
+
+    return substr($php, 0, $start)."\n// Dropped by bin/port-legacy.php: $opening …\n".substr($php, $end);
 }

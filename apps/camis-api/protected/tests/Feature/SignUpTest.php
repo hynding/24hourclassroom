@@ -70,7 +70,8 @@ class SignUpTest extends TestCase
 
     public function test_closed_registration_refuses_with_the_owners_message(): void
     {
-        SiteSetting::query()->create(['registration_open' => false, 'registration_message' => 'Back in January.']);
+        // The settings row exists from the first migration on.
+        SiteSetting::query()->findOrFail(1)->update(['registration_open' => false, 'registration_message' => 'Back in January.']);
         $this->register(['role' => 'teacher'])->assertStatus(400)->assertJsonPath('error.message', 'Back in January.');
     }
 

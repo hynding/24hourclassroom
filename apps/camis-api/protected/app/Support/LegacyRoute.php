@@ -7,6 +7,9 @@ namespace App\Support;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Http\Middleware\LegacyConvertEmptyStringsToNull;
+use App\Http\Middleware\LegacyTrimStrings;
+use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pipeline\Pipeline;
@@ -46,7 +49,9 @@ abstract class LegacyRoute
             ->setRouter($router)
             ->setContainer(app());
         if (! $route->matches($request, false)) {
-            return self::render(new NotFoundHttpException);
+            $missing = new NotFoundHttpException;
+
+            return self::wantsPage($request) ? self::page($missing) : self::render($missing);
         }
         $route->bind($request);
         $request->setRouteResolver(fn () => $route);
@@ -54,11 +59,38 @@ abstract class LegacyRoute
         try {
             return (new Pipeline(app()))
                 ->send($request)
-                ->through($middleware)
+                // The old app trimmed strings and emptied blank ones for every route; camis leaves the
+                // Strapi routes as sent.
+                ->through([LegacyTrimStrings::class, LegacyConvertEmptyStringsToNull::class, ...$middleware])
                 ->then(fn (Request $request) => Router::toResponse($request, $route->run()));
         } catch (\Throwable $e) {
-            return self::render($e);
+            return self::wantsPage($request) ? self::page($e) : self::render($e);
         }
+    }
+
+    /**
+     * Whether the caller asked for a page, as the client sent it: camis's Strapi group rewrites the
+     * Accept header to JSON for its own error body, so read the original.
+     */
+    private static function wantsPage(Request $request): bool
+    {
+        $accept = (string) $request->server->get('HTTP_ACCEPT', '');
+
+        return str_contains($accept, 'text/html') && ! str_contains($accept, 'json');
+    }
+
+    /**
+     * A browser that asked for a page (a signed file link opened in a tab) gets a plain error page
+     * with only the status in it, as Laravel's own was: the same for every refusal, so no oracle.
+     */
+    public static function page(\Throwable $e): Response
+    {
+        $json = self::render($e);
+        $status = $json->getStatusCode();
+        $text = htmlspecialchars(Response::$statusTexts[$status] ?? 'Error');
+
+        return new Response("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>$status $text</title></head><body><h1>$status $text</h1></body></html>\n",
+            $status, ['Content-Type' => 'text/html; charset=UTF-8'] + array_intersect_key($json->headers->all(), array_flip(['retry-after'])));
     }
 
     /** The old app's JSON answer for an error it answered itself; anything else is camis's to report. */

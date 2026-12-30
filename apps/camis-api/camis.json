@@ -568,7 +568,8 @@
           "relationKind": "manyToOne",
           "target": "Question",
           "required": true,
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "includeDeleted": true
         },
         {
           "type": "json",
@@ -1132,7 +1133,8 @@
           "name": "parent",
           "relationKind": "manyToOne",
           "target": "Comment",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "includeDeleted": true
         },
         {
           "type": "relation",
@@ -1244,7 +1246,8 @@
           "type": "bigInteger",
           "name": "scopeId",
           "min": 0,
-          "required": true
+          "required": true,
+          "default": 0
         },
         {
           "type": "string",
@@ -1929,13 +1932,6 @@
       "path": "/courses/:course"
     },
     {
-      "name": "FigureImage",
-      "contentType": "Figure",
-      "method": "GET",
-      "path": "/figures/:figure/image",
-      "public": true
-    },
-    {
       "name": "FigureStore",
       "contentType": "Figure",
       "method": "POST",
@@ -2049,13 +2045,6 @@
       "contentType": "Material",
       "method": "PUT",
       "path": "/materials/:material/done"
-    },
-    {
-      "name": "MaterialFile",
-      "contentType": "Material",
-      "method": "GET",
-      "path": "/materials/:material/file",
-      "public": true
     },
     {
       "name": "MaterialIndex",

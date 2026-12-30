@@ -38,6 +38,7 @@ foreach ($router->getRoutes() as $r) {
         'action' => $r->getActionName(),
         'middleware' => $router->gatherRouteMiddleware($r),
         'wheres' => $r->wheres,
+        'name' => $r->getName(),
     ];
 }
 echo json_encode($out);
@@ -87,8 +88,9 @@ foreach ($routes as $r) {
         $middleware[] = $swap[$m] ?? $m;
     }
     $wheres = array_intersect_key($r['wheres'], array_flip(paramsOf($uri)));
-    if (isset($custom[$key])) {
-        $customRoutes[] = [$method, $uri, $movedClasses[$r['action']] ?? $r['action'], $middleware, $wheres];
+    // A named route is one the domain code links to (route('materials.file')): it keeps its name.
+    if (isset($custom[$key]) || $r['name'] !== null) {
+        $customRoutes[] = [$method, $uri, $movedClasses[$r['action']] ?? $r['action'], $middleware, $wheres, $r['name']];
         continue;
     }
     $name = endpointName($r['action'], $method, $taken);
@@ -135,9 +137,9 @@ foreach ($table as $name => [$uri, $action, $middleware, $wheres]) {
         var_export($action, true), phpList($middleware), phpMap($wheres));
 }
 $custom = '';
-foreach ($customRoutes as [$method, $uri, $action, $middleware, $wheres]) {
-    $custom .= sprintf("        [%s, %s, %s, %s, %s],\n", var_export($method, true), var_export($uri, true),
-        var_export($action, true), phpList($middleware), phpMap($wheres));
+foreach ($customRoutes as [$method, $uri, $action, $middleware, $wheres, $routeName]) {
+    $custom .= sprintf("        [%s, %s, %s, %s, %s, %s],\n", var_export($method, true), var_export($uri, true),
+        var_export($action, true), phpList($middleware), phpMap($wheres), var_export($routeName, true));
 }
 file_put_contents("$here/protected/app/Support/LegacyRoutes.php", <<<PHP
 <?php
@@ -158,9 +160,10 @@ final class LegacyRoutes
 $rows    ];
 
     /**
-     * Routes no IR endpoint can carry (routes/api-custom.php registers them).
+     * Routes no IR endpoint can carry (routes/api-custom.php registers them): a dot in the path, or a
+     * name the domain code builds links from (signed file links).
      *
-     * @var list<array{string, string, string, list<string>, array<string, string>}>
+     * @var list<array{string, string, string, list<string>, array<string, string>, string|null}>
      */
     public const CUSTOM = [
 $custom    ];
