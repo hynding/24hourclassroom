@@ -1,5 +1,570 @@
 {
   "version": 1,
-  "contentTypes": [],
+  "contentTypes": [
+    {
+      "name": "SiteSetting",
+      "kind": "single",
+      "fields": [
+        {
+          "type": "string",
+          "name": "name",
+          "required": true,
+          "maxLength": 60,
+          "label": "Site name",
+          "trim": true
+        },
+        {
+          "type": "string",
+          "name": "tagline",
+          "maxLength": 160,
+          "trim": true
+        },
+        {
+          "type": "email",
+          "name": "contactEmail",
+          "maxLength": 191,
+          "help": "Public: shown on the About, Privacy and Terms pages. Blank shows none.",
+          "label": "Contact email"
+        },
+        {
+          "type": "boolean",
+          "name": "registrationOpen",
+          "required": true,
+          "label": "Registration open"
+        },
+        {
+          "type": "text",
+          "name": "registrationMessage",
+          "maxLength": 300,
+          "help": "Shown on the sign-up page while registration is closed.",
+          "label": "Closed message",
+          "trim": true
+        },
+        {
+          "type": "boolean",
+          "name": "bannerEnabled",
+          "required": true,
+          "label": "Show banner"
+        },
+        {
+          "type": "text",
+          "name": "bannerText",
+          "maxLength": 300,
+          "requiredWhen": {
+            "on": "bannerEnabled"
+          },
+          "help": "Shown across the top of every page while the banner is on.",
+          "label": "Banner text",
+          "trim": true
+        },
+        {
+          "type": "integer",
+          "name": "maxMaterialsPerTeacher",
+          "min": 1,
+          "max": 10000,
+          "help": {
+            "hint": "MaterialsCapHint"
+          },
+          "label": "Files per teacher"
+        },
+        {
+          "type": "enumeration",
+          "name": "layout",
+          "values": [
+            "stacked",
+            "rail"
+          ],
+          "required": true,
+          "source": {
+            "enum": "Layout"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "palette",
+          "values": [
+            "noon",
+            "evening",
+            "slate",
+            "afternoon",
+            "crayon",
+            "night-sky",
+            "field-trip",
+            "coral-reef",
+            "graph-paper",
+            "arcade",
+            "study-hall"
+          ],
+          "required": true,
+          "source": {
+            "enum": "Palette"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "typeset",
+          "values": [
+            "editorial",
+            "modern",
+            "storybook",
+            "adventure",
+            "studio"
+          ],
+          "required": true,
+          "source": {
+            "enum": "Typeset"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Test",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "title",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "source": {
+            "enum": "Subject"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ],
+          "source": {
+            "enum": "GradeLevel"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "visibility",
+          "values": [
+            "private",
+            "public"
+          ],
+          "source": {
+            "enum": "Visibility"
+          }
+        },
+        {
+          "type": "dateTime",
+          "name": "publishedAt"
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "title",
+            "searchable": true,
+            "sortable": true
+          },
+          {
+            "path": "author.name",
+            "label": "Author",
+            "searchable": true
+          },
+          {
+            "path": "subject",
+            "format": "badge"
+          },
+          {
+            "path": "gradeLevel",
+            "label": "Grade",
+            "format": "badge"
+          },
+          {
+            "count": "questions",
+            "label": "Questions",
+            "sortable": true
+          },
+          {
+            "path": "publishedAt",
+            "label": "Published",
+            "format": "since",
+            "sortable": true
+          }
+        ],
+        "sort": {
+          "by": "publishedAt",
+          "direction": "desc"
+        },
+        "scope": {
+          "kind": "eq",
+          "left": {
+            "kind": "var",
+            "name": "record.visibility"
+          },
+          "right": {
+            "kind": "lit",
+            "value": "public"
+          }
+        },
+        "perPage": 20,
+        "readOnly": true
+      },
+      "actions": [
+        {
+          "name": "unpublish",
+          "label": "Unpublish",
+          "handler": "UnpublishTest",
+          "color": "warning",
+          "confirm": "It goes back to private, and its author is told.",
+          "allowWhen": {
+            "kind": "eq",
+            "left": {
+              "kind": "var",
+              "name": "record.visibility"
+            },
+            "right": {
+              "kind": "lit",
+              "value": "public"
+            }
+          }
+        },
+        {
+          "name": "remove",
+          "label": "Delete",
+          "requires": "delete",
+          "handler": "DeleteTest",
+          "color": "danger",
+          "confirm": "The test, its questions and every attempt at it are deleted for good."
+        }
+      ]
+    },
+    {
+      "name": "Material",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "title",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "source": {
+            "enum": "Subject"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ],
+          "source": {
+            "enum": "GradeLevel"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "visibility",
+          "values": [
+            "private",
+            "public"
+          ],
+          "source": {
+            "enum": "Visibility"
+          }
+        },
+        {
+          "type": "dateTime",
+          "name": "publishedAt"
+        },
+        {
+          "type": "bigInteger",
+          "name": "sizeBytes"
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "title",
+            "searchable": true,
+            "sortable": true
+          },
+          {
+            "path": "author.name",
+            "label": "Author",
+            "searchable": true
+          },
+          {
+            "path": "subject",
+            "format": "badge"
+          },
+          {
+            "path": "gradeLevel",
+            "label": "Grade",
+            "format": "badge"
+          },
+          {
+            "path": "sizeBytes",
+            "label": "Size",
+            "sortable": true
+          },
+          {
+            "path": "publishedAt",
+            "label": "Published",
+            "format": "since",
+            "sortable": true
+          }
+        ],
+        "sort": {
+          "by": "publishedAt",
+          "direction": "desc"
+        },
+        "scope": {
+          "kind": "eq",
+          "left": {
+            "kind": "var",
+            "name": "record.visibility"
+          },
+          "right": {
+            "kind": "lit",
+            "value": "public"
+          }
+        },
+        "perPage": 20,
+        "readOnly": true
+      },
+      "actions": [
+        {
+          "name": "unpublish",
+          "label": "Unpublish",
+          "handler": "UnpublishMaterial",
+          "color": "warning",
+          "confirm": "It goes back to private, and its author is told.",
+          "allowWhen": {
+            "kind": "eq",
+            "left": {
+              "kind": "var",
+              "name": "record.visibility"
+            },
+            "right": {
+              "kind": "lit",
+              "value": "public"
+            }
+          }
+        },
+        {
+          "name": "remove",
+          "label": "Delete",
+          "requires": "delete",
+          "handler": "DeleteMaterial",
+          "color": "danger",
+          "confirm": "The file is deleted for good."
+        }
+      ]
+    },
+    {
+      "name": "Course",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "title",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "subject",
+          "values": [
+            "math",
+            "science",
+            "english-language-arts",
+            "social-studies",
+            "art",
+            "music",
+            "pe",
+            "world-languages",
+            "computer-science",
+            "special-education",
+            "other"
+          ],
+          "source": {
+            "enum": "Subject"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "gradeLevel",
+          "values": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "k-2",
+            "grade-3",
+            "grade-4",
+            "grade-5",
+            "3-5",
+            "grade-6",
+            "grade-7",
+            "grade-8",
+            "6-8",
+            "9-12",
+            "higher-ed"
+          ],
+          "source": {
+            "enum": "GradeLevel"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "visibility",
+          "values": [
+            "private",
+            "public"
+          ],
+          "source": {
+            "enum": "Visibility"
+          }
+        },
+        {
+          "type": "dateTime",
+          "name": "publishedAt"
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "title",
+            "searchable": true,
+            "sortable": true
+          },
+          {
+            "path": "author.name",
+            "label": "Author",
+            "searchable": true
+          },
+          {
+            "path": "subject",
+            "format": "badge"
+          },
+          {
+            "path": "gradeLevel",
+            "label": "Grade",
+            "format": "badge"
+          },
+          {
+            "count": "items",
+            "label": "Items",
+            "sortable": true
+          },
+          {
+            "path": "publishedAt",
+            "label": "Published",
+            "format": "since",
+            "sortable": true
+          }
+        ],
+        "sort": {
+          "by": "publishedAt",
+          "direction": "desc"
+        },
+        "scope": {
+          "kind": "eq",
+          "left": {
+            "kind": "var",
+            "name": "record.visibility"
+          },
+          "right": {
+            "kind": "lit",
+            "value": "public"
+          }
+        },
+        "perPage": 20,
+        "readOnly": true
+      },
+      "actions": [
+        {
+          "name": "unpublish",
+          "label": "Unpublish",
+          "handler": "UnpublishCourse",
+          "color": "warning",
+          "confirm": "It goes back to private, and its author is told.",
+          "allowWhen": {
+            "kind": "eq",
+            "left": {
+              "kind": "var",
+              "name": "record.visibility"
+            },
+            "right": {
+              "kind": "lit",
+              "value": "public"
+            }
+          }
+        },
+        {
+          "name": "remove",
+          "label": "Delete",
+          "requires": "delete",
+          "handler": "DeleteCourse",
+          "color": "danger",
+          "confirm": "The course is deleted for good. Its tests and materials stay."
+        }
+      ]
+    }
+  ],
   "components": []
 }

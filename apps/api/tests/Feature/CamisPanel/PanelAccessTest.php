@@ -3,7 +3,10 @@
 
 declare(strict_types=1);
 
-
+use App\Filament\Resources\Courses\CourseResource;
+use App\Filament\Resources\Materials\MaterialResource;
+use App\Filament\Resources\SiteSettings\SiteSettingResource;
+use App\Filament\Resources\Tests\TestResource;
 
 require_once __DIR__.'/../../CamisPanel.php';
 
@@ -15,6 +18,10 @@ if (! function_exists('camisPanelUrls')) {
     {
         return [
             '/panel',
+            SiteSettingResource::getUrl('index', panel: 'panel'),
+            TestResource::getUrl('index', panel: 'panel'),
+            MaterialResource::getUrl('index', panel: 'panel'),
+            CourseResource::getUrl('index', panel: 'panel'),
         ];
     }
 }
@@ -26,7 +33,14 @@ it('sends a guest to sign in', function () {
 it('opens every list and page to an admin', function (string $role) {
     $this->actingAs(camisPanelUser($role));
     foreach (camisPanelUrls() as $url) {
-        $this->get($url)->assertOk();
+        $response = $this->get($url);
+        // A single type's list opens its one entry: a redirect within the resource, to a page that opens.
+        if ($response->isRedirect()) {
+            $location = (string) $response->headers->get('Location');
+            expect($location)->toStartWith($url, "{$url} sent an admin to {$location}");
+            $response = $this->get($location);
+        }
+        $response->assertOk();
     }
 })->with([['admin']]);
 
