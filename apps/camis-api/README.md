@@ -55,6 +55,12 @@ a role nobody may pick (admin), or anyone who may be under 13, as the old `Regis
 did, for Google sign-ups too. The deployed app needs `CAMIS_REGISTER_ALLOWED_FIELDS=name` so the
 display name is kept.
 
+Email verification is the old one: camis's own email confirmation stays off
+(`CAMIS_EMAIL_CONFIRMATION` unset), so a new account signs in at once, and a sign-up fires
+Laravel's `Registered` (camis Phase 138), whose listener mails the old verification link
+(`User` is `MustVerifyEmail`; the link's route is in `protected/routes/web.php`). A verified address
+also sets camis's `confirmed`; never the other way round.
+
 ## Domain code
 
 Until cutover `apps/api` stays the one copy of the domain code. `bin/build-app.sh` runs

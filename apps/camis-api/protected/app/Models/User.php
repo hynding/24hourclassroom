@@ -23,8 +23,9 @@ use Spatie\Permission\Traits\HasRoles;
  *
  * - `role` (Role) is the account's one Spatie role: setting either sets the other. camis's
  *   endpoint grants follow the Spatie role; the domain code branches on `role`.
- * - `deactivated_at` is camis's `blocked` (a blocked account cannot sign in or use a token),
- *   and `email_verified_at` its `confirmed`.
+ * - `deactivated_at` is camis's `blocked` (a blocked account cannot sign in or use a token).
+ *   A verified address (`email_verified_at`, the old verification mail's) also confirms the
+ *   account for camis; camis's own `confirmed` never verifies one.
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -86,10 +87,10 @@ class User extends Authenticatable implements MustVerifyEmail
             } elseif ($user->isDirty('blocked')) {
                 $user->deactivated_at = $user->blocked ? ($user->deactivated_at ?? now()) : null;
             }
-            if ($user->isDirty('email_verified_at')) {
-                $user->confirmed = $user->email_verified_at !== null;
-            } elseif ($user->isDirty('confirmed')) {
-                $user->email_verified_at = $user->confirmed ? ($user->email_verified_at ?? now()) : null;
+            // One way only: camis confirms every sign-up (its email confirmation is off, so an
+            // account signs in before it verifies, as before), which must not verify the address.
+            if ($user->isDirty('email_verified_at') && $user->email_verified_at !== null) {
+                $user->confirmed = true;
             }
         });
         static::saved(function (User $user): void {

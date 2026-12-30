@@ -111,6 +111,10 @@ const COPIED_FILES = [
     // The old disks (the local disk is not served: MaterialFileController is the one way to the
     // bytes) and the old console commands (analytics:prune).
     'config/filesystems.php', 'routes/console.php',
+    // The verification mail's link (protected/routes/web.php).
+    'app/Http/Controllers/Auth/VerifyEmailController.php',
+    // The old suite's model tests outside tests/Feature/Api (the rest there are the Inertia admin's).
+    'tests/Feature/ProfileModelTest.php', 'tests/Feature/UserFollowRelationsTest.php', 'tests/Feature/UserSummaryTest.php',
     'tests/Pest.php',
 ];
 /** The columns camis names apart from the old ones (Strapi's API style owns publishedAt). */
