@@ -13,8 +13,15 @@ use Symfony\Component\HttpFoundation\Cookie;
 // with fresh guards and session stores (sessions in files, so they outlive
 // the store), the way a new PHP process would.
 
+// A directory of their own, and no garbage-collection lottery: collecting
+// walks the whole directory, and on a CI runner the system temp directory
+// holds folders it may not read, which failed a request about 2% of the time.
 beforeEach(function () {
-    config(['session.driver' => 'file', 'session.files' => sys_get_temp_dir()]);
+    $dir = storage_path('framework/testing/sessions');
+    if (! is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    config(['session.driver' => 'file', 'session.files' => $dir, 'session.lottery' => [0, 100]]);
 });
 
 function freshRequest(): void
