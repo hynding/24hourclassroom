@@ -53,6 +53,14 @@ return new class extends Migration
             $table->dropForeign(['requester_id']);
             $table->foreign('requester_id')->references('id')->on('users')->cascadeOnDelete();
         });
+        Schema::table('course_seed_runs', function (Blueprint $table): void {
+            $table->dropForeign(['started_by_id']);
+            $table->foreign('started_by_id')->references('id')->on('users')->nullOnDelete();
+        });
+        Schema::table('course_seed_runs', function (Blueprint $table): void {
+            $table->dropForeign(['teacher_id']);
+            $table->foreign('teacher_id')->references('id')->on('users')->nullOnDelete();
+        });
         Schema::table('courses', function (Blueprint $table): void {
             $table->dropForeign(['user_id']);
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
@@ -148,6 +156,14 @@ return new class extends Migration
         Schema::table('connections', function (Blueprint $table): void {
             $table->dropForeign(['requester_id']);
             $table->foreign('requester_id')->references('id')->on('users');
+        });
+        Schema::table('course_seed_runs', function (Blueprint $table): void {
+            $table->dropForeign(['started_by_id']);
+            $table->foreign('started_by_id')->references('id')->on('users');
+        });
+        Schema::table('course_seed_runs', function (Blueprint $table): void {
+            $table->dropForeign(['teacher_id']);
+            $table->foreign('teacher_id')->references('id')->on('users');
         });
         Schema::table('courses', function (Blueprint $table): void {
             $table->dropForeign(['user_id']);

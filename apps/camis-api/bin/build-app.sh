@@ -32,6 +32,13 @@ app="${1:-}"
 if [[ ! -f "$app/artisan" ]]; then
   "${camis[@]}" scaffold filament "$app" --name 24hourclassroom-api
 fi
+# Take away what the last copy put there first, so a file a rebuild no longer writes (a migration
+# whose number moved, say) does not linger.
+record="$app/.camis-api-overlay"
+if [[ -f "$record" ]]; then
+  while IFS= read -r path; do rm -f "$app/$path"; done < "$record"
+fi
 cp -R generated/filament/. "$app/"
+(cd generated/filament && find . -type f | sed 's|^\./||') > "$record"
 (cd "$app" && composer dump-autoload --quiet)
 echo "✓ app at $app"
