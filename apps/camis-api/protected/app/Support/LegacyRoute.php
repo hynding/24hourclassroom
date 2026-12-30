@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -55,6 +56,13 @@ abstract class LegacyRoute
         }
         $route->bind($request);
         $request->setRouteResolver(fn () => $route);
+        // The old routes that serve guests too read $request->user() through the default guard,
+        // which the old site's session filled. Here a signed-in visitor brings camis's bearer
+        // token, which the sanctum guard reads: the default guard is given that account for this
+        // request (never a session login).
+        if ($request->bearerToken() !== null && ($user = Auth::guard('sanctum')->user()) !== null) {
+            Auth::setUser($user);
+        }
 
         try {
             return (new Pipeline(app()))

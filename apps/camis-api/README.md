@@ -106,3 +106,35 @@ errors in the old shape (`{message, errors}`, one `Not found.` for every 404). D
   the same way.
 - Sign-in tokens are Sanctum tokens, so `session-only` became `App\Http\Middleware\RejectMcpToken`:
   only an MCP token (ability `mcp`) is turned away from the site's routes.
+
+## Cutover: moving the live data
+
+`php artisan legacy:import` (`protected/app/Console/Commands/LegacyImport.php`) copies the old
+API's database into this app's, every table in `LegacyImport::TABLES` row for row with its ids
+(`published_at` becomes `made_public_at`). Accounts become camis password accounts: username =
+email (lowercased), `confirmed` from `email_verified_at`, `blocked` from `deactivated_at`, Spatie
+role from `role`; bcrypt hashes carry over, so old passwords work. Sessions, caches, jobs and
+password reset links are not copied: everyone signs in again once. It refuses a database that
+already holds any of those rows. The old database is `LEGACY_DB_*` (`config/legacy.php`, written
+by `bin/port-legacy.php`; host, port and login default to this app's, the name to `legacy`).
+
+Rehearsed locally on 2026-12-30 with AP Biology and Grade 3 Math seeded into the old schema:
+every count matched, the old password signed in, a private course opened for its owner with a
+bearer token, and a material's signed download served its file after the files were copied.
+
+Steps on the server, with the old site taking no writes:
+
+1. Deploy this app with an empty database: `php artisan migrate --force`, then
+   `php artisan db:seed --class='Database\Seeders\RolePermissionSeeder' --force` (camis's roles).
+2. `php artisan legacy:import --force` with `LEGACY_DB_DATABASE` naming the old database.
+3. Copy the uploaded files: `rsync -a <old api>/storage/app/ <new app>/storage/app/` (materials,
+   figures, avatars; the disks are the old `config/filesystems.php`), then
+   `php artisan storage:link --force`.
+4. Environment: `CAMIS_JWT_MANAGEMENT=refresh`, `CAMIS_REGISTER_ALLOWED_FIELDS=name`,
+   `CAMIS_LINK_BY_EMAIL=google` (camis Phase 140: Google signs in the password account of its
+   address, as the old site did), `CAMIS_EMAIL_RESET_PASSWORD_URL=<site>/reset-password`, the
+   google provider as above, `APP_KEY` the old one (signed links and encrypted API keys in
+   `integrations` need it), and the old `FRONTEND_URLS`, mail and Anthropic settings.
+5. Build the SPA with `API_AUTH=token` and deploy it.
+6. Admins: panel accounts are separate from site accounts. Make one for each person who used
+   `/admin`: `php artisan camis:admin you@example.com --name="..."`.

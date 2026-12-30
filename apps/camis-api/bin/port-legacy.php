@@ -218,6 +218,23 @@ foreach (glob("$from/app/Models/*.php") as $file) {
     $write("app/Models/{$model}Legacy.php", legacyTrait($model, file_get_contents($file)));
 }
 
+// legacy:import's source: the old API's database (LEGACY_DB_*, else this app's own server and
+// login), and the old migrations, which the import's test builds that database from.
+$write('config/legacy.php', "<?php\n\n// @legacy-port: written by apps/camis-api/bin/port-legacy.php\n\nreturn [\n"
+    ."    'migrations' => ".var_export("$from/database/migrations", true).",\n"
+    ."    'database' => [\n"
+    ."        'driver' => 'mysql',\n"
+    ."        'host' => env('LEGACY_DB_HOST', env('DB_HOST', '127.0.0.1')),\n"
+    ."        'port' => env('LEGACY_DB_PORT', env('DB_PORT', '3306')),\n"
+    ."        'database' => env('LEGACY_DB_DATABASE', 'legacy'),\n"
+    ."        'username' => env('LEGACY_DB_USERNAME', env('DB_USERNAME', 'root')),\n"
+    ."        'password' => env('LEGACY_DB_PASSWORD', env('DB_PASSWORD', '')),\n"
+    ."        'charset' => 'utf8mb4',\n"
+    ."        'collation' => 'utf8mb4_unicode_ci',\n"
+    ."        'prefix' => '',\n"
+    ."        'strict' => true,\n"
+    ."    ],\n];\n");
+
 file_put_contents($record, implode("\n", $written)."\n");
 fwrite(STDOUT, '✓ ported '.count($written)." files from $from\n");
 

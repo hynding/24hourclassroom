@@ -57,6 +57,16 @@ class User extends Authenticatable implements MustVerifyEmail
         'connect_code',
         'guardian_look',
         'guardian_look_by',
+        // camis's account columns: the old payloads (GET /api/user) never carried them, and its
+        // own routes write their answers field by field.
+        'username',
+        'document_id',
+        'provider',
+        'reset_password_token',
+        'confirmation_token',
+        'confirmed',
+        'blocked',
+        'roles',
     ];
 
     /** @var array<string, mixed> */
