@@ -115,7 +115,9 @@ asserts every `max-width` query under `src/` agrees.
 in fixed colours, the same in every look: `apps/web/src/assets/icons/`
 (`favicon.svg`, also the header's `.mark` image; `favicon.ico`, copied to the
 host's root too; touch and manifest icons) and, on the API host,
-`public/favicon.*` and `AppLogoIcon`. Change them together.
+`public/favicon.*`, `AppLogoIcon` and the share card's footer
+(`resources/images/share-card-mark.png`, the favicon at 72 px, plus the
+static `share-card.png`). Change them together.
 
 **Shadow DOM.** Components use `shadow: true`. `app.css` is delivered twice —
 linked from `index.html` (so `:root`/`body`/`@font-face` work) and adopted into
@@ -137,7 +139,7 @@ host therefore needs PHP (7.4+) enabled.
 Each head's `og:image` is a **share card**: `GET /api/page-image?path=`
 (`PageImageController`, own `page-image` limiter) draws a 1200×630 PNG with
 GD/FreeType (`App\Support\ShareCard`) from `PageHead::card()`: kicker, title,
-one detail line, site name. A page a guest can't open, or any path PageHead
+one detail line, then the chalkboard mark and site name. A page a guest can't open, or any path PageHead
 doesn't describe, gets the site's own card, so an image never says more than
 the head. The image URL carries `v=` (`PageHead::cardHash`), so it changes
 whenever the card does (bots cache images by URL); the client mirror omits it.

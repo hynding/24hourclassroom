@@ -10,8 +10,8 @@ declare(strict_types=1);
  *
  * - Copies app/Support, Services, Notifications, Ai, Mcp, Enums, the API controllers (not their
  *   Auth ones: camis signs people in), requests, resources, the middleware the API routes use,
- *   console commands, factories, seeders and their data, fonts, mail views, extra config, and the
- *   tests that cover the API.
+ *   console commands, factories, seeders and their data, fonts, images (the share card's mark),
+ *   mail views, extra config, and the tests that cover the API.
  * - Never copies a model: camis generates them. Each old model's own behaviour (casts to PHP
  *   enums, relations, helpers, defaults, hidden keys, boot hooks) becomes a trait,
  *   App\Models\<Model>Legacy, that camis.config.json's modelTraits gives the generated model.
@@ -94,7 +94,7 @@ $protected = realpath(__DIR__.'/../protected');
 const COPIED_DIRS = [
     'app/Support', 'app/Services', 'app/Notifications', 'app/Ai', 'app/Mcp', 'app/Enums',
     'app/Http/Controllers/Api', 'app/Http/Requests', 'app/Http/Resources', 'app/Console/Commands',
-    'database/factories', 'database/seeders', 'resources/fonts', 'resources/views/generation',
+    'database/factories', 'database/seeders', 'resources/fonts', 'resources/images', 'resources/views/generation',
     'tests/Feature/Api', 'tests/Unit', 'tests/Fixtures',
 ];
 const SKIPPED = [

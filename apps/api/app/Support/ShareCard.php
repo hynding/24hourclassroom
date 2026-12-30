@@ -12,7 +12,9 @@ use RuntimeException;
  *
  * The fonts are static instances of the SPA's variable Literata and Manrope
  * (SIL Open Font License, copies beside them in resources/fonts), because
- * GD's FreeType draws a variable font only at its default weight.
+ * GD's FreeType draws a variable font only at its default weight. The footer
+ * leads with the site's chalkboard mark (resources/images/share-card-mark.png,
+ * the favicon rendered at its drawn size; redraw it when the logo changes).
  */
 final class ShareCard
 {
@@ -21,7 +23,13 @@ final class ShareCard
     public const HEIGHT = 630;
 
     /** Bump when the drawing changes, so cached cards and bots' copies are redrawn. */
-    public const VERSION = 2;
+    public const VERSION = 3;
+
+    /**
+     * The chalkboard mark (apps/web/src/assets/icons/favicon.svg) drawn at
+     * MARK×MARK pixels, so it is copied without resampling.
+     */
+    private const MARK = 72;
 
     /** imagettftext sizes are points at 96 dpi: pixels per point. */
     private const PX = 96 / 72;
@@ -131,7 +139,7 @@ final class ShareCard
                 $detailLines = [$detailLines[0], self::fit($detailLines[1].'…', $sansMedium, 28, $maxWidth, true)];
             }
             $y += 22;
-            $limit = self::HEIGHT - 72 - 52 - 24; // clear of the footer rule
+            $limit = self::HEIGHT - 124 - 24; // clear of the footer rule
             foreach ($detailLines as $i => $text) {
                 if ($y + 46 > $limit) {
                     break;
@@ -143,12 +151,22 @@ final class ShareCard
             }
         }
 
-        // Footer: a rule, the site name and the host.
-        $footer = self::HEIGHT - 72;
-        imagefilledrectangle($img, self::LEFT, $footer - 52, self::WIDTH - self::RIGHT, $footer - 50, $line);
-        imagettftext($img, 28, 0, self::LEFT, $footer, $ink, $sans, self::fit($siteName, $sans, 28, (int) ($maxWidth * 0.6)));
+        // Footer: a rule, then the mark, the site name and the host, all
+        // centred on the band under the rule.
+        $rule = self::HEIGHT - 124;
+        imagefilledrectangle($img, self::LEFT, $rule, self::WIDTH - self::RIGHT, $rule + 2, $line);
+        $markTop = $rule + 26;
+        $nameLeft = self::LEFT;
+        $mark = @imagecreatefrompng(resource_path('images/share-card-mark.png'));
+        if ($mark !== false) {
+            imagecopy($img, $mark, self::LEFT, $markTop, 0, 0, imagesx($mark), imagesy($mark));
+            imagedestroy($mark);
+            $nameLeft += self::MARK + 20;
+        }
+        $footer = $markTop + (int) (self::MARK / 2) + 13; // baseline: cap height centred on the mark
+        imagettftext($img, 28, 0, $nameLeft, $footer, $ink, $sans, self::fit($siteName, $sans, 28, (int) ($maxWidth * 0.6) - ($nameLeft - self::LEFT)));
         $hostText = self::fit($host, $sansMedium, 24, (int) ($maxWidth * 0.38));
-        imagettftext($img, 24, 0, self::WIDTH - self::RIGHT - self::width($hostText, $sansMedium, 24), $footer, $muted, $sansMedium, $hostText);
+        imagettftext($img, 24, 0, self::WIDTH - self::RIGHT - self::width($hostText, $sansMedium, 24), $footer - 1, $muted, $sansMedium, $hostText);
 
         ob_start();
         imagepng($img, null, 9);
