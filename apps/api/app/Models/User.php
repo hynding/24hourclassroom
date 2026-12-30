@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Filament\CamisPanel\PanelAccess;
+use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,10 +14,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
+    // canAccessPanel(): only an admin opens the camis panel at /panel.
+    use PanelAccess;
 
     /**
      * The attributes that are mass assignable.
@@ -98,6 +103,28 @@ class User extends Authenticatable implements MustVerifyEmail
     public function followers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'follows', 'followed_id', 'follower_id')->withTimestamps();
+    }
+
+    /** The follow rows themselves, which the admin panel lists and removes. */
+    public function followsMade(): HasMany
+    {
+        return $this->hasMany(Follow::class, 'follower_id');
+    }
+
+    public function followsReceived(): HasMany
+    {
+        return $this->hasMany(Follow::class, 'followed_id');
+    }
+
+    /** Connections this account asked for, and the ones asked of it (the panel lists both). */
+    public function connectionsMade(): HasMany
+    {
+        return $this->hasMany(Connection::class, 'requester_id');
+    }
+
+    public function connectionsReceived(): HasMany
+    {
+        return $this->hasMany(Connection::class, 'addressee_id');
     }
 
     public function tests(): HasMany
