@@ -564,7 +564,416 @@
           "confirm": "The course is deleted for good. Its tests and materials stay."
         }
       ]
+    },
+    {
+      "name": "Comment",
+      "kind": "collection",
+      "options": {
+        "softDelete": true
+      },
+      "fields": [
+        {
+          "type": "text",
+          "name": "body",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "pending",
+            "approved",
+            "denied"
+          ],
+          "source": {
+            "enum": "CommentStatus"
+          }
+        },
+        {
+          "type": "bigInteger",
+          "name": "courseId"
+        },
+        {
+          "type": "bigInteger",
+          "name": "parentId"
+        },
+        {
+          "type": "dateTime",
+          "name": "editedAt"
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "body",
+            "searchable": true
+          },
+          {
+            "path": "author.name",
+            "label": "By",
+            "searchable": true
+          },
+          {
+            "path": "status",
+            "format": "badge"
+          },
+          {
+            "path": "test.title",
+            "label": "Test"
+          },
+          {
+            "path": "question.prompt",
+            "label": "Question on"
+          },
+          {
+            "path": "material.title",
+            "label": "Material"
+          },
+          {
+            "path": "course.title",
+            "label": "Course"
+          },
+          {
+            "path": "createdAt",
+            "label": "Posted",
+            "format": "since",
+            "sortable": true
+          }
+        ],
+        "sort": {
+          "by": "createdAt",
+          "direction": "desc"
+        },
+        "filters": [
+          {
+            "name": "status",
+            "field": "status"
+          },
+          {
+            "name": "trashed",
+            "label": "Deleted",
+            "kind": "trashed"
+          },
+          {
+            "name": "target",
+            "label": "On",
+            "query": "CommentTargetFilter",
+            "options": {
+              "test": "Tests",
+              "question": "Questions",
+              "material": "Materials",
+              "course": "Courses"
+            }
+          }
+        ],
+        "perPage": 25,
+        "readOnly": true
+      },
+      "actions": [
+        {
+          "name": "approve",
+          "label": "Approve",
+          "handler": "ApproveComment",
+          "color": "success",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "ne",
+                "left": {
+                  "kind": "var",
+                  "name": "record.courseId"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": null
+                }
+              },
+              {
+                "kind": "ne",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "approved"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "deny",
+          "label": "Deny",
+          "handler": "DenyComment",
+          "color": "warning",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "ne",
+                "left": {
+                  "kind": "var",
+                  "name": "record.courseId"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": null
+                }
+              },
+              {
+                "kind": "ne",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "denied"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "remove",
+          "label": "Delete",
+          "requires": "delete",
+          "handler": "DeleteComment",
+          "color": "danger",
+          "confirm": "The comment and its replies are hidden from everyone but admins. You can restore them."
+        },
+        {
+          "name": "restore",
+          "label": "Restore",
+          "requires": "delete",
+          "handler": "RestoreComment",
+          "color": "gray",
+          "confirm": "The comment comes back, with the replies deleted alongside it."
+        }
+      ]
+    },
+    {
+      "name": "UrlSlug",
+      "kind": "collection",
+      "fields": [
+        {
+          "type": "string",
+          "name": "slug",
+          "required": true
+        },
+        {
+          "type": "enumeration",
+          "name": "kind",
+          "values": [
+            "teacher",
+            "teacher_course",
+            "site_course"
+          ],
+          "source": {
+            "enum": "SlugKind"
+          }
+        },
+        {
+          "type": "enumeration",
+          "name": "status",
+          "values": [
+            "pending",
+            "approved",
+            "rejected",
+            "retired"
+          ],
+          "source": {
+            "enum": "SlugStatus"
+          }
+        },
+        {
+          "type": "dateTime",
+          "name": "reviewedAt"
+        }
+      ],
+      "list": {
+        "columns": [
+          {
+            "path": "slug",
+            "searchable": true,
+            "sortable": true
+          },
+          {
+            "path": "kind",
+            "format": "badge"
+          },
+          {
+            "path": "status",
+            "format": "badge"
+          },
+          {
+            "path": "user.name",
+            "label": "Teacher",
+            "searchable": true
+          },
+          {
+            "path": "user.email",
+            "label": "Email",
+            "searchable": true
+          },
+          {
+            "path": "course.title",
+            "label": "Course"
+          },
+          {
+            "path": "createdAt",
+            "label": "Asked",
+            "format": "since",
+            "sortable": true
+          },
+          {
+            "path": "reviewedAt",
+            "label": "Reviewed",
+            "format": "since"
+          }
+        ],
+        "sort": {
+          "by": "createdAt",
+          "direction": "desc"
+        },
+        "filters": [
+          {
+            "name": "status",
+            "field": "status"
+          },
+          {
+            "name": "kind",
+            "field": "kind"
+          }
+        ],
+        "perPage": 25,
+        "readOnly": true
+      },
+      "actions": [
+        {
+          "name": "approve",
+          "label": "Approve",
+          "handler": "ApproveHandle",
+          "color": "success",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.kind"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "teacher"
+                }
+              },
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "pending"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "reject",
+          "label": "Decline",
+          "handler": "DeclineHandle",
+          "color": "danger",
+          "confirm": "A declined address is never given to anyone again.",
+          "allowWhen": {
+            "kind": "and",
+            "args": [
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.kind"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "teacher"
+                }
+              },
+              {
+                "kind": "eq",
+                "left": {
+                  "kind": "var",
+                  "name": "record.status"
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "pending"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
-  "components": []
+  "components": [],
+  "pages": [
+    {
+      "name": "CourseAddresses",
+      "title": "Course addresses",
+      "icon": "heroicon-o-link",
+      "widgets": [
+        "SiteCourseAddresses"
+      ],
+      "actions": [
+        {
+          "name": "setSiteAddress",
+          "label": "Set a course's address",
+          "handler": "SetSiteAddress",
+          "input": [
+            {
+              "type": "integer",
+              "name": "courseId",
+              "required": true,
+              "label": "Course id"
+            },
+            {
+              "type": "string",
+              "name": "slug",
+              "maxLength": 60,
+              "label": "Address",
+              "help": "/courses/<address>. Blank retires the course's current address; a retired address keeps working and is never reused."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "SiteCourseAddresses",
+      "kind": "table",
+      "title": "Site course addresses",
+      "columns": [
+        {
+          "key": "address",
+          "label": "Address"
+        },
+        {
+          "key": "course",
+          "label": "Course"
+        },
+        {
+          "key": "status",
+          "label": "Status"
+        }
+      ]
+    }
+  ]
 }

@@ -3,9 +3,11 @@
 
 declare(strict_types=1);
 
+use App\Models\Comment;
 use App\Models\Course;
 use App\Models\Material;
 use App\Models\Test;
+use App\Models\UrlSlug;
 use Illuminate\Support\Facades\Gate;
 
 require_once __DIR__.'/../../CamisPanel.php';
@@ -47,4 +49,34 @@ it('refuses an action to a role without its grant', function (string $role, stri
     ['tutor', Course::class, 'removeAction'],
     ['assistant', Course::class, 'removeAction'],
     ['guardian', Course::class, 'removeAction'],
+    ['teacher', Comment::class, 'approveAction'],
+    ['student', Comment::class, 'approveAction'],
+    ['tutor', Comment::class, 'approveAction'],
+    ['assistant', Comment::class, 'approveAction'],
+    ['guardian', Comment::class, 'approveAction'],
+    ['teacher', Comment::class, 'denyAction'],
+    ['student', Comment::class, 'denyAction'],
+    ['tutor', Comment::class, 'denyAction'],
+    ['assistant', Comment::class, 'denyAction'],
+    ['guardian', Comment::class, 'denyAction'],
+    ['teacher', Comment::class, 'removeAction'],
+    ['student', Comment::class, 'removeAction'],
+    ['tutor', Comment::class, 'removeAction'],
+    ['assistant', Comment::class, 'removeAction'],
+    ['guardian', Comment::class, 'removeAction'],
+    ['teacher', Comment::class, 'restoreAction'],
+    ['student', Comment::class, 'restoreAction'],
+    ['tutor', Comment::class, 'restoreAction'],
+    ['assistant', Comment::class, 'restoreAction'],
+    ['guardian', Comment::class, 'restoreAction'],
+    ['teacher', UrlSlug::class, 'approveAction'],
+    ['student', UrlSlug::class, 'approveAction'],
+    ['tutor', UrlSlug::class, 'approveAction'],
+    ['assistant', UrlSlug::class, 'approveAction'],
+    ['guardian', UrlSlug::class, 'approveAction'],
+    ['teacher', UrlSlug::class, 'rejectAction'],
+    ['student', UrlSlug::class, 'rejectAction'],
+    ['tutor', UrlSlug::class, 'rejectAction'],
+    ['assistant', UrlSlug::class, 'rejectAction'],
+    ['guardian', UrlSlug::class, 'rejectAction'],
 ]);
