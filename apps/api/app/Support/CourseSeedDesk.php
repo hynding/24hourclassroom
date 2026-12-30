@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\CourseSeedRun;
 use App\Models\Material;
 use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -84,7 +85,7 @@ final class CourseSeedDesk
      *
      * @return array{started: bool, notice: string, teacher: string}
      */
-    public function start(string $courseKey, string $teacherEmail, User $admin): array
+    public function start(string $courseKey, string $teacherEmail, Authenticatable $admin): array
     {
         $course = $this->seeds->find($courseKey);
         if ($course === null) {
@@ -106,7 +107,8 @@ final class CourseSeedDesk
             $run = CourseSeedRun::create([
                 'course' => $course['key'],
                 'teacher_id' => $teacher->id,
-                'started_by' => $admin->id,
+                // An admin account apart from the site's users (the API on camis) is not a users row.
+                'started_by' => $admin instanceof User ? $admin->id : null,
                 'status' => CourseSeedStatus::Queued,
             ]);
 

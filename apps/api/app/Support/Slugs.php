@@ -7,6 +7,7 @@ use App\Enums\SlugStatus;
 use App\Models\Course;
 use App\Models\UrlSlug;
 use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -255,14 +256,14 @@ final class Slugs
      * Approves a pending handle, retires the teacher's previous one, and
      * approves every course slug the teacher has waiting.
      */
-    public static function approveHandle(UrlSlug $row, User $admin): void
+    public static function approveHandle(UrlSlug $row, Authenticatable $admin): void
     {
         abort_unless($row->kind === SlugKind::Teacher && $row->status === SlugStatus::Pending, 404);
 
         DB::transaction(function () use ($row, $admin) {
             UrlSlug::where('kind', SlugKind::Teacher)->where('user_id', $row->user_id)
                 ->where('status', SlugStatus::Approved)->update(['status' => SlugStatus::Retired]);
-            $row->update(['status' => SlugStatus::Approved, 'reviewed_by' => $admin->id, 'reviewed_at' => now()]);
+            $row->update(['status' => SlugStatus::Approved, 'reviewed_by' => self::reviewer($admin), 'reviewed_at' => now()]);
 
             $waiting = UrlSlug::where('kind', SlugKind::TeacherCourse)->where('scope_id', $row->user_id)
                 ->where('status', SlugStatus::Pending)->get();
@@ -276,10 +277,10 @@ final class Slugs
      * A rejected request stays on record so the same teacher cannot simply
      * resubmit it, and no one else can take a name an admin turned down.
      */
-    public static function rejectHandle(UrlSlug $row, User $admin): void
+    public static function rejectHandle(UrlSlug $row, Authenticatable $admin): void
     {
         abort_unless($row->kind === SlugKind::Teacher && $row->status === SlugStatus::Pending, 404);
-        $row->update(['status' => SlugStatus::Rejected, 'reviewed_by' => $admin->id, 'reviewed_at' => now()]);
+        $row->update(['status' => SlugStatus::Rejected, 'reviewed_by' => self::reviewer($admin), 'reviewed_at' => now()]);
     }
 
     /**
@@ -327,7 +328,7 @@ final class Slugs
     }
 
     /** An admin sets (or, with null, retires) a course's site-wide slug. */
-    public static function setSiteSlug(Course $course, ?string $slug, User $admin): void
+    public static function setSiteSlug(Course $course, ?string $slug, Authenticatable $admin): void
     {
         if ($slug !== null) {
             self::assertValid($slug, 'slug');
@@ -350,7 +351,7 @@ final class Slugs
                 return;
             }
             $row = $existing ?? new UrlSlug(['kind' => SlugKind::SiteCourse, 'scope_id' => 0, 'slug' => $slug, 'course_id' => $course->id]);
-            $row->fill(['status' => SlugStatus::Approved, 'reviewed_by' => $admin->id, 'reviewed_at' => now()])->save();
+            $row->fill(['status' => SlugStatus::Approved, 'reviewed_by' => self::reviewer($admin), 'reviewed_at' => now()])->save();
         });
     }
 
@@ -368,5 +369,11 @@ final class Slugs
         if ($problem !== null) {
             throw ValidationException::withMessages([$field => $problem]);
         }
+    }
+
+    /** Who reviewed: a site user, or nobody named for an admin account apart from them. */
+    private static function reviewer(Authenticatable $admin): ?int
+    {
+        return $admin instanceof User ? $admin->id : null;
     }
 }
